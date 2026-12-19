@@ -500,3 +500,59 @@ export const TRANSPORTS: { id: string; label: Bi }[] = [
   { id: "metro", label: { uz: "Metro", ru: "Метро" } },
   { id: "car", label: { uz: "Avtomobil", ru: "Автомобиль" } },
 ];
+
+/* ============================================================
+   Oila a'zolari — "Mening oilam" bo'limi
+   ============================================================ */
+
+export type FamilyMember = {
+  id: string;
+  name: string;
+  relation: Bi;   // Bi: {uz, ru}
+  age: number;
+  color: string;  // avatar gradient boshi
+  color2: string; // avatar gradient oxiri
+};
+
+export const FAMILY: FamilyMember[] = [
+  {
+    id: "gulyova",
+    name: "Gulchekhra Gulyova",
+    relation: { uz: "Ota", ru: "Отец" },
+    age: 62,
+    color: "#4a90d9",
+    color2: "#1b5e9e",
+  },
+  {
+    id: "gulyova-w",
+    name: "Dilfuza Gulyova",
+    relation: { uz: "Ona", ru: "Мать" },
+    age: 58,
+    color: "#e8758a",
+    color2: "#b23f56",
+  },
+  {
+    id: "ismoilov",
+    name: "Sanjar Ismoilov",
+    relation: { uz: "Turmush o'rtog'i", ru: "Супруг(а)" },
+    age: 34,
+    color: "#34a853",
+    color2: "#1e7a3a",
+  },
+  {
+    id: "ismoilova",
+    name: "Mehriniso Ismoilova",
+    relation: { uz: "Qiz", ru: "Дочь" },
+    age: 12,
+    color: "#8e6fc7",
+    color2: "#5f459b",
+  },
+  {
+    id: "ismoilov-s",
+    name: "Sardor Ismoilov",
+    relation: { uz: "O'g'il", ru: "Сын" },
+    age: 9,
+    color: "#f5a623",
+    color2: "#c47d0a",
+  },
+];

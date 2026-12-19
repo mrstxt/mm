@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { Shell, BackLink } from "@/components/Shell";
 import { Mark } from "@/components/Logo";
 import { Icon } from "@/components/Icon";
@@ -17,14 +18,16 @@ import {
   type FixedYaqinTopic,
   type YaqinTopic,
 } from "@/lib/yaqin";
+import { isChatId, useChats, type ChatMessage, type ChatId } from "@/lib/chats";
 
-type Message = {
-  id: number;
-  from: "bot" | "me";
-  text: string;
-  topics?: YaqinTopic[];
-  lexQuery?: string;
-};
+/* ============================================================
+   Suhbat xonasi — /chat/[id]
+   - ai: to'liq Mahalla AI oqimi (offline classify, sezgirlik
+     filtri, tez savollar, xizmat kartalari, Lex.uz)
+   - coordinator / employee: demo javoblar
+   - har bir chat alohida sessionId va tarixga ega (store)
+   - xona ochilganda xabarlar o'qilgan deb belgilanadi
+   ============================================================ */
 
 type Copy = {
   greeting: string;
@@ -55,6 +58,8 @@ type Copy = {
   lexSearch: string;
   legalNote: string;
   dataNote: string;
+  coordinatorReply: string;
+  employeeReply: string;
 };
 
 const COPY: Record<Lang, Copy> = {
@@ -87,6 +92,8 @@ const COPY: Record<Lang, Copy> = {
     lexSearch: "Lex.uz da qidirish",
     legalNote: "Huquqiy qaror qabul qilishdan oldin mutaxassis bilan maslahatlashing.",
     dataNote: "AI ulanganida savol mavzuni aniqlash uchun uzatiladi. Shaxsiy ma'lumot yubormang; katalogdagi ayrim yozuvlar demo.",
+    coordinatorReply: "Murojaatingiz koordinatorga uzatildi. (demo rejim)",
+    employeeReply: "Savolingiz mahalla xodimiga uzatildi. (demo rejim)",
   },
   ru: {
     greeting: "Здравствуйте! Я помощник Mahalla AI. Какая помощь нужна? Выберите тему или напишите вопрос.",
@@ -117,6 +124,8 @@ const COPY: Record<Lang, Copy> = {
     lexSearch: "Искать на Lex.uz",
     legalNote: "Перед юридически значимым решением проконсультируйтесь со специалистом.",
     dataNote: "При подключённом AI вопрос передаётся для определения темы. Не отправляйте личные данные; часть каталога может быть демонстрационной.",
+    coordinatorReply: "Мурожаат координатору передан. (демо-режим)",
+    employeeReply: "Ваш вопрос передан сотруднику махалли. (демо-режим)",
   },
 };
 
@@ -158,23 +167,41 @@ function serviceActionLabel(service: Service, copy: Copy) {
   return copy.openCard;
 }
 
-export default function ChatPage() {
+const BOT_META: Record<ChatId, { glyph: string; from: string; to: string }> = {
+  ai: { glyph: "AI", from: "#29abe2", to: "#1b82c4" },
+  coordinator: { glyph: "VK", from: "#29abe2", to: "#1b82c4" },
+  employee: { glyph: "MX", from: "#29abe2", to: "#1b82c4" },
+};
+
+export default function ChatThreadPage() {
+  const params = useParams<{ id: string }>();
+  const idParam = typeof params.id === "string" ? params.id : "";
+  const valid = isChatId(idParam);
+  const id: ChatId = valid ? idParam : "ai";
+
   const { t, lang } = useI18n();
   const { tg } = useTelegram();
   const copy = COPY[lang];
-  const [msgs, setMsgs] = useState<Message[]>([]);
+  const { getSession, appendMessage, markRead, hydrated } = useChats();
+
+  const session = getSession(id);
+  const msgs: ChatMessage[] = session.messages;
+  const sid = session.sessionId;
+
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
   const [mode, setMode] = useState<"ai" | "offline" | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
+  /* Xona ochildi → xabarlar o'qilgan (ro'yxatdagi badge tozalanadi) */
   useEffect(() => {
-    setMsgs([{ id: 0, from: "bot", text: copy.greeting }]);
-  }, [copy.greeting]);
+    if (valid) markRead(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, valid]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [msgs, typing]);
+  }, [msgs.length, typing, hydrated]);
 
   const send = async (text: string) => {
     const question = text.trim();
@@ -182,16 +209,28 @@ export default function ChatPage() {
     haptic(tg);
     setInput("");
 
-    if (containsSensitiveYaqinData(question)) {
-      setMsgs((current) => [
-        ...current,
-        { id: Date.now(), from: "me", text: question },
-        { id: Date.now() + 1, from: "bot", text: copy.sensitiveWarning },
-      ]);
+    /* ——— Koordinator / Xodim: demo suhbat ——— */
+    if (id !== "ai") {
+      appendMessage(id, { from: "me", text: question });
+      setTyping(true);
+      window.setTimeout(() => {
+        appendMessage(id, {
+          from: "bot",
+          text: id === "coordinator" ? copy.coordinatorReply : copy.employeeReply,
+        });
+        setTyping(false);
+      }, 500);
       return;
     }
 
-    setMsgs((current) => [...current, { id: Date.now(), from: "me", text: question }]);
+    /* ——— Mahalla AI: sezgirlik filtri ——— */
+    if (containsSensitiveYaqinData(question)) {
+      appendMessage(id, { from: "me", text: question });
+      appendMessage(id, { from: "bot", text: copy.sensitiveWarning });
+      return;
+    }
+
+    appendMessage(id, { from: "me", text: question });
     setTyping(true);
 
     let topics = classifyYaqinOffline(question);
@@ -201,7 +240,8 @@ export default function ChatPage() {
       const result = await fetch("/api/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: question }),
+        // sessionId chat tizimidan — har bir chat alohida sessiya
+        body: JSON.stringify({ text: question, lang, sessionId: sid }),
       });
       if (result.status === 422) {
         specialReply = copy.sensitiveWarning;
@@ -217,32 +257,59 @@ export default function ChatPage() {
     }
 
     setMode(nextMode);
-    setMsgs((current) => [
-      ...current,
-      {
-        id: Date.now() + 1,
-        from: "bot",
-        text: specialReply ?? answerFor(topics, copy),
-        topics: specialReply ? undefined : topics,
-        lexQuery: specialReply || !topics.includes("legal_search") ? undefined : question,
-      },
-    ]);
+    appendMessage(id, {
+      from: "bot",
+      text: specialReply ?? answerFor(topics, copy),
+      topics: specialReply ? undefined : topics,
+      lexQuery: specialReply || !topics.includes("legal_search") ? undefined : question,
+    });
     setTyping(false);
   };
+
+  if (!valid) {
+    return (
+      <Shell>
+        <BackLink href="/chat" />
+        <div className="card px-4 py-6 text-center text-sm text-slate-500">
+          {t("chat.empty")}
+        </div>
+      </Shell>
+    );
+  }
+
+  const meta = BOT_META[id];
+  const sidShort = sid.split("-").pop() ?? sid;
 
   return (
     <Shell>
       <BackLink href="/chat" />
       <div className="mb-3 flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white" style={{ boxShadow: "0 1px 3px rgba(0,0,0,.12)" }}>
-          <Mark size={26} />
-        </div>
-        <div>
-          <h1 className="text-base font-extrabold text-ink">Mahalla AI</h1>
-          <p className="text-xs text-aqua-700">
-            ● {mode === null ? t("chat.auto") : mode === "ai" ? copy.connected : copy.offline}
+        {id === "ai" ? (
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white" style={{ boxShadow: "0 1px 3px rgba(0,0,0,.12)" }}>
+            <Mark size={26} />
+          </div>
+        ) : (
+          <div
+            className="grid h-10 w-10 place-items-center rounded-full text-[12px] font-bold text-white"
+            style={{ background: `linear-gradient(160deg, ${meta.from}, ${meta.to})` }}
+          >
+            {meta.glyph}
+          </div>
+        )}
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-base font-extrabold text-ink">
+            {id === "ai" ? "Mahalla AI" : id === "coordinator" ? "Volonter koordinatori" : "Mahalla xodimi"}
+          </h1>
+          <p className="truncate text-xs text-aqua-700">
+            {id === "ai"
+              ? `● ${mode === null ? t("chat.auto") : mode === "ai" ? copy.connected : copy.offline}`
+              : `● ${t("common.demo")}`}
           </p>
         </div>
+        {/* Alohida chat — alohida session */}
+        <span title={`sessionId: ${sid}`} className="chip shrink-0 font-mono text-[10px] text-slate-500">
+          #{sidShort}
+        </span>
       </div>
 
       <div className="card flex min-h-[55vh] flex-col overflow-hidden">
@@ -317,26 +384,28 @@ export default function ChatPage() {
           {typing && (
             <div className="flex justify-start">
               <div className="rounded-2xl rounded-bl-md bg-brand-50 px-4 py-3 text-sm text-slate-400" role="status" aria-live="polite">
-                {copy.typing ?? "●●●"}
+                {id === "ai" ? copy.typing : "●●●"}
               </div>
             </div>
           )}
           <div ref={bottomRef} />
         </div>
 
-        <div className="flex gap-2 overflow-x-auto border-t border-brand-50 px-3 py-2 no-scrollbar">
-          {copy.quick.map((suggestion) => (
-            <button
-              key={suggestion}
-              type="button"
-              disabled={typing}
-              className="chip shrink-0 border border-brand-200 bg-white text-brand-700 disabled:opacity-50"
-              onClick={() => void send(suggestion)}
-            >
-              {suggestion}
-            </button>
-          ))}
-        </div>
+        {id === "ai" && (
+          <div className="flex gap-2 overflow-x-auto border-t border-brand-50 px-3 py-2 no-scrollbar">
+            {copy.quick.map((suggestion) => (
+              <button
+                key={suggestion}
+                type="button"
+                disabled={typing}
+                className="chip shrink-0 border border-brand-200 bg-white text-brand-700 disabled:opacity-50"
+                onClick={() => void send(suggestion)}
+              >
+                {suggestion}
+              </button>
+            ))}
+          </div>
+        )}
 
         <form
           className="flex gap-2 border-t border-brand-50 p-3"
@@ -358,9 +427,11 @@ export default function ChatPage() {
         </form>
       </div>
 
-      <p className="mt-3 text-center text-[11px] leading-relaxed text-slate-400">
-        {t("chat.hint")} {copy.dataNote}
-      </p>
+      {id === "ai" && (
+        <p className="mt-3 text-center text-[11px] leading-relaxed text-slate-400">
+          {t("chat.hint")} {copy.dataNote}
+        </p>
+      )}
     </Shell>
   );
 }
