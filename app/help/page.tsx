@@ -8,6 +8,8 @@ import { Mark } from "@/components/Logo";
 import { useI18n, bi } from "@/lib/i18n";
 import { HELP_KINDS, NEIGHBOR_REQUESTS, TRANSPORTS } from "@/lib/data";
 import { haptic, useTelegram } from "@/lib/telegram";
+import { Icon } from "@/components/Icon";
+import { HELP_KIND_COLOR } from "@/lib/theme";
 
 /* 5 bosqichli «Yo'l-yo'lakay» yordam oqimi */
 
@@ -28,7 +30,7 @@ function StepBar({ step }: { step: number }) {
                   : "bg-[rgba(118,118,128,.12)] text-[#3c3c43]/35"
             }`}
           >
-            {i < step ? "✓" : i + 1}
+            {i < step ? <Icon name="check" size={14} strokeWidth={2.6} /> : i + 1}
           </span>
           <span className="hidden text-[10px] font-semibold text-[#3c3c43]/45 sm:block">
             {t(k)}
@@ -95,20 +97,27 @@ function HelpPageInner() {
                 {t("help.type")}
               </label>
               <div className="grid grid-cols-2 gap-2">
-                {HELP_KINDS.map((k) => (
+                {HELP_KINDS.map((k) => {
+                  const col = HELP_KIND_COLOR[k.id] ?? { ink: "#0071bc", soft: "rgba(0,113,188,.1)" };
+                  const on = kind === k.id;
+                  return (
                   <button
                     key={k.id}
-                    className={`rounded-xl border px-3 py-3 text-left text-sm font-semibold ${
-                      kind === k.id
-                        ? "border-[#0071bc] bg-[#eef7fd] text-[#0071bc]"
-                        : "border-[#3c3c43]/12 bg-white text-[#3c3c43]/75"
+                    className={`flex items-center gap-2 rounded-xl border px-3 py-3 text-left text-sm font-semibold ${
+                      on ? "" : "bg-white"
                     }`}
+                    style={
+                      on
+                        ? { borderColor: col.ink, background: col.soft, color: col.ink }
+                        : { borderColor: "rgba(60,60,67,.12)", color: col.ink }
+                    }
                     onClick={() => setKind(k.id)}
                   >
-                    <span className="mr-1.5" aria-hidden>{k.icon}</span>
-                    {bi(k.label, lang)}
+                    <Icon name={k.icon} size={18} />
+                    <span style={{ color: on ? col.ink : "#1c1c1e" }}>{bi(k.label, lang)}</span>
                   </button>
-                ))}
+                  );
+                })}
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -133,8 +142,8 @@ function HelpPageInner() {
                 />
               </label>
             </div>
-            <p className="rounded-xl px-3 py-2 text-[13px] text-[#0071bc]" style={{ background: "rgba(0,113,188,.08)" }}>
-              🔒 {t("help.details")} — {t("help.privacy")}
+            <p className="flex items-start gap-1.5 rounded-xl px-3 py-2 text-[13px] text-[#0071bc]" style={{ background: "rgba(0,113,188,.08)" }}>
+              <span className="inline-flex items-center gap-1.5"><Icon name="lock" size={14} /> {t("help.details")} — {t("help.privacy")}</span>
             </p>
           </div>
         )}
@@ -145,13 +154,14 @@ function HelpPageInner() {
             <ul className="space-y-2 text-sm text-[#3c3c43]/80">
               {(["help.rule1", "help.rule2", "help.rule3"] as const).map((k) => (
                 <li key={k} className="flex items-start gap-2">
-                  <span className="mt-0.5 text-aqua-600" aria-hidden>✓</span>
+                  <span className="mt-0.5" style={{ color: "#1b8a4b" }} aria-hidden><Icon name="check" size={14} strokeWidth={2.4} /></span>
                   {t(k)}
                 </li>
               ))}
             </ul>
-            <div className="mt-4 rounded-xl bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-800">
-              ⚠️ {t("help.emergency")}
+            <div className="mt-4 flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-800">
+              <span className="mt-px shrink-0 text-amber-600"><Icon name="warning" size={14} /></span>
+              {t("help.emergency")}
             </div>
           </div>
         )}
@@ -192,8 +202,8 @@ function HelpPageInner() {
               </p>
 
               <div className="mt-3 rounded-xl bg-white p-3">
-                <p className="mb-1.5 text-[13px] font-semibold text-[#3c3c43]/55">
-                  ⏱ {t("help.detourTitle")}
+                <p className="mb-1.5 flex items-center gap-1.5 text-[13px] font-semibold text-[#3c3c43]/55">
+                  <Icon name="clock" size={14} /> {t("help.detourTitle")}
                 </p>
                 <div className="flex items-end gap-3 text-sm">
                   <div>
@@ -229,7 +239,7 @@ function HelpPageInner() {
               </p>
             </div>
             <p className="flex items-start gap-2 text-[13px] text-[#3c3c43]/55">
-              <span aria-hidden>🔒</span>
+              <span className="mt-px shrink-0" aria-hidden><Icon name="lock" size={14} /></span>
               <span>
                 {t("help.transfer")} — {t("help.minDetails")}
               </span>
@@ -242,15 +252,15 @@ function HelpPageInner() {
               }}
               disabled={confirmed}
             >
-              {confirmed ? "✓ " + t("help.bothConfirm") : t("help.confirm")}
+              {confirmed ? <span className="inline-flex items-center gap-1.5"><Icon name="check" size={16} /> {t("help.bothConfirm")}</span> : t("help.confirm")}
             </button>
           </div>
         )}
 
         {step === 4 && (
           <div className="space-y-4 text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-aqua-100 text-3xl">
-              🤝
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full" style={{ background: "rgba(52,199,89,.12)", color: "#1b8a4b" }}>
+              <Icon name="hand-heart" size={34} />
             </div>
             <div>
               <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-[#1c1c1e]">
@@ -269,10 +279,10 @@ function HelpPageInner() {
                 }}
                 disabled={done}
               >
-                ✓ {t("help.receiveConfirm")}
+                <span className="inline-flex items-center gap-1.5"><Icon name="check" size={16} /> {t("help.receiveConfirm")}</span>
               </button>
               <button className="btn-ghost" onClick={() => setDone(false)}>
-                ⚠️ {t("help.problem")}
+                <span className="inline-flex items-center gap-1.5"><Icon name="warning" size={15} /> {t("help.problem")}</span>
               </button>
               <p className="text-[12px] leading-relaxed text-[#3c3c43]/45">
                 {t("help.cancelReturn")}
@@ -298,7 +308,8 @@ function HelpPageInner() {
         )}
       </div>
 
-      <p className="mt-5 rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-800">
+      <p className="mt-5 flex items-start gap-2 rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-800">
+        <span className="mt-px shrink-0 text-amber-600"><Icon name="warning" size={15} /></span>
         {t("help.emergency")}
       </p>
     </Shell>

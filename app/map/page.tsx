@@ -6,12 +6,14 @@ import { Shell } from "@/components/Shell";
 import { useI18n, bi } from "@/lib/i18n";
 import { BARRIERS, INSTITUTIONS, NEIGHBOR_REQUESTS, type Layer } from "@/lib/data";
 import { haptic, useTelegram } from "@/lib/telegram";
+import { Icon } from "@/components/Icon";
+import { LAYER_COLOR, STATUS_COLOR } from "@/lib/theme";
 
 const MapView = dynamic(() => import("@/components/MapView"), {
   ssr: false,
   loading: () => (
     <div className="flex h-[55vh] w-full items-center justify-center rounded-2xl bg-brand-50 text-sm text-brand-500">
-      🗺️ Xarita yuklanmoqda…
+      Xarita yuklanmoqda…
     </div>
   ),
 });
@@ -38,9 +40,9 @@ export default function MapPage() {
   const onPick = useCallback((p: Pick) => setPick(p), []);
 
   const chips: { id: Layer; icon: string }[] = [
-    { id: "institutions", icon: "🏢" },
-    { id: "barriers", icon: "🚧" },
-    { id: "requests", icon: "🤝" },
+    { id: "institutions", icon: "building" },
+    { id: "barriers", icon: "construction" },
+    { id: "requests", icon: "hand-heart" },
   ];
 
   return (
@@ -51,10 +53,10 @@ export default function MapPage() {
         </h1>
         <div className="segmented" role="tablist">
           <button role="tab" aria-selected={view === "map"} onClick={() => setView("map")}>
-            🗺 {t("common.map")}
+            <span className="inline-flex items-center gap-1"><Icon name="map" size={14} /> {t("common.map")}</span>
           </button>
           <button role="tab" aria-selected={view === "list"} onClick={() => setView("list")}>
-            ☰ {t("common.list")}
+            <span className="inline-flex items-center gap-1"><Icon name="list" size={14} /> {t("common.list")}</span>
           </button>
         </div>
       </div>
@@ -66,15 +68,15 @@ export default function MapPage() {
             key={c.id}
             onClick={() => toggle(c.id)}
             className={`chip transition ${
-              layers[c.id] ? "text-white" : "bg-white text-[#3c3c43]/70"
+              layers[c.id] ? "text-white" : "bg-white"
             }`}
             style={
               layers[c.id]
-                ? { background: "linear-gradient(180deg,#1a86d6,#0071bc)", boxShadow: "0 1px 2px rgba(0,113,188,.35)" }
-                : { border: "0.5px solid rgba(60,60,67,.12)" }
+                ? { background: LAYER_COLOR[c.id], boxShadow: "0 1px 2px rgba(0,0,0,.15)" }
+                : { border: "0.5px solid rgba(60,60,67,.12)", color: LAYER_COLOR[c.id] }
             }
           >
-            <span aria-hidden>{c.icon}</span>
+            <Icon name={c.icon} size={15} />
             {c.id === "institutions"
               ? t("map.institutions")
               : c.id === "barriers"
@@ -91,7 +93,7 @@ export default function MapPage() {
             setTimeout(() => setReportDone(false), 2600);
           }}
         >
-          ＋ {t("map.report")}
+          <Icon name="plus" size={15} /> {t("map.report")}
         </button>
       </div>
 
@@ -158,7 +160,7 @@ export default function MapPage() {
                 </p>
                 {r.detourMin && (
                   <p className="mt-1 text-xs font-semibold text-aqua-700">
-                    ⏱ {t("help.baseRoute")} {r.baseMin}′ → {t("help.withPoint")} {r.viaMin}′ · {t("help.extra")}
+                    <span className="inline-flex items-center gap-1"><Icon name="clock" size={13} /> {t("help.baseRoute")}</span> {r.baseMin}′ → {t("help.withPoint")} {r.viaMin}′ · {t("help.extra")}
                   </p>
                 )}
               </div>
@@ -203,7 +205,7 @@ export default function MapPage() {
                   setTimeout(() => setReportDone(false), 2600);
                 }}
               >
-                ⚠️ {t("map.report")}
+                <span className="inline-flex items-center gap-1.5"><Icon name="warning" size={16} /> {t("map.report")}</span>
               </button>
             </div>
           </div>
@@ -211,8 +213,8 @@ export default function MapPage() {
       )}
 
       {reportDone && (
-        <div className="fixed bottom-28 left-1/2 z-50 -translate-x-1/2 rounded-full bg-aqua-700 px-4 py-2 text-sm font-semibold text-white shadow-lg">
-          ✓ {t("map.reportDone")}
+        <div className="fixed bottom-28 left-1/2 z-50 flex -translate-x-1/2 items-center rounded-full px-4 py-2 text-sm font-semibold text-white shadow-lg" style={{ background: "#1b8a4b" }}>
+          <span className="inline-flex items-center gap-1.5"><Icon name="check" size={15} /> {t("map.reportDone")}</span>
         </div>
       )}
     </Shell>
@@ -220,7 +222,11 @@ export default function MapPage() {
 }
 
 function StatusDot({ status }: { status: "confirmed" | "resident" | "none" }) {
-  const color =
-    status === "confirmed" ? "bg-aqua-500" : status === "resident" ? "bg-gold-500" : "bg-[#c7c7cc]";
-  return <span className={`inline-block h-2.5 w-2.5 rounded-full ${color}`} aria-hidden />;
+  return (
+    <span
+      className="inline-block h-2.5 w-2.5 rounded-full"
+      style={{ background: STATUS_COLOR[status] }}
+      aria-hidden
+    />
+  );
 }

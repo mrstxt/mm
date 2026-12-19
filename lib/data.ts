@@ -71,13 +71,13 @@ export type CatId =
   | "mahalla";
 
 export const CATEGORIES: { id: CatId; icon: string }[] = [
-  { id: "family", icon: "👪" },
-  { id: "health", icon: "🏥" },
-  { id: "elderly", icon: "🤝" },
-  { id: "disability", icon: "♿" },
-  { id: "housing", icon: "🏠" },
-  { id: "employment", icon: "💼" },
-  { id: "mahalla", icon: "🕌" },
+  { id: "family", icon: "family" },
+  { id: "health", icon: "health" },
+  { id: "elderly", icon: "person-cane" },
+  { id: "disability", icon: "accessibility" },
+  { id: "housing", icon: "house" },
+  { id: "employment", icon: "briefcase" },
+  { id: "mahalla", icon: "mosque" },
 ];
 
 export type Mahalla = { id: string; name: Bi; district: Bi };
@@ -483,11 +483,11 @@ export const ANNOUNCEMENTS: { id: string; title: Bi; text: Bi; date: string }[] 
 
 /* Yordam turlari — «Yo'l-yo'lakay» uchun */
 export const HELP_KINDS: { id: string; label: Bi; icon: string }[] = [
-  { id: "pharmacy", label: { uz: "Dorixonadan buyurtma", ru: "Заказ из аптеки" }, icon: "💊" },
-  { id: "clothes", label: { uz: "Kiyim topshirish", ru: "Передать одежду" }, icon: "👕" },
-  { id: "companion", label: { uz: "Hamrohlik", ru: "Сопровождение" }, icon: "🚶" },
-  { id: "groceries", label: { uz: "Xarajat tashish", ru: "Донести покупки" }, icon: "🛒" },
-  { id: "visit", label: { uz: "Markazga tashrif", ru: "Визит в центр" }, icon: "🏛️" },
+  { id: "pharmacy", label: { uz: "Dorixonadan buyurtma", ru: "Заказ из аптеки" }, icon: "pill" },
+  { id: "clothes", label: { uz: "Kiyim topshirish", ru: "Передать одежду" }, icon: "shirt" },
+  { id: "companion", label: { uz: "Hamrohlik", ru: "Сопровождение" }, icon: "walk" },
+  { id: "groceries", label: { uz: "Xarajat tashish", ru: "Донести покупки" }, icon: "cart" },
+  { id: "visit", label: { uz: "Markazga tashrif", ru: "Визит в центр" }, icon: "landmark" },
 ];
 
 export const TRANSPORTS: { id: string; label: Bi }[] = [

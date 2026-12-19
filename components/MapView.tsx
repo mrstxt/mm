@@ -8,28 +8,35 @@ import {
   NEIGHBOR_REQUESTS,
   type Layer,
 } from "@/lib/data";
+import { iconSvg } from "./Icon";
+import { LAYER_COLOR } from "@/lib/theme";
 
 /* Leaflet faqat brauzerda — SSR yo'q */
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 const KIND_ICON: Record<string, string> = {
-  school: "🏫",
-  kindergarten: "🧒",
-  pharmacy: "💊",
-  clinic: "🏥",
-  inson: "🤝",
-  mahalla: "🕌",
-  employment: "💼",
+  school: "school",
+  kindergarten: "child",
+  pharmacy: "pill",
+  clinic: "clinic",
+  inson: "hand-heart",
+  mahalla: "mosque",
+  employment: "briefcase",
 };
 
 const BARRIER_ICON: Record<string, string> = {
-  steps: "🪜",
-  curb: "🧱",
-  sidewalk: "🚧",
-  crossing: "🚸",
-  repair: "🔧",
+  steps: "ladder",
+  curb: "brick",
+  sidewalk: "construction",
+  crossing: "crossing",
+  repair: "wrench",
 };
+
+/* Marker uchun oq doira + rangli SVG ikonka (o'qiy olmasa ham taniladi) */
+function badge(html: string, bg: string): string {
+  return `<div style="width:26px;height:26px;border-radius:50%;background:${bg};display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.35);border:2px solid #fff">${html}</div>`;
+}
 
 type Props = {
   layers: Record<Layer, boolean>;
@@ -81,9 +88,9 @@ export default function MapView({ layers, onPick }: Props) {
         const m = L.marker(i.coords, {
           icon: L.divIcon({
             className: "",
-            html: `<div style="font-size:20px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))">${KIND_ICON[i.kind]}</div>`,
-            iconSize: [24, 24],
-            iconAnchor: [12, 12],
+            html: badge(iconSvg(KIND_ICON[i.kind] ?? "building", 15, LAYER_COLOR.institutions), "#ffffff"),
+            iconSize: [26, 26],
+            iconAnchor: [13, 13],
           }),
         });
         m.on("click", () =>
@@ -91,12 +98,12 @@ export default function MapView({ layers, onPick }: Props) {
             title: bi(i.name, lang),
             body: `${bi(i.hours, lang)}\n${t("map.entrance")}: ${
               i.entrance === "ramp"
-                ? "♿ " + (i.entranceNote ? bi(i.entranceNote, lang) : "pandus")
+                ? "Pandus — " + (i.entranceNote ? bi(i.entranceNote, lang) : t("map.confirmed"))
                 : i.entrance === "steps"
-                  ? "🪜 " + (i.entranceNote ? bi(i.entranceNote, lang) : "")
+                  ? "Zinapoya — " + (i.entranceNote ? bi(i.entranceNote, lang) : "")
                   : i.entrance === "flat"
-                    ? "✅ " + (i.entranceNote ? bi(i.entranceNote, lang) : "")
-                    : "❓ " + t("map.noData")
+                    ? "Tekis — " + (i.entranceNote ? bi(i.entranceNote, lang) : "")
+                    : t("map.noData")
             }\n${t("map.source")}: ${i.source} · ${i.checked}`,
             status: statusLabel(i.status),
           }),
@@ -110,9 +117,9 @@ export default function MapView({ layers, onPick }: Props) {
         const m = L.marker(b.coords, {
           icon: L.divIcon({
             className: "",
-            html: `<div style="font-size:18px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))">${BARRIER_ICON[b.kind]}</div>`,
-            iconSize: [22, 22],
-            iconAnchor: [11, 11],
+            html: badge(iconSvg(BARRIER_ICON[b.kind] ?? "construction", 14, LAYER_COLOR.barriers), "#ffffff"),
+            iconSize: [26, 26],
+            iconAnchor: [13, 13],
           }),
         });
         m.on("click", () =>
@@ -130,8 +137,8 @@ export default function MapView({ layers, onPick }: Props) {
       NEIGHBOR_REQUESTS.forEach((r) => {
         const m = L.circleMarker(r.coords, {
           radius: 9,
-          color: "#00a28e",
-          fillColor: "#00c9ad",
+          color: "#007a6c",
+          fillColor: LAYER_COLOR.requests,
           fillOpacity: 0.9,
           weight: 2,
         });

@@ -8,6 +8,7 @@ import { useApp } from "@/lib/store";
 import { MAHALLAS } from "@/lib/data";
 import { useTelegram } from "@/lib/telegram";
 import { LogoInline } from "./Logo";
+import { Icon } from "./Icon";
 
 function MahallaPicker() {
   const { t, lang } = useI18n();
@@ -21,7 +22,7 @@ function MahallaPicker() {
         style={{ background: "rgba(118,118,128,.12)" }}
         aria-label={t("home.chooseMahalla")}
       >
-        <span aria-hidden className="text-[13px]">🕌</span>
+        <span aria-hidden className="text-[13px]" style={{ color: "#b35c00" }}><Icon name="mosque" size={15} /></span>
         <span className="max-w-[7.5rem] truncate">{bi(mahalla.name, lang)}</span>
         <svg width="11" height="7" viewBox="0 0 11 7" fill="none" aria-hidden className="shrink-0 text-[#3c3c43]/45">
           <path d="M1 1.5 5.5 5.5 10 1.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
