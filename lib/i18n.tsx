@@ -15,8 +15,8 @@ export type Lang = "uz" | "ru";
  Ikkala til doim yonma-yon — yangi matn qo'shishda ikkala nusxani birga ko'rish oson.
 */
 const dict = {
-  "app.name": ["Mening mahallam", "Моя махалля"],
-  "app.tagline": ["Yordam doimo yoningizda", "Помощь всегда рядом"],
+  "app.name": ["Mahalla AI", "Mahalla AI"],
+  "app.tagline": ["Mahallangiz uchun aqlli yordamchi", "Умный помощник вашей махалли"],
 
   "nav.home": ["Bosh", "Главная"],
   "nav.services": ["Xizmatlar", "Услуги"],

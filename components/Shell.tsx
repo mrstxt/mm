@@ -12,10 +12,10 @@ export function Logo({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden>
       <g>
-        <path d="M24 4c5 5 7 11 7 16H17c0-5 2-11 7-16z" fill="#1b64f5" />
-        <path d="M44 24c-5 5-11 7-16 7V17c5 0 11 2 16 7z" fill="#00c9ad" />
-        <path d="M24 44c-5-5-7-11-7-16h14c0 5-2 11-7 16z" fill="#00a28e" />
-        <path d="M4 24c5-5 11-7 16-7v14c-5 0-11-2-16-7z" fill="#144de1" />
+        <path d="M24 4c5 5 7 11 7 16H17c0-5 2-11 7-16z" fill="#0f766e" />
+        <path d="M44 24c-5 5-11 7-16 7V17c5 0 11 2 16 7z" fill="#2dd4bf" />
+        <path d="M24 44c-5-5-7-11-7-16h14c0 5-2 11-7 16z" fill="#14b8a6" />
+        <path d="M4 24c5-5 11-7 16-7v14c-5 0-11-2-16-7z" fill="#115e59" />
         <circle cx="24" cy="24" r="4.5" fill="#d9a93f" />
       </g>
     </svg>
@@ -157,7 +157,7 @@ export function BottomNav() {
                   }`}
                 >
                   <span
-                    className={`text-lg leading-none ${active ? "" : "opacity-60 grayscale"}`}
+                    className={`text-lg leading-none transition ${active ? "drop-shadow-[0_0_5px_rgba(45,212,191,.45)]" : "opacity-60 grayscale"}`}
                     aria-hidden
                   >
                     {tab.icon}

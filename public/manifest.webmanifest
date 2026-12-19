@@ -1,11 +1,11 @@
 {
-  "name": "Mening mahallam",
-  "short_name": "Mahallam",
-  "description": "Yordam doimo yoningizda — mahalla ijtimoiy platformasi",
+  "name": "Mahalla AI",
+  "short_name": "Mahalla AI",
+  "description": "Mahalla xizmatlari bo'yicha aqlli yordamchi",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f2f7fb",
-  "theme_color": "#1b64f5",
+  "theme_color": "#0f6b63",
   "lang": "uz",
   "icons": [
     {

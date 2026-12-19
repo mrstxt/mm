@@ -5,11 +5,11 @@ import { AppProvider } from "@/lib/store";
 import { I18nProvider } from "@/lib/i18n";
 
 export const metadata: Metadata = {
-  title: "Mening mahallam — yordam doimo yoningizda",
+  title: "Mahalla AI — aqlli yordamchi",
   description:
-    "Mahalla ijtimoiy platformasi: xizmatlar katalogi, chetlanadigan yo'llar, qo'shni yordami va mахalla xabarlari. Open Data Challenge 2026.",
+    "Mahalla xizmatlari bo'yicha tekshirilgan ma'lumotlarni topishga yordam beruvchi ikki tilli AI yordamchi.",
   manifest: "/manifest.webmanifest",
-  applicationName: "Mening mahallam",
+  applicationName: "Mahalla AI",
 };
 
 export const viewport: Viewport = {
@@ -17,7 +17,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   viewportFit: "cover",
-  themeColor: "#1b64f5",
+  themeColor: "#0f6b63",
 };
 
 export default function RootLayout({
