@@ -55,7 +55,7 @@ export default function ServiceDetailPage() {
       {/* Sarlavha */}
       <div className="card mb-3 overflow-hidden">
         <div className="flex items-start gap-3 px-4 py-4" style={{ background: `linear-gradient(135deg, ${catCol.ink} 0%, ${catCol.solid} 160%)` }}>
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-white/15 backdrop-blur">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 backdrop-blur">
             <Mark size={26} />
           </span>
           <div className="min-w-0">

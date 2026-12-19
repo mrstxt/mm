@@ -62,7 +62,7 @@ export default function CabinetPage() {
       <div className="mb-1 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <Mark size={30} />
-          <h1 className="text-[26px] font-bold tracking-[-0.03em] text-[#1c1c1e]">{t("cab.title")}</h1>
+          <h1 className="text-[28px] font-bold tracking-[-0.03em] text-[#1c1c1e]">{t("cab.title")}</h1>
         </div>
         <span className="badge bg-[#fff8e8] text-[#8a6116]"><span className="inline-flex items-center gap-1"><Icon name="flask" size={13} /> {t("cab.demo")}</span></span>
       </div>
@@ -89,8 +89,8 @@ export default function CabinetPage() {
       </div>
 
       {/* Yayilish */}
-      <section className="mb-4">
-        <h2 className="section-title mb-1 flex items-center gap-1.5"><Icon name="walk" size={16} /> {t("cab.coverage")}</h2>
+      <section className="mb-6">
+        <h2 className="mb-1 flex items-center gap-1.5 text-[20px] font-bold tracking-[-0.02em] text-[#1c1c1e]"><Icon name="walk" size={19} /> {t("cab.coverage")}</h2>
         <p className="mb-2 text-[12px] text-[#3c3c43]/45">
           20 daqiqada yetib bo'ladigan joydagi nuqtalar foizi (demo)
         </p>
@@ -124,8 +124,8 @@ export default function CabinetPage() {
       </section>
 
       {/* Muammolar */}
-      <section className="mb-4">
-        <h2 className="section-title mb-2 flex items-center gap-1.5"><Icon name="construction" size={16} /> {t("cab.unresolved")}</h2>
+      <section className="mb-6">
+        <h2 className="mb-2 flex items-center gap-1.5 text-[20px] font-bold tracking-[-0.02em] text-[#1c1c1e]"><Icon name="construction" size={19} /> {t("cab.unresolved")}</h2>
         <div className="card divide-y divide-brand-50">
           <div className="flex items-center justify-between px-4 py-3 text-sm">
             <span className="font-semibold text-ink">{t("map.barriers")}</span>
@@ -145,8 +145,8 @@ export default function CabinetPage() {
       </section>
 
       {/* Rollar */}
-      <section className="mb-4">
-        <h2 className="section-title mb-2 flex items-center gap-1.5"><Icon name="group" size={16} /> {t("cab.roles")}</h2>
+      <section className="mb-6">
+        <h2 className="mb-2 flex items-center gap-1.5 text-[20px] font-bold tracking-[-0.02em] text-[#1c1c1e]"><Icon name="group" size={19} /> {t("cab.roles")}</h2>
         <ul className="space-y-2">
           {ROLES.map((r, i) => (
             <li key={i} className="card flex items-start gap-3 px-4 py-3">

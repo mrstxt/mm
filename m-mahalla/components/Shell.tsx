@@ -34,7 +34,7 @@ function MahallaPicker() {
           onClick={() => setOpen(false)}
         >
           <div
-            className="w-full max-w-lg rounded-t-[14px] bg-[#f2f2f7] px-4 pb-8 pt-2.5 safe-bottom shadow-2xl"
+            className="w-full max-w-lg rounded-t-2xl bg-[#f2f2f7] px-4 pb-8 pt-2.5 safe-bottom shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mx-auto mb-4 h-1 w-9 rounded-full bg-black/15" />
