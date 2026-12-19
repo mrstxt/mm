@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Shell } from "@/components/Shell";
+import { Mark } from "@/components/Logo";
 import { useI18n, bi, type DictKey } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
 import { SERVICES } from "@/lib/data";
@@ -11,11 +12,11 @@ import { haptic, useTelegram } from "@/lib/telegram";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="border-b border-brand-50 px-4 py-3 last:border-0">
-      <dt className="text-[11px] font-bold uppercase tracking-wide text-brand-500">
-        {label}
-      </dt>
-      <dd className="mt-1 text-sm leading-relaxed text-ink">{children}</dd>
+    <div className="px-4 py-3">
+      <dt className="text-[13px] font-medium text-[#3c3c43]/55">{label}</dt>
+      <dd className="mt-0.5 text-[15px] leading-relaxed tracking-[-0.01em] text-[#1c1c1e]">
+        {children}
+      </dd>
     </div>
   );
 }
@@ -33,7 +34,7 @@ export default function ServiceDetailPage() {
     return (
       <Shell>
         <div className="card p-6 text-center">
-          <p className="mb-3 text-sm text-slate-500">Xizma topilmadi</p>
+          <p className="mb-3 text-[15px] text-[#3c3c43]/55">Xizmat topilmadi</p>
           <Link href="/services" className="btn-primary">
             {t("common.back")}
           </Link>
@@ -48,27 +49,36 @@ export default function ServiceDetailPage() {
     <Shell>
       <Link
         href="/services"
-        className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-brand-600"
+        className="mb-3 inline-flex items-center gap-1 text-[15px] font-medium text-[#0071bc] active:opacity-60"
       >
-        ‹ {t("common.back")}
+        <svg width="12" height="16" viewBox="0 0 12 16" fill="none" aria-hidden>
+          <path d="M10 2 4 8l6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        {t("common.back")}
       </Link>
 
-      <div className="card overflow-hidden">
-        <div className="bg-gradient-to-br from-brand-700 to-aqua-700 px-4 py-4 text-white">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-100">
-            {CATEGORIES_LABEL(t, s.cat)}
-          </p>
-          <h1 className="mt-1 text-lg font-extrabold leading-snug">
-            {bi(s.name, lang)}
-          </h1>
+      {/* Sarlavha */}
+      <div className="card mb-4 overflow-hidden">
+        <div className="flex items-start gap-3 px-4 py-4" style={{ background: "linear-gradient(135deg,#0071bc 0%,#29abe2 100%)" }}>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-white/15 backdrop-blur">
+            <Mark size={26} />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-white/70">
+              {CATEGORIES_LABEL(t, s.cat)}
+            </p>
+            <h1 className="mt-0.5 text-[18px] font-bold leading-snug tracking-[-0.02em] text-white">
+              {bi(s.name, lang)}
+            </h1>
+          </div>
         </div>
-        <dl>
+        <dl className="divide-y divide-[#3c3c43]/10">
           <Field label={t("svc.forWhom")}>{bi(s.forWhom, lang)}</Field>
           <Field label={t("svc.conditions")}>{bi(s.conditions, lang)}</Field>
           <Field label={t("svc.where")}>
             {bi(s.where, lang)}
             {s.appointment && (
-              <span className="mt-1 block text-xs text-aqua-700">
+              <span className="mt-1 block text-[13px] text-[#0d73a8]">
                 📅 {bi(s.appointment, lang)}
               </span>
             )}
@@ -81,18 +91,18 @@ export default function ServiceDetailPage() {
               href={s.sourceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-brand-600 underline underline-offset-2"
+              className="font-medium text-[#0071bc] underline underline-offset-2"
             >
               {bi(s.source, lang)} ↗
             </a>
-            <span className="mt-1 block text-xs text-slate-400">
+            <span className="mt-1 block text-[13px] text-[#3c3c43]/45">
               {t("svc.checked")}: {s.checked}
             </span>
           </Field>
         </dl>
       </div>
 
-      <div className="mt-4 grid gap-2">
+      <div className="grid gap-2.5">
         <button
           className={inPlan ? "btn-aqua" : "btn-primary"}
           onClick={() => {
@@ -111,7 +121,7 @@ export default function ServiceDetailPage() {
           📝 {t("svc.appointment")}
         </Link>
         <button
-          className="text-center text-xs font-semibold text-slate-400 underline-offset-2 hover:underline"
+          className="px-4 py-2 text-center text-[13px] font-medium text-[#3c3c43]/45 underline-offset-2 hover:underline"
           onClick={() => {
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
@@ -121,7 +131,7 @@ export default function ServiceDetailPage() {
         </button>
       </div>
 
-      <p className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-800">
+      <p className="mt-4 rounded-xl bg-[#fff8e8] px-4 py-3 text-[12px] leading-relaxed text-[#8a6116]" style={{ border: "0.5px solid rgba(217,169,63,.3)" }}>
         {t("req.disclaimer")}
       </p>
     </Shell>

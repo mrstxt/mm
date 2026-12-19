@@ -45,19 +45,15 @@ export default function MapPage() {
 
   return (
     <Shell>
-      <div className="mb-3 flex items-center justify-between">
-        <h1 className="text-xl font-extrabold text-ink">{t("nav.map")}</h1>
-        <div className="flex rounded-full bg-white p-0.5 text-xs font-bold shadow-sm ring-1 ring-brand-100">
-          <button
-            className={`rounded-full px-3 py-1.5 ${view === "map" ? "bg-brand-600 text-white" : "text-slate-500"}`}
-            onClick={() => setView("map")}
-          >
+      <div className="mb-3 flex items-center justify-between gap-3 px-1">
+        <h1 className="text-[28px] font-bold tracking-[-0.03em] text-[#1c1c1e]">
+          {t("nav.map")}
+        </h1>
+        <div className="segmented" role="tablist">
+          <button role="tab" aria-selected={view === "map"} onClick={() => setView("map")}>
             🗺 {t("common.map")}
           </button>
-          <button
-            className={`rounded-full px-3 py-1.5 ${view === "list" ? "bg-brand-600 text-white" : "text-slate-500"}`}
-            onClick={() => setView("list")}
-          >
+          <button role="tab" aria-selected={view === "list"} onClick={() => setView("list")}>
             ☰ {t("common.list")}
           </button>
         </div>
@@ -69,11 +65,14 @@ export default function MapPage() {
           <button
             key={c.id}
             onClick={() => toggle(c.id)}
-            className={`chip border ${
-              layers[c.id]
-                ? "border-brand-600 bg-brand-600 text-white"
-                : "border-brand-200 bg-white text-slate-600"
+            className={`chip transition ${
+              layers[c.id] ? "text-white" : "bg-white text-[#3c3c43]/70"
             }`}
+            style={
+              layers[c.id]
+                ? { background: "linear-gradient(180deg,#1a86d6,#0071bc)", boxShadow: "0 1px 2px rgba(0,113,188,.35)" }
+                : { border: "0.5px solid rgba(60,60,67,.12)" }
+            }
           >
             <span aria-hidden>{c.icon}</span>
             {c.id === "institutions"
@@ -84,7 +83,8 @@ export default function MapPage() {
           </button>
         ))}
         <button
-          className="chip border border-aqua-600 bg-aqua-50 text-aqua-800"
+          className="chip text-[#0d73a8]"
+          style={{ background: "rgba(41,171,226,.12)", border: "0.5px solid rgba(41,171,226,.3)" }}
           onClick={() => {
             setReportDone(true);
             haptic(tg, "medium");
@@ -121,7 +121,7 @@ export default function MapPage() {
                   <span className="text-sm font-bold text-ink">{bi(i.name, lang)}</span>
                   <StatusDot status={i.status} />
                 </div>
-                <p className="mt-0.5 text-xs text-slate-500">{bi(i.hours, lang)}</p>
+                <p className="mt-0.5 text-[13px] text-[#3c3c43]/55">{bi(i.hours, lang)}</p>
               </button>
             ))}
           {layers.barriers &&
@@ -146,14 +146,14 @@ export default function MapPage() {
                   <span className="text-sm font-bold text-ink">{bi(b.name, lang)}</span>
                   <StatusDot status={b.status} />
                 </div>
-                <p className="mt-0.5 text-xs text-slate-500">{bi(b.note, lang)}</p>
+                <p className="mt-0.5 text-[13px] text-[#3c3c43]/55">{bi(b.note, lang)}</p>
               </button>
             ))}
           {layers.requests &&
             NEIGHBOR_REQUESTS.map((r) => (
               <div key={r.id} className="card border-aqua-200 p-4">
                 <span className="text-sm font-bold text-ink">{bi(r.kind, lang)}</span>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <p className="mt-0.5 text-[13px] text-[#3c3c43]/55">
                   {bi(r.zone, lang)} · {bi(r.time, lang)}
                 </p>
                 {r.detourMin && (
@@ -164,14 +164,14 @@ export default function MapPage() {
               </div>
             ))}
           {!layers.institutions && !layers.barriers && !layers.requests && (
-            <p className="card p-4 text-center text-sm text-slate-500">
+            <p className="card p-4 text-center text-[14px] text-[#3c3c43]/55">
               {t("map.emptyList")}
             </p>
           )}
         </div>
       )}
 
-      <p className="mt-3 text-center text-[11px] text-slate-400">{t("map.detour")}</p>
+      <p className="mt-3 text-center text-[12px] text-[#3c3c43]/45">{t("map.detour")}</p>
 
       {/* Kartochka */}
       {pick && (
@@ -185,10 +185,10 @@ export default function MapPage() {
           >
             <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-brand-100" />
             <div className="mb-1 flex items-start justify-between gap-3">
-              <h2 className="text-base font-extrabold text-ink">{pick.title}</h2>
+              <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-[#1c1c1e]">{pick.title}</h2>
               <span className="chip shrink-0 bg-brand-50 text-brand-700">{pick.status}</span>
             </div>
-            <p className="whitespace-pre-line text-sm leading-relaxed text-slate-600">
+            <p className="whitespace-pre-line text-[14px] leading-relaxed text-[#3c3c43]/75">
               {pick.body}
             </p>
             <div className="mt-4 flex gap-2">
@@ -221,6 +221,6 @@ export default function MapPage() {
 
 function StatusDot({ status }: { status: "confirmed" | "resident" | "none" }) {
   const color =
-    status === "confirmed" ? "bg-aqua-500" : status === "resident" ? "bg-gold-500" : "bg-slate-300";
+    status === "confirmed" ? "bg-aqua-500" : status === "resident" ? "bg-gold-500" : "bg-[#c7c7cc]";
   return <span className={`inline-block h-2.5 w-2.5 rounded-full ${color}`} aria-hidden />;
 }

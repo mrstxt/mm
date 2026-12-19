@@ -3,8 +3,17 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { Shell } from "@/components/Shell";
+import { Mark } from "@/components/Logo";
 import { useI18n, bi } from "@/lib/i18n";
 import { CATEGORIES, SERVICES, type CatId } from "@/lib/data";
+
+function Chevron() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden className="shrink-0 text-[#3c3c43]/30">
+      <path d="M5 3l4 4-4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 export default function ServicesPage() {
   const { t, lang } = useI18n();
@@ -25,20 +34,30 @@ export default function ServicesPage() {
 
   return (
     <Shell>
-      <h1 className="mb-3 text-xl font-extrabold text-ink">{t("nav.services")}</h1>
+      <div className="mb-4 flex items-center gap-2.5 px-1">
+        <Mark size={28} />
+        <h1 className="text-[28px] font-bold tracking-[-0.03em] text-[#1c1c1e]">
+          {t("nav.services")}
+        </h1>
+      </div>
 
-      <div className="mb-3">
+      <div className="mb-3 px-1">
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder={t("common.search")}
-          className="w-full rounded-xl border border-brand-200 bg-white px-4 py-3 text-sm outline-none ring-brand-400 focus:ring-2"
+          className="ios-input"
         />
       </div>
 
-      <div className="mb-4 flex gap-2 overflow-x-auto no-scrollbar pb-1">
+      <div className="mb-4 flex gap-2 overflow-x-auto no-scrollbar px-1 pb-1">
         <button
-          className={`chip shrink-0 border ${cat === "all" ? "border-brand-600 bg-brand-600 text-white" : "border-brand-200 bg-white text-slate-600"}`}
+          className={`chip shrink-0 transition ${cat === "all" ? "text-white" : "bg-white text-[#3c3c43]/70"}`}
+          style={
+            cat === "all"
+              ? { background: "linear-gradient(180deg,#1a86d6,#0071bc)", boxShadow: "0 1px 2px rgba(0,113,188,.35)" }
+              : { border: "0.5px solid rgba(60,60,67,.12)" }
+          }
           onClick={() => setCat("all")}
         >
           {t("svc.all")}
@@ -46,7 +65,12 @@ export default function ServicesPage() {
         {CATEGORIES.map((c) => (
           <button
             key={c.id}
-            className={`chip shrink-0 border ${cat === c.id ? "border-brand-600 bg-brand-600 text-white" : "border-brand-200 bg-white text-slate-600"}`}
+            className={`chip shrink-0 transition ${cat === c.id ? "text-white" : "bg-white text-[#3c3c43]/70"}`}
+            style={
+              cat === c.id
+                ? { background: "linear-gradient(180deg,#1a86d6,#0071bc)", boxShadow: "0 1px 2px rgba(0,113,188,.35)" }
+                : { border: "0.5px solid rgba(60,60,67,.12)" }
+            }
             onClick={() => setCat(c.id)}
           >
             <span aria-hidden>{c.icon}</span>
@@ -55,46 +79,49 @@ export default function ServicesPage() {
         ))}
       </div>
 
-      <ul className="space-y-3">
-        {list.map((s) => (
-          <li key={s.id}>
-            <Link
-              href={`/services/${s.id}`}
-              className="card block p-4 active:scale-[.99]"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <h2 className="text-sm font-bold leading-snug text-ink">
-                  {bi(s.name, lang)}
-                </h2>
-                <span
-                  className={`chip shrink-0 ${
-                    s.cost.uz.includes("Bepul")
-                      ? "bg-aqua-100 text-aqua-800"
-                      : "bg-brand-50 text-brand-700"
-                  }`}
-                >
-                  {bi(s.cost, lang)}
-                </span>
-              </div>
-              <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-500">
+      <div className="overflow-hidden rounded-xl bg-white" style={{ boxShadow: "0 1px 2px rgba(0,0,0,.04), 0 6px 24px -16px rgba(0,0,0,.18)", border: "0.5px solid rgba(60,60,67,.12)" }}>
+        {list.map((s, i) => (
+          <Link
+            key={s.id}
+            href={`/services/${s.id}`}
+            className={`flex items-start gap-3 px-4 py-3.5 transition active:bg-black/[.03] ${
+              i > 0 ? "border-t border-[#3c3c43]/10" : ""
+            }`}
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-semibold leading-snug tracking-[-0.01em] text-[#1c1c1e]">
+                {bi(s.name, lang)}
+              </span>
+              <span className="mt-1 block line-clamp-2 text-[13px] leading-snug text-[#3c3c43]/55">
                 {bi(s.forWhom, lang)}
-              </p>
-              <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
+              </span>
+              <span className="mt-1.5 flex items-center gap-2 text-[11px] text-[#3c3c43]/45">
                 <span>
                   {CATEGORIES.find((c) => c.id === s.cat)?.icon}{" "}
                   {t(`cat.${s.cat}` as "cat.family")}
                 </span>
+                <span>·</span>
                 <span>✓ {s.checked}</span>
-              </div>
-            </Link>
-          </li>
+              </span>
+            </span>
+            <span
+              className={`badge mt-0.5 shrink-0 ${
+                s.cost.uz.includes("Bepul")
+                  ? "bg-[#eafaf0] text-[#1b8a4b]"
+                  : "bg-[#eef7fd] text-[#0071bc]"
+              }`}
+            >
+              {bi(s.cost, lang)}
+            </span>
+            <span className="mt-2">
+              <Chevron />
+            </span>
+          </Link>
         ))}
         {list.length === 0 && (
-          <li className="card p-6 text-center text-sm text-slate-500">
-            Topilmadi
-          </li>
+          <p className="px-4 py-8 text-center text-[15px] text-[#3c3c43]/50">Topilmadi</p>
         )}
-      </ul>
+      </div>
     </Shell>
   );
 }

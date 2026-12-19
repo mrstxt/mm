@@ -10,7 +10,7 @@ export default function NotFound() {
     <Shell>
       <div className="card p-8 text-center">
         <p className="mb-2 text-4xl">🧭</p>
-        <h1 className="text-lg font-extrabold text-ink">{t("err.title")}</h1>
+        <h1 className="text-[18px] font-semibold tracking-[-0.02em] text-[#1c1c1e]">{t("err.title")}</h1>
         <Link href="/" className="btn-primary mt-4">
           {t("err.home")}
         </Link>

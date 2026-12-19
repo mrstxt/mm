@@ -17,7 +17,7 @@ const COVERAGE = [
 ];
 
 function barColor(pct: number) {
-  if (pct === 0) return "bg-slate-300";
+  if (pct === 0) return "bg-[#c7c7cc]";
   if (pct >= 80) return "bg-aqua-600";
   if (pct >= 60) return "bg-aqua-400";
   if (pct >= 40) return "bg-gold-400";
@@ -57,21 +57,25 @@ export default function CabinetPage() {
   return (
     <Shell>
       <div className="mb-1 flex items-center justify-between">
-        <h1 className="text-xl font-extrabold text-ink">{t("cab.title")}</h1>
-        <span className="chip bg-amber-100 text-amber-700">🧪 {t("cab.demo")}</span>
+        <h1 className="text-[26px] font-bold tracking-[-0.03em] text-[#1c1c1e]">{t("cab.title")}</h1>
+        <span className="badge bg-[#fff8e8] text-[#8a6116]">🧪 {t("cab.demo")}</span>
       </div>
-      <p className="mb-4 text-sm text-slate-500">
+      <p className="mb-4 px-1 text-[14px] text-[#3c3c43]/55">
         Yashnobod tumani · {t("home.district")}
       </p>
 
       {/* KPI */}
       <div className="mb-4 grid grid-cols-3 gap-2">
         {[
-          { v: confirmed, l: t("map.confirmed"), c: "text-aqua-700 bg-aqua-50" },
-          { v: resident, l: t("map.resident"), c: "text-gold-600 bg-amber-50" },
-          { v: noData, l: t("map.noData"), c: "text-slate-500 bg-slate-100" },
+          { v: confirmed, l: t("map.confirmed"), c: "text-[#0d73a8] bg-[#eef9fe]" },
+          { v: resident, l: t("map.resident"), c: "text-[#8a6116] bg-[#fff8e8]" },
+          { v: noData, l: t("map.noData"), c: "text-[#3c3c43]/55 bg-[rgba(118,118,128,.12)]" },
         ].map((k, i) => (
-          <div key={i} className={`rounded-2xl p-3 text-center ${k.c}`}>
+          <div
+            key={i}
+            className={`rounded-2xl p-3 text-center ${k.c}`}
+            style={{ border: "0.5px solid rgba(60,60,67,.1)" }}
+          >
             <p className="text-2xl font-extrabold">{k.v}</p>
             <p className="mt-0.5 text-[10px] font-bold leading-tight">{k.l}</p>
           </div>
@@ -81,7 +85,7 @@ export default function CabinetPage() {
       {/* Yayilish */}
       <section className="mb-4">
         <h2 className="section-title mb-1">🚶 {t("cab.coverage")}</h2>
-        <p className="mb-2 text-[11px] text-slate-400">
+        <p className="mb-2 text-[12px] text-[#3c3c43]/45">
           20 daqiqada yetib bo'ladigan joydagi nuqtalar foizi (demo)
         </p>
         <div className="card space-y-3 p-4">
@@ -90,12 +94,12 @@ export default function CabinetPage() {
               <div className="mb-1 flex items-center justify-between text-xs">
                 <span className="font-bold text-ink">{bi(c.name, lang)}</span>
                 <span
-                  className={`font-extrabold ${c.pct === 0 ? "text-slate-400" : "text-ink"}`}
+                  className={`font-bold ${c.pct === 0 ? "text-[#3c3c43]/40" : "text-[#1c1c1e]"}`}
                 >
                   {c.pct === 0 ? t("map.noData") : `${c.pct}%`}
                 </span>
               </div>
-              <div className="h-2.5 overflow-hidden rounded-full bg-brand-50">
+              <div className="h-2.5 overflow-hidden rounded-full bg-[rgba(118,118,128,.12)]">
                 <div
                   className={`h-full rounded-full ${barColor(c.pct)}`}
                   style={{ width: `${Math.max(c.pct, 2)}%` }}
@@ -103,12 +107,12 @@ export default function CabinetPage() {
               </div>
             </div>
           ))}
-          <div className="flex flex-wrap gap-2 border-t border-brand-50 pt-3 text-[10px] font-semibold text-slate-500">
+          <div className="flex flex-wrap gap-2 border-t border-brand-50 pt-3 text-[11px] font-semibold text-[#3c3c43]/55">
             <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-aqua-600" /> ≥80%</span>
             <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-aqua-400" /> 60–79%</span>
             <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-gold-400" /> 40–59%</span>
             <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-rose-400" /> &lt;40%</span>
-            <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-slate-300" /> {t("map.noData")}</span>
+            <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-[#c7c7cc]" /> {t("map.noData")}</span>
           </div>
         </div>
       </section>
@@ -141,7 +145,7 @@ export default function CabinetPage() {
           {ROLES.map((r, i) => (
             <li key={i} className="card flex items-start gap-3 px-4 py-3">
               <span className="text-xl" aria-hidden>{r.icon}</span>
-              <span className="text-xs leading-relaxed text-slate-600">
+              <span className="text-[13px] leading-relaxed text-[#3c3c43]/75">
                 {bi({ uz: r.uz, ru: r.ru }, lang)}
               </span>
             </li>
@@ -149,7 +153,7 @@ export default function CabinetPage() {
         </ul>
       </section>
 
-      <div className="rounded-xl bg-brand-50 px-4 py-3 text-[11px] leading-relaxed text-brand-800">
+      <div className="rounded-xl bg-[#eef7fd] px-4 py-3 text-[12px] leading-relaxed text-[#005085]">
         ℹ️ {t("cab.needIndex")} alohida komponentlar ko'rinishida ko'rsatiladi —
         vaznlar asoslanmaguncha yakuniy indeks hisoblanmaydi.
       </div>
