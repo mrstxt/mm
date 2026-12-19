@@ -1,0 +1,162 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { Shell } from "@/components/Shell";
+import { useI18n, bi } from "@/lib/i18n";
+import { BARRIERS, INSTITUTIONS } from "@/lib/data";
+
+/* Mahalla/district kabineti — demo hisobot (raiqamlar shartli) */
+
+const COVERAGE = [
+  { id: "yangi-shahar", name: { uz: "Yangi shahar", ru: "Янги шахар" }, pct: 82 },
+  { id: "bunyodkor", name: { uz: "Bunyodkor", ru: "Бунёдкор" }, pct: 67 },
+  { id: "do'stlik", name: { uz: "Do'stlik", ru: "Дўстлик" }, pct: 54 },
+  { id: "farhod", name: { uz: "Farhod", ru: "Фархад" }, pct: 38 },
+  { id: "salar", name: { uz: "Salar", ru: "Салар" }, pct: 0 },
+];
+
+function barColor(pct: number) {
+  if (pct === 0) return "bg-slate-300";
+  if (pct >= 80) return "bg-aqua-600";
+  if (pct >= 60) return "bg-aqua-400";
+  if (pct >= 40) return "bg-gold-400";
+  return "bg-rose-400";
+}
+
+const ROLES = [
+  {
+    icon: "🧑‍⚕️",
+    uz: "Ijtimoiy xodim — o'z hududi arizalari, kelishilgan aloqa, yo'naltirish va natija belgisi",
+    ru: "Соцработник — обращения своего участка, согласованный контакт, направление и отметка о результате",
+  },
+  {
+    icon: "🏛",
+    uz: "Mahalla raisi — e'lonlar, so'rovnomalar, hal bo'lmagan muammolar va javob muddatlari (shaxsiy ishlar o'chirilgan)",
+    ru: "Председатель — объявления, опросы, нерешённые проблемы и сроки (без личных дел)",
+  },
+  {
+    icon: "📊",
+    uz: "Hokimiyat — tumanlar bo'yicha xarita, solishtirish, joylashish ssenariylari va manbali hisobot",
+    ru: "Хокимият — карта по районам, сравнение, сценарии размещения и отчёт с источниками",
+  },
+  {
+    icon: "🤝",
+    uz: "NKO va volonterlar — tasdiqlangan yordam so'rovlari, kirish faqat vazifa bo'yicha",
+    ru: "НКО и волонтёры — подтверждённые просьбы о помощи, доступ только по задаче",
+  },
+];
+
+export default function CabinetPage() {
+  const { t, lang } = useI18n();
+  const confirmed = INSTITUTIONS.filter((i) => i.status === "confirmed").length;
+  const resident = INSTITUTIONS.filter((i) => i.status === "resident").length;
+  const noData = INSTITUTIONS.filter((i) => i.status === "none").length;
+  const barriersConfirmed = BARRIERS.filter((b) => b.status === "confirmed").length;
+
+  return (
+    <Shell>
+      <div className="mb-1 flex items-center justify-between">
+        <h1 className="text-xl font-extrabold text-ink">{t("cab.title")}</h1>
+        <span className="chip bg-amber-100 text-amber-700">🧪 {t("cab.demo")}</span>
+      </div>
+      <p className="mb-4 text-sm text-slate-500">
+        Yashnobod tumani · {t("home.district")}
+      </p>
+
+      {/* KPI */}
+      <div className="mb-4 grid grid-cols-3 gap-2">
+        {[
+          { v: confirmed, l: t("map.confirmed"), c: "text-aqua-700 bg-aqua-50" },
+          { v: resident, l: t("map.resident"), c: "text-gold-600 bg-amber-50" },
+          { v: noData, l: t("map.noData"), c: "text-slate-500 bg-slate-100" },
+        ].map((k, i) => (
+          <div key={i} className={`rounded-2xl p-3 text-center ${k.c}`}>
+            <p className="text-2xl font-extrabold">{k.v}</p>
+            <p className="mt-0.5 text-[10px] font-bold leading-tight">{k.l}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Yayilish */}
+      <section className="mb-4">
+        <h2 className="section-title mb-1">🚶 {t("cab.coverage")}</h2>
+        <p className="mb-2 text-[11px] text-slate-400">
+          20 daqiqada yetib bo'ladigan joydagi nuqtalar foizi (demo)
+        </p>
+        <div className="card space-y-3 p-4">
+          {COVERAGE.map((c) => (
+            <div key={c.id}>
+              <div className="mb-1 flex items-center justify-between text-xs">
+                <span className="font-bold text-ink">{bi(c.name, lang)}</span>
+                <span
+                  className={`font-extrabold ${c.pct === 0 ? "text-slate-400" : "text-ink"}`}
+                >
+                  {c.pct === 0 ? t("map.noData") : `${c.pct}%`}
+                </span>
+              </div>
+              <div className="h-2.5 overflow-hidden rounded-full bg-brand-50">
+                <div
+                  className={`h-full rounded-full ${barColor(c.pct)}`}
+                  style={{ width: `${Math.max(c.pct, 2)}%` }}
+                />
+              </div>
+            </div>
+          ))}
+          <div className="flex flex-wrap gap-2 border-t border-brand-50 pt-3 text-[10px] font-semibold text-slate-500">
+            <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-aqua-600" /> ≥80%</span>
+            <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-aqua-400" /> 60–79%</span>
+            <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-gold-400" /> 40–59%</span>
+            <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-rose-400" /> &lt;40%</span>
+            <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-slate-300" /> {t("map.noData")}</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Muammolar */}
+      <section className="mb-4">
+        <h2 className="section-title mb-2">🚧 {t("cab.unresolved")}</h2>
+        <div className="card divide-y divide-brand-50">
+          <div className="flex items-center justify-between px-4 py-3 text-sm">
+            <span className="font-semibold text-ink">{t("map.barriers")}</span>
+            <span className="font-extrabold text-amber-600">
+              {BARRIERS.length} · {barriersConfirmed} ✓
+            </span>
+          </div>
+          <div className="flex items-center justify-between px-4 py-3 text-sm">
+            <span className="font-semibold text-ink">{t("map.requests")}</span>
+            <span className="font-extrabold text-aqua-700">3</span>
+          </div>
+          <div className="flex items-center justify-between px-4 py-3 text-sm">
+            <span className="font-semibold text-ink">{t("profile.requests")}</span>
+            <span className="font-extrabold text-brand-700">12</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Rollar */}
+      <section className="mb-4">
+        <h2 className="section-title mb-2">👥 {t("cab.roles")}</h2>
+        <ul className="space-y-2">
+          {ROLES.map((r, i) => (
+            <li key={i} className="card flex items-start gap-3 px-4 py-3">
+              <span className="text-xl" aria-hidden>{r.icon}</span>
+              <span className="text-xs leading-relaxed text-slate-600">
+                {bi({ uz: r.uz, ru: r.ru }, lang)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div className="rounded-xl bg-brand-50 px-4 py-3 text-[11px] leading-relaxed text-brand-800">
+        ℹ️ {t("cab.needIndex")} alohida komponentlar ko'rinishida ko'rsatiladi —
+        vaznlar asoslanmaguncha yakuniy indeks hisoblanmaydi.
+      </div>
+
+      <Link href="/profile" className="btn-ghost mt-4 w-full">
+        ‹ {t("common.back")}
+      </Link>
+    </Shell>
+  );
+}

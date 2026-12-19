@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --mm-bg: #f2f7fb;
+  --mm-surface: #ffffff;
+  --mm-text: #0e2233;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+/* Katta shrift rejimi (qariyalar uchun) */
+html.big-text {
+  font-size: 18px;
+}
+html.big-text.big-text-xl {
+  font-size: 20px;
+}
+
+body {
+  background: var(--mm-bg);
+  color: var(--mm-text);
+  min-height: 100dvh;
+  overscroll-behavior-y: none;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl bg-white shadow-card border border-brand-100/60;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition active:scale-[.98] disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-brand-600 text-white hover:bg-brand-700;
+  }
+  .btn-aqua {
+    @apply btn bg-aqua-600 text-white hover:bg-aqua-700;
+  }
+  .btn-ghost {
+    @apply btn bg-white text-ink border border-brand-200 hover:bg-brand-50;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold;
+  }
+  .section-title {
+    @apply text-base font-bold text-ink;
+  }
+}
+
+/* Oltin naqsh — pastki navigatsiyadan yuqori chiziq */
+.ornament {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='8' viewBox='0 0 28 8'%3E%3Cpath d='M14 0l4 4-4 4-4-4z' fill='%23d9a93f'/%3E%3Cpath d='M0 2l4 2-4 2z' fill='%23d9a93f'/%3E%3Cpath d='M28 2l-4 2 4 2z' fill='%23d9a93f'/%3E%3Cpath d='M7 3.5l2 0.5-2 0.5z' fill='%23e8c268'/%3E%3Cpath d='M21 3.5l-2 0.5 2 0.5z' fill='%23e8c268'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: center;
+  height: 8px;
+}
+
+/* Leaflet konteyneri — fixed elementlar bilan z-index uchun */
+.leaflet-container {
+  z-index: 0;
+  isolation: isolate;
+  font: inherit;
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Yashirin skroll bar (mobile feel) */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
