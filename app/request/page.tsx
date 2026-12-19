@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Shell } from "@/components/Shell";
+import { BackLink, Shell } from "@/components/Shell";
 import { Mark } from "@/components/Logo";
 import { useI18n, bi } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
@@ -30,8 +30,9 @@ export default function RequestPage() {
 
   return (
     <Shell>
+      <BackLink />
       <h1 className="mb-1 px-1 text-[28px] font-bold tracking-[-0.03em] text-[#1c1c1e]">{t("req.title")}</h1>
-      <p className="mb-4 px-1 text-[14px] text-[#3c3c43]/55">{t("req.disclaimer")}</p>
+      <p className="mb-3 px-1 text-[14px] text-[#3c3c43]/55">{t("req.disclaimer")}</p>
 
       {number ? (
         <div className="card p-6 text-center">

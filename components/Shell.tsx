@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { useI18n, bi, type Lang } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
 import { MAHALLAS } from "@/lib/data";
 import { useTelegram } from "@/lib/telegram";
-import { Mark } from "./Logo";
+import { LogoInline } from "./Logo";
 
 function MahallaPicker() {
   const { t, lang } = useI18n();
@@ -22,8 +22,10 @@ function MahallaPicker() {
         aria-label={t("home.chooseMahalla")}
       >
         <span aria-hidden className="text-[13px]">🕌</span>
-        <span className="max-w-[9rem] truncate">{bi(mahalla.name, lang)}</span>
-        <span className="text-[10px] text-[#3c3c43]/50">chevron.down</span>
+        <span className="max-w-[7.5rem] truncate">{bi(mahalla.name, lang)}</span>
+        <svg width="11" height="7" viewBox="0 0 11 7" fill="none" aria-hidden className="shrink-0 text-[#3c3c43]/45">
+          <path d="M1 1.5 5.5 5.5 10 1.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </button>
       {open && (
         <div
@@ -91,20 +93,37 @@ function LangSwitch() {
   );
 }
 
-export function Header() {
+/* iOS uslubidagi «Orqaga» havolasi — ichki sahifalar uchun */
+export function BackLink({ href = "/", label }: { href?: string; label?: string }) {
   const { t } = useI18n();
+  const router = useRouter();
+  return (
+    <Link
+      href={href}
+      className="mb-3 inline-flex items-center gap-1 text-[15px] font-medium text-[#0071bc] active:opacity-60"
+      onClick={(e) => {
+        if (typeof window !== "undefined" && window.history.length > 1) {
+          e.preventDefault();
+          router.back();
+        }
+      }}
+    >
+      <svg width="12" height="16" viewBox="0 0 12 16" fill="none" aria-hidden>
+        <path d="M10 2 4 8l6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      {label ?? t("common.back")}
+    </Link>
+  );
+}
+
+export function Header() {
   const { user } = useTelegram();
   return (
-    <header className="sticky top-0 z-40 safe-top">
-      <div className="frosted border-b border-[#3c3c43]/12">
-        <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-2.5">
-          <Link href="/" className="flex items-center gap-2.5 active:opacity-70">
-            <Mark size={30} />
-            <span className="text-[15px] font-semibold leading-[1.1] tracking-[-0.01em] text-[#1c1c1e]">
-              Mening
-              <br />
-              Mahallam
-            </span>
+    <header className="sticky top-0 z-40">
+      <div className="frosted safe-top border-b-[0.5px] border-[#3c3c43]/13">
+        <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-2">
+          <Link href="/" className="flex items-center active:opacity-70" aria-label="Mening Mahallam">
+            <LogoInline height={26} />
           </Link>
           <div className="ml-auto flex items-center gap-2.5">
             <LangSwitch />
@@ -115,11 +134,8 @@ export function Header() {
             )}
           </div>
         </div>
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 pb-2.5">
+        <div className="mx-auto flex max-w-3xl items-center px-4 pb-2">
           <MahallaPicker />
-          <span className="text-[11px] font-medium text-[#3c3c43]/45">
-            Open Data Challenge 2026
-          </span>
         </div>
       </div>
     </header>
@@ -158,40 +174,46 @@ const ICONS = {
 
 type TabKey = keyof typeof ICONS;
 
-const TABS: { href: string; key: "nav.home" | "nav.services" | "nav.map" | "nav.chat" | "nav.profile"; icon: TabKey }[] = [
-  { href: "/", key: "nav.home", icon: "home" },
-  { href: "/services", key: "nav.services", icon: "services" },
-  { href: "/map", key: "nav.map", icon: "map" },
-  { href: "/chat", key: "nav.chat", icon: "chat" },
-  { href: "/profile", key: "nav.profile", icon: "profile" },
+const TABS: {
+  href: string;
+  key: "nav.home" | "nav.services" | "nav.map" | "nav.chat" | "nav.profile";
+  icon: TabKey;
+  match: string[];
+}[] = [
+  { href: "/", key: "nav.home", icon: "home", match: ["/", "/help", "/request"] },
+  { href: "/services", key: "nav.services", icon: "services", match: ["/services"] },
+  { href: "/map", key: "nav.map", icon: "map", match: ["/map"] },
+  { href: "/chat", key: "nav.chat", icon: "chat", match: ["/chat"] },
+  { href: "/profile", key: "nav.profile", icon: "profile", match: ["/profile", "/cabinet"] },
 ];
 
 export function BottomNav() {
   const { t } = useI18n();
   const pathname = usePathname();
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-3xl">
-      <div className="ornament" />
-      <div className="frosted safe-bottom border-t border-[#3c3c43]/12">
+    <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-3xl" aria-label="Tabs">
+      <div className="frosted safe-bottom border-t-[0.5px] border-[#3c3c43]/13">
         <ul className="grid grid-cols-5">
           {TABS.map((tab) => {
-            const active =
-              tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
+            const active = tab.match.some((p) =>
+              p === "/" ? pathname === "/" : pathname.startsWith(p),
+            );
             return (
               <li key={tab.href}>
                 <Link
                   href={tab.href}
-                  className={`flex flex-col items-center gap-[3px] px-1 pb-1.5 pt-2 text-[10px] font-medium transition ${
-                    active ? "text-[#0071bc]" : "text-[#3c3c43]/45"
+                  aria-current={active ? "page" : undefined}
+                  className={`flex flex-col items-center gap-[3px] px-1 pb-1.5 pt-1.5 text-[10px] font-medium transition active:opacity-70 ${
+                    active ? "text-[#0071bc]" : "text-[#8e8e93]"
                   }`}
                 >
                   <svg
-                    width="25"
-                    height="25"
+                    width="26"
+                    height="26"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth={active ? 1.9 : 1.6}
+                    strokeWidth={active ? 2 : 1.6}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     aria-hidden

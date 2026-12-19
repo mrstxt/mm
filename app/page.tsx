@@ -117,6 +117,16 @@ export default function HomePage() {
         </Link>
       </div>
 
+      {/* Ariza + chat tugmalari — sahifa boshida */}
+      <div className="mb-7 grid grid-cols-2 gap-3">
+        <Link href="/request" className="btn-primary w-full" onClick={() => haptic(tg)}>
+          📝 {t("home.testRequest")}
+        </Link>
+        <Link href="/chat" className="btn-ghost w-full" onClick={() => haptic(tg)}>
+          💬 {t("home.openChat")}
+        </Link>
+      </div>
+
       {/* Birinchi qadam — inset grouped list */}
       <section className="mb-7">
         <SectionHeader>{t("home.firstStep")}</SectionHeader>
@@ -185,16 +195,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Ariza + chat tugmalari */}
-      <div className="mb-7 grid grid-cols-2 gap-3">
-        <Link href="/request" className="btn-primary w-full" onClick={() => haptic(tg)}>
-          📝 {t("home.testRequest")}
-        </Link>
-        <Link href="/chat" className="btn-ghost w-full" onClick={() => haptic(tg)}>
-          💬 {t("home.openChat")}
-        </Link>
-      </div>
-
       {/* Rejam */}
       {plan.length > 0 && (
         <section className="mb-7">
@@ -237,7 +237,7 @@ export default function HomePage() {
       </section>
 
       <p className="text-center text-[11px] leading-relaxed text-[#3c3c43]/40">
-        {t("common.demo")} · {t("req.disclaimer")}
+        {t("common.demo")} · {t("req.disclaimer")} · Open Data Challenge 2026
       </p>
 
       {toast && (
