@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "builds": [
+    { "src": "api/**/*.ts", "use": "@vercel/node" }
+  ],
+  "routes": [
+    { "src": "/api/ask", "dest": "/api/ask.ts", "methods": ["POST", "OPTIONS"] },
+    { "src": "/api/learn", "dest": "/api/learn.ts", "methods": ["POST", "OPTIONS"] },
+    { "src": "/api/health", "dest": "/api/health.ts", "methods": ["GET"] },
+    { "src": "/api/stats", "dest": "/api/stats.ts", "methods": ["GET"] }
+  ],
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Access-Control-Allow-Methods", "value": "GET, POST, OPTIONS" },
+        { "key": "Access-Control-Allow-Headers", "value": "Content-Type, Authorization" }
+      ]
+    }
+  ]
+}
