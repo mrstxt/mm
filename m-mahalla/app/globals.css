@@ -2,12 +2,39 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ===== MASTER TASK — Global design tokens ===== */
 :root {
-  --mm-bg: #f2f2f7; /* iOS systemGroupedBackground */
+  /* Ranglar */
+  --bg-app: #f2f2f7; /* iOS systemGroupedBackground */
+  --bg-card: #ffffff;
+  --text-primary: #1c1c1e;
+  --text-secondary: #636366;
+  --border-subtle: rgba(60, 60, 67, 0.12);
+  --brand-primary: #0f4c45; /* chuqur zumrad — asosiy brend rangi */
+  --brand-soft: #eef6f4;
+  --accent-warm: #d97706;
+  --success: #16a34a;
+  --route: #007aff; /* yo'l / interaktiv havola */
+  /* 8pt spacing shkalasi */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px; /* sahifa yon qoplami */
+  --space-5: 24px; /* bo'limlar oralig'i */
+  --space-6: 32px;
+  /* Radiylar */
+  --radius-card: 16px;
+  --radius-sheet: 20px;
+  --radius-btn: 12px;
+  --radius-input: 12px;
+  --radius-segmented: 8px;
+
+  /* Eski nomlar (mavjud kod uchun) */
+  --mm-bg: #f2f2f7;
   --mm-surface: #ffffff;
-  --mm-text: #1c1c1e; /* iOS label */
+  --mm-text: #1c1c1e;
   --mm-separator: rgba(60, 60, 67, 0.16);
-  --mm-blue: #0071bc;
+  --mm-blue: #0f4c45; /* asosiy brend = zumrad */
   --mm-aqua: #29abe2;
 }
 
@@ -56,15 +83,17 @@ body {
   }
   .btn-primary {
     @apply btn text-white;
-    background: linear-gradient(180deg, #1a86d6 0%, #0071bc 100%);
-    box-shadow: 0 1px 2px rgba(0, 113, 188, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    min-height: 48px;
+    background: linear-gradient(180deg, #17756a 0%, #0f4c45 100%);
+    box-shadow: 0 1px 2px rgba(15, 76, 69, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
   }
   .btn-primary:active {
-    background: linear-gradient(180deg, #0d78c7 0%, #005f9e 100%);
+    background: linear-gradient(180deg, #12655b 0%, #0b3b35 100%);
   }
   /* Muvaffaqiyat / tasdiq tugmasi — yashil (rang psixologiyasi) */
   .btn-aqua {
     @apply btn text-white;
+    min-height: 48px;
     background: linear-gradient(180deg, #34c759 0%, #1b8a4b 100%);
     box-shadow: 0 1px 2px rgba(27, 138, 75, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
   }
@@ -73,6 +102,7 @@ body {
   }
   .btn-ghost {
     @apply btn bg-white text-[#1c1c1e];
+    min-height: 48px;
     border: 0.5px solid rgba(60, 60, 67, 0.18);
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   }
@@ -81,7 +111,8 @@ body {
   }
 
   .chip {
-    @apply inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[13px] font-medium;
+    @apply inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-[13px] font-semibold;
+    min-height: 44px;
   }
 
   /* iOS uslubidagi kichik yorliq (badge) */
@@ -101,9 +132,9 @@ body {
 
 /* Frosted glass — Apple uslubidagi yarim shaffof panel */
 .frosted {
-  background: rgba(249, 249, 249, 0.82);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
+  background: rgba(255, 255, 255, 0.88);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  backdrop-filter: saturate(180%) blur(16px);
 }
 
 .frosted-dark {
@@ -139,6 +170,7 @@ body {
 /* iOS uslubidagi input */
 .ios-input {
   @apply w-full rounded-xl px-3.5 py-3 text-[16px] outline-none transition;
+  min-height: 48px;
   background: rgba(118, 118, 128, 0.12);
   border: 0.5px solid transparent;
   color: var(--mm-text);
@@ -148,8 +180,8 @@ body {
 }
 .ios-input:focus {
   background: rgba(118, 118, 128, 0.08);
-  border-color: var(--mm-blue);
-  box-shadow: 0 0 0 3.5px rgba(0, 113, 188, 0.18);
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3.5px rgba(15, 76, 69, 0.16);
 }
 
 /* Tanlov kataloglari uchun iOS segmented control */

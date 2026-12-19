@@ -34,16 +34,14 @@ export default function RequestPage() {
     <Shell>
       <BackLink />
       <h1 className="mb-1 px-1 text-[28px] font-bold tracking-[-0.03em] text-[#1c1c1e]">{t("req.title")}</h1>
-      <p className="mb-3 px-1 text-[14px] text-[#3c3c43]/55">{t("req.disclaimer")}</p>
-
       {number ? (
         <div className="card p-6 text-center">
-          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-white" style={{ boxShadow: "0 2px 8px rgba(0,113,188,.18)" }}>
+          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-white" style={{ boxShadow: "0 2px 8px rgba(15,76,69,.18)" }}>
             <Mark size={40} />
           </div>
           <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-[#1c1c1e]">{t("req.done")}</h2>
           <p className="mt-2 text-[14px] text-[#3c3c43]/55">{t("req.number")}</p>
-          <p className="mt-1 inline-block rounded-xl px-5 py-2.5 font-mono text-[22px] font-bold text-[#0071bc]" style={{ background: "rgba(0,113,188,.08)" }}>
+          <p className="mt-1 inline-block rounded-xl px-5 py-2.5 font-mono text-[22px] font-bold text-[#0f4c45]" style={{ background: "rgba(15,76,69,.08)" }}>
             {number}
           </p>
           <div className="mt-5 grid gap-2">
@@ -62,16 +60,16 @@ export default function RequestPage() {
               {t("req.topic")}
             </label>
             <div className="grid grid-cols-2 gap-2">
-              {CATEGORIES.map((c) => {
+              {CATEGORIES.map((c, i) => {
                 const col = CAT_COLOR[c.id];
                 const on = topic === c.id;
                 return (
                 <button
                   key={c.id}
                   type="button"
-                  className={`flex items-center gap-2 rounded-xl border px-3 py-3 text-left text-[14px] font-medium transition ${
-                    on ? "" : "bg-white"
-                  }`}
+                  className={`flex min-h-[48px] items-center gap-2 rounded-xl border px-3 py-3 text-left text-[14px] font-medium transition ${
+                    i === CATEGORIES.length - 1 ? "col-span-2" : ""
+                  } ${on ? "" : "bg-white"}`}
                   style={
                     on
                       ? { borderColor: col.ink, background: col.soft, color: col.ink }
@@ -90,8 +88,8 @@ export default function RequestPage() {
           </div>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-bold uppercase text-brand-500">
-              {t("req.note")} <span className="normal-case text-[#3c3c43]/45">({t("common.optional")})</span>
+            <span className="mb-1.5 block text-[13px] font-semibold text-[#636366]">
+              {t("req.note")} <span className="font-normal text-[#636366]/70">({t("common.optional")})</span>
             </span>
             <textarea
               value={note}
@@ -106,10 +104,17 @@ export default function RequestPage() {
             <span className="inline-flex items-center gap-2"><Icon name="paperplane" size={17} /> {t("req.submit")}</span>
           </button>
 
-          <p className="rounded-xl bg-[#fff8e8] px-3 py-2.5 text-[13px] leading-relaxed text-[#8a6116]" style={{ border: "0.5px solid rgba(217,169,63,.3)" }}>
-            {t("req.disclaimer")}
-          </p>
         </form>
+      )}
+
+      {/* Audit 1.6: ogohlantirish — faqat bir marta, formaning pastida */}
+      {!number && (
+        <p
+          className="mt-3 rounded-xl bg-[#fff8e8] px-3 py-2.5 text-[13px] leading-relaxed text-[#8a6116]"
+          style={{ border: "0.5px solid rgba(217,169,63,.3)" }}
+        >
+          {t("req.disclaimer")}
+        </p>
       )}
     </Shell>
   );

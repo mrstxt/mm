@@ -150,7 +150,7 @@ export default function CabinetPage() {
         <ul className="space-y-2">
           {ROLES.map((r, i) => (
             <li key={i} className="card flex items-start gap-3 px-4 py-3">
-              <span className="mt-0.5 shrink-0 text-[#0071bc]" aria-hidden><Icon name={r.icon} size={22} /></span>
+              <span className="mt-0.5 shrink-0 text-[#0f4c45]" aria-hidden><Icon name={r.icon} size={22} /></span>
               <span className="text-[13px] leading-relaxed text-[#3c3c43]/75">
                 {bi({ uz: r.uz, ru: r.ru }, lang)}
               </span>

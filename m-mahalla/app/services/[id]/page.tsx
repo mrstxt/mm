@@ -7,7 +7,7 @@ import { BackLink, Shell } from "@/components/Shell";
 import { Mark } from "@/components/Logo";
 import { useI18n, bi, type DictKey } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
-import { SERVICES } from "@/lib/data";
+import { SERVICES, EXECUTORS } from "@/lib/data";
 import { haptic, useTelegram } from "@/lib/telegram";
 import { Icon } from "@/components/Icon";
 import { CAT_COLOR } from "@/lib/theme";
@@ -90,6 +90,85 @@ export default function ServiceDetailPage() {
         </Link>
       </div>
 
+      {/* Ijrochilar — solishtirish (spec 4.1) */}
+      <section className="mb-4">
+        <h2 className="mb-2 px-1 text-[20px] font-bold tracking-[-0.02em] text-[#1c1c1e]">
+          {t("svc.executors")}
+        </h2>
+        <div className="space-y-3">
+          {(() => {
+            const same = EXECUTORS.filter((e) => e.cat === s.cat);
+            const rest = EXECUTORS.filter((e) => e.cat !== s.cat);
+            const list = [...same, ...rest].slice(0, 3);
+            return list.map((e) => (
+              <div key={e.id} className="card p-4">
+                <div className="flex items-start gap-3">
+                  <span
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[15px] font-bold text-white"
+                    style={{ background: "linear-gradient(135deg,#0f4c45,#2a7f74)" }}
+                    aria-hidden
+                  >
+                    {e.name.split(" ").map((w) => w[0]).join("").slice(0, 2)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="flex flex-wrap items-center gap-1.5">
+                      <span className="truncate text-[16px] font-bold tracking-[-0.01em] text-[#1c1c1e]">
+                        {e.name}
+                      </span>
+                      {e.verified && (
+                        <span className="badge" style={{ background: "rgba(15,76,69,.1)", color: "#0f4c45" }}>
+                          ✓ {t("exec.verified")}
+                        </span>
+                      )}
+                      {e.pro && (
+                        <span className="badge" style={{ background: "#d97706", color: "#fff" }}>
+                          PRO
+                        </span>
+                      )}
+                    </p>
+                    <p className="mt-0.5 text-[13px] text-[#636366]">
+                      {e.dist} · {bi(e.free, lang)}
+                    </p>
+                  </div>
+                  <span className="flex shrink-0 items-center gap-1 text-[15px] font-bold text-[#1c1c1e]">
+                    <span style={{ color: "#d97706" }} aria-hidden>★</span>
+                    {e.rating.toFixed(1)}
+                  </span>
+                </div>
+
+                <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl px-1 py-2" style={{ background: "rgba(118,118,128,.08)" }}>
+                  <div className="text-center">
+                    <p className="text-[15px] font-bold text-[#1c1c1e]">{e.jobs}</p>
+                    <p className="text-[11px] text-[#636366]">{t("exec.jobs")}</p>
+                  </div>
+                  <div className="text-center" style={{ borderLeft: "0.5px solid rgba(60,60,67,.14)", borderRight: "0.5px solid rgba(60,60,67,.14)" }}>
+                    <p className="text-[15px] font-bold text-[#1c1c1e]">{bi(e.resp, lang)}</p>
+                    <p className="text-[11px] text-[#636366]">{t("exec.respond")}</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-[15px] font-bold" style={{ color: "#0f4c45" }}>
+                      {e.priceFrom === 0 ? t("exec.free") : e.priceFrom.toLocaleString("ru-RU")}
+                    </p>
+                    <p className="text-[11px] text-[#636366]">
+                      {e.priceFrom === 0 ? "" : t("exec.from")}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <a href="tel:+998901234567" className="btn-primary">
+                    <Icon name="chat" size={16} /> {t("exec.call")}
+                  </a>
+                  <Link href="/chat/coordinator" className="btn-ghost">
+                    <Icon name="pencil" size={16} /> {t("exec.write")}
+                  </Link>
+                </div>
+              </div>
+            ));
+          })()}
+        </div>
+      </section>
+
       {/* Ma'lumotlar */}
       <div className="card mb-4 overflow-hidden">
         <dl className="divide-y divide-[#3c3c43]/10">
@@ -111,7 +190,7 @@ export default function ServiceDetailPage() {
               href={s.sourceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-[#0071bc] underline underline-offset-2"
+              className="font-medium text-[#0f4c45] underline underline-offset-2"
             >
               {bi(s.source, lang)} ↗
             </a>

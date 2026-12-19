@@ -66,6 +66,8 @@ export default function MapView({ layers, selectedId, onPick }: Props) {
   const mapRef = useRef<L.Map | null>(null);
   const groupRef = useRef<L.LayerGroup | null>(null);
   const [ready, setReady] = useState(false);
+  /* Audit 1.3: CartoDB asosiy plitkalar, OSM fallback, yuklanishi/ xatolik holati */
+  const [tileState, setTileState] = useState<"loading" | "ok" | "error">("loading");
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -75,14 +77,61 @@ export default function MapView({ layers, selectedId, onPick }: Props) {
       zoomControl: true,
       attributionControl: true,
     });
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+
+    const ATTR_C = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+    const carto = L.tileLayer(
+      "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+      { subdomains: "abcd", maxZoom: 20, attribution: ATTR_C },
+    );
+    const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    }).addTo(map);
+    });
+
+    let cartoErrors = 0;
+    let osmErrors = 0;
+    let fellBack = false;
+    let done = false;
+    const mark = (v: "ok" | "error") => {
+      if (!done) {
+        done = true;
+        setTileState(v);
+      }
+    };
+
+    carto.on("tileload", () => mark("ok"));
+    carto.on("tileerror", () => {
+      cartoErrors += 1;
+      if (!fellBack && cartoErrors >= 4) {
+        fellBack = true;
+        map.removeLayer(carto);
+        setTileState("loading");
+        osm.addTo(map);
+      }
+    });
+    osm.on("tileload", () => mark("ok"));
+    osm.on("tileerror", () => {
+      osmErrors += 1;
+      if (osmErrors >= 4) mark("error");
+    });
+    /* 15 soniyada birorta plitka kelmagan bo'lsa — fallbackni sinab ko'ramiz */
+    const timeout = window.setTimeout(() => {
+      if (!done && !fellBack) {
+        fellBack = true;
+        map.removeLayer(carto);
+        setTileState("loading");
+        osm.addTo(map);
+      } else if (!done) {
+        mark("error");
+      }
+    }, 15000);
+
+    carto.addTo(map);
     groupRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
     setReady(true);
     return () => {
+      window.clearTimeout(timeout);
       map.remove();
       mapRef.current = null;
     };
@@ -188,5 +237,32 @@ export default function MapView({ layers, selectedId, onPick }: Props) {
     }
   }, [layers, ready, selectedId, lang, t, onPick]);
 
-  return <div ref={containerRef} className="h-[55vh] w-full overflow-hidden rounded-2xl" />;
+  return (
+    <div className="relative h-[55vh] w-full">
+      <div ref={containerRef} className="h-full w-full overflow-hidden rounded-2xl" />
+      {tileState !== "ok" && (
+        <div
+          className="pointer-events-none absolute inset-0 z-[500] grid place-items-center rounded-2xl"
+          style={{ background: "rgba(242,242,247,.86)" }}
+          role="status"
+        >
+          {tileState === "loading" ? (
+            <div className="flex flex-col items-center gap-2.5 text-[13px] font-medium text-[#636366]">
+              <span
+                className="h-7 w-7 animate-spin rounded-full border-[3px] border-[#3c3c43]/20"
+                style={{ borderTopColor: "var(--brand-primary)" }}
+                aria-hidden
+              />
+              {t("map.loading")}
+            </div>
+          ) : (
+            <div className="flex max-w-[16rem] flex-col items-center gap-1.5 px-6 text-center">
+              <span className="text-[13px] font-semibold text-[#1c1c1e]">{t("map.tileError")}</span>
+              <span className="text-[12px] text-[#636366]">{t("map.tileErrorSub")}</span>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
 }

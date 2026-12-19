@@ -39,7 +39,7 @@ function Chevron() {
 
 /* 1-rasm kartalari: yumshoq gradient fon, oq ikon plitasi, katta sarlavha */
 const SOFT: Record<string, { bg: string; ink: string }> = {
-  helpNeed: { bg: "linear-gradient(135deg,#f2f8fd 0%,#e6f1fa 100%)", ink: "#0071bc" },
+  helpNeed: { bg: "linear-gradient(135deg,#f2f8fd 0%,#e6f1fa 100%)", ink: "#0f4c45" },
   helpGive: { bg: "linear-gradient(135deg,#f1faf4 0%,#e5f6ec 100%)", ink: "#1b8a4b" },
   findPath: { bg: "linear-gradient(135deg,#fdf8ee 0%,#faf0dc 100%)", ink: "#97700f" },
 };
@@ -57,16 +57,10 @@ export default function HomePage() {
   };
   void notify;
 
-  const situations = [
-    { id: "s1", href: "/services", icon: "compass", color: "#0071bc", label: t("home.s1") },
-    { id: "s2", href: "/map", icon: "pin", color: "#b35c00", label: t("home.s2") },
-    { id: "s3", href: "/help", icon: "hand-heart", color: "#1b8a4b", label: t("home.s3") },
-  ];
-
-  const quick: { id: keyof typeof SOFT; href: string; icon: string; title: string; sub: string; wide?: boolean }[] = [
-    { id: "helpNeed", href: "/help", icon: "hand-raised", title: t("home.helpNeed"), sub: "Yo'l-yo'lakay · 5 bosqich" },
-    { id: "helpGive", href: "/help?mode=volunteer", icon: "hand-heart", title: t("home.helpGive"), sub: "Mos so'rovlarni ko'rish" },
-    { id: "findPath", href: "/map", icon: "road", title: t("home.findPath"), sub: "18 vs 22 daqiqa", wide: true },
+  /* MASTER TASK 3.1: bosh sahifa = 2 asosiy karta + 1 qidiruv kirishi + kategoriya chiplari */
+  const quick: { id: keyof typeof SOFT; href: string; icon: string; title: string; sub: string }[] = [
+    { id: "helpNeed", href: "/help", icon: "hand-raised", title: t("home.helpNeed"), sub: t("home.needSub") },
+    { id: "helpGive", href: "/help?mode=volunteer", icon: "hand-heart", title: t("home.helpGive"), sub: t("home.giveSub") },
   ];
 
   return (
@@ -84,8 +78,8 @@ export default function HomePage() {
         <div
           className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-white"
           style={{
-            background: "linear-gradient(135deg,#0071bc,#29abe2)",
-            boxShadow: "0 2px 8px -2px rgba(0,113,188,.45)",
+            background: "linear-gradient(135deg,#0f4c45,#29abe2)",
+            boxShadow: "0 2px 8px -2px rgba(15,76,69,.45)",
           }}
           aria-hidden
         >
@@ -98,8 +92,8 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* Tezkor amallar — 1-rasm katta yumshoq kartalari */}
-      <div className="mb-6 grid grid-cols-2 gap-3">
+      {/* MASTER TASK 3.1 — 2 ta asosiy karta */}
+      <div className="mb-3 grid grid-cols-2 gap-3">
         {quick.map((q) => {
           const soft = SOFT[q.id];
           return (
@@ -107,7 +101,7 @@ export default function HomePage() {
               key={q.id}
               href={q.href}
               onClick={() => haptic(tg)}
-              className={`rounded-3xl p-4 transition active:opacity-85 ${q.wide ? "col-span-2 flex items-center gap-3.5" : ""}`}
+              className="flex min-h-[132px] flex-col rounded-2xl p-4 transition active:opacity-85"
               style={{
                 background: soft.bg,
                 border: "0.5px solid rgba(60,60,67,.08)",
@@ -115,114 +109,65 @@ export default function HomePage() {
               }}
             >
               <span
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white ${q.wide ? "" : "mb-3"}`}
+                className="mb-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white"
                 style={{ color: soft.ink, boxShadow: "0 1px 3px rgba(0,0,0,.08)" }}
                 aria-hidden
               >
-                <Icon name={q.icon} size={21} />
+                <Icon name={q.icon} size={22} />
               </span>
-              <span className={q.wide ? "min-w-0 flex-1" : ""}>
-                <span className="block text-[16px] font-bold tracking-[-0.02em] text-[#1c1c1e]">
-                  {q.title}
-                </span>
-                <span className="mt-0.5 block text-[13px] text-[#3c3c43]/55">{q.sub}</span>
+              <span className="block text-[16px] font-bold leading-tight tracking-[-0.02em] text-[#1c1c1e]">
+                {q.title}
               </span>
-              {q.wide && <Chevron />}
+              <span className="mt-1 block text-[13px] leading-snug text-[#636366]">{q.sub}</span>
             </Link>
           );
         })}
       </div>
 
-      {/* Ariza + chat tugmalari */}
-      <div className="mb-6 grid grid-cols-2 gap-3">
-        <Link href="/request" className="btn-primary w-full" onClick={() => haptic(tg)}>
-          <Icon name="pencil" size={17} /> {t("home.testRequest")}
-        </Link>
-        <Link href="/chat" className="btn-ghost w-full" onClick={() => haptic(tg)}>
-          <Icon name="chat" size={17} /> {t("home.openChat")}
-        </Link>
-      </div>
+      {/* 1 ta qidiruv kirishi (spec) */}
+      <Link
+        href="/services"
+        onClick={() => haptic(tg)}
+        className="card mb-5 flex min-h-[48px] items-center gap-3 px-4 py-3 transition active:opacity-75"
+      >
+        <Icon name="search" size={19} aria-hidden />
+        <span className="flex-1 text-[15px] text-[#636366]">{t("home.searchEntry")}</span>
+        <span className="flex items-center gap-1 text-[13px] font-semibold text-brand-600">
+          <Icon name="map" size={15} aria-hidden /> {t("nav.map")}
+        </span>
+      </Link>
 
-      {/* Birinchi qadam — inset grouped list */}
+      {/* Gorizontal kategoriya chiplari (spec 3.1) */}
       <section className="mb-6">
-        <SectionHeader>{t("home.firstStep")}</SectionHeader>
-        <div className="card overflow-hidden">
-          {situations.map((s, i) => (
+        <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          {CATEGORIES.map((c) => (
             <Link
-              key={s.id}
-              href={s.href}
-              className={`flex items-center gap-3 px-4 py-3.5 transition active:bg-black/[.03] ${
-                i > 0 ? "border-t border-[#3c3c43]/10" : ""
-              }`}
+              key={c.id}
+              href={`/services?cat=${c.id}`}
+              className="chip shrink-0 border border-[#3c3c43]/10 bg-white text-[#1c1c1e] transition active:opacity-75"
+              style={{ boxShadow: "0 1px 2px rgba(0,0,0,.04)" }}
             >
-              <span className="flex w-[22px] justify-center" style={{ color: s.color }} aria-hidden>
-                <Icon name={s.icon} size={19} />
+              <span style={{ color: CAT_COLOR[c.id].ink }} aria-hidden>
+                <Icon name={c.icon} size={16} />
               </span>
-              <span className="flex-1 text-[16px] font-medium tracking-[-0.01em] text-[#1c1c1e]">
-                {s.label}
-              </span>
-              <Chevron />
+              {t(`cat.${c.id}` as "cat.family")}
             </Link>
           ))}
-        </div>
-      </section>
-
-      {/* Yo'nalishlar — 1-rasm «Ещё из важного» gorizontal kartalari */}
-      <section className="mb-6">
-        <SectionHeader>{t("home.categories")}</SectionHeader>
-        <div className="no-scrollbar -mx-1 flex gap-3 overflow-x-auto px-1 pb-1">
-          {CATEGORIES.map((c) => {
-            const col = CAT_COLOR[c.id];
-            return (
-              <Link
-                key={c.id}
-                href={`/services?cat=${c.id}`}
-                className="card flex w-[142px] shrink-0 flex-col justify-between p-3.5 transition active:opacity-75"
-                style={{ minHeight: 124 }}
-              >
-                <span className="text-[14px] font-bold leading-tight tracking-[-0.01em] text-[#1c1c1e]">
-                  {t(`cat.${c.id}` as "cat.family")}
-                </span>
-                <span className="mt-2 flex items-end justify-between">
-                  <span className="text-[11px] text-[#3c3c43]/45">
-                    {SERVICES.filter((s) => s.cat === c.id).length} ta
-                  </span>
-                  <span
-                    className="flex h-10 w-10 items-center justify-center rounded-full"
-                    style={{ background: col.soft, color: col.ink }}
-                    aria-hidden
-                  >
-                    <Icon name={c.icon} size={21} />
-                  </span>
-                </span>
-              </Link>
-            );
-          })}
           <Link
             href="/help"
-            className="card flex w-[142px] shrink-0 flex-col justify-between p-3.5 transition active:opacity-75"
-            style={{ minHeight: 124 }}
+            className="chip shrink-0 border border-[#3c3c43]/10 bg-white text-brand-600 transition active:opacity-75"
+            style={{ boxShadow: "0 1px 2px rgba(0,0,0,.04)" }}
           >
-            <span className="text-[14px] font-bold leading-tight tracking-[-0.01em] text-[#1c1c1e]">
-              {t("help.title")}
+            <span style={{ color: "#16a34a" }} aria-hidden>
+              <Icon name="hand-heart" size={16} />
             </span>
-            <span className="mt-2 flex items-end justify-between">
-              <span className="text-[11px] text-[#3c3c43]/45">3 ta so'rov</span>
-              <span
-                className="flex h-10 w-10 items-center justify-center rounded-full"
-                style={{ background: "rgba(52,199,89,.12)", color: "#1b8a4b" }}
-                aria-hidden
-              >
-                <Icon name="hand-heart" size={21} />
-              </span>
-            </span>
+            {t("help.title")}
           </Link>
         </div>
 
-        {/* 1-rasm «Посмотреть все» — keng ochiq tugma */}
         <Link
           href="/services"
-          className="card mt-3 flex w-full items-center justify-center gap-1.5 py-3.5 text-[15px] font-semibold text-[#1c1c1e] transition active:opacity-75"
+          className="card mt-2 flex w-full items-center justify-center gap-1.5 py-3.5 text-[15px] font-semibold text-[#1c1c1e] transition active:opacity-75"
           onClick={() => haptic(tg)}
         >
           {t("home.all")} <Chevron />
@@ -241,7 +186,7 @@ export default function HomePage() {
                 <Link
                   key={id}
                   href={`/services/${s.id}`}
-                  className="chip shrink-0 bg-white text-[#0071bc]"
+                  className="chip shrink-0 bg-white text-[#0f4c45]"
                   style={{ border: "0.5px solid rgba(60,60,67,.12)" }}
                 >
                   {bi(s.name, lang).slice(0, 30)}…
@@ -270,7 +215,7 @@ export default function HomePage() {
                       : "linear-gradient(135deg,#f1faf4 0%,#e5f6ec 100%)",
                 }}
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white" style={{ color: "#0071bc" }} aria-hidden>
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white" style={{ color: "#0f4c45" }} aria-hidden>
                   <Icon name="mosque" size={17} />
                 </span>
                 <time className="rounded-full bg-white/85 px-2 py-0.5 text-[11px] font-semibold text-[#3c3c43]/60">

@@ -20,6 +20,8 @@ type RequestItem = {
 
 type AddressItem = { id: string; label: string };
 
+export type TrustLevel = "guest" | "resident" | "executor_pending" | "executor";
+
 type State = {
   mahalla: Mahalla;
   setMahalla: (m: Mahalla) => void;
@@ -31,6 +33,11 @@ type State = {
   addAddress: (label: string) => void;
   bigText: boolean;
   setBigText: (v: boolean) => void;
+  /* MASTER TASK 4.2 — 3 darajali kirish (demo) */
+  trust: TrustLevel;
+  setTrust: (v: TrustLevel) => void;
+  pro: boolean;
+  setPro: (v: boolean) => void;
 };
 
 const Ctx = createContext<State | null>(null);
@@ -56,6 +63,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [requests, setRequests] = useState<RequestItem[]>([]);
   const [addresses, setAddresses] = useState<AddressItem[]>([]);
   const [bigText, setBigTextState] = useState(false);
+  const [trust, setTrustState] = useState<TrustLevel>("guest");
+  const [pro, setProState] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -66,6 +75,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setRequests(load<RequestItem[]>("mm.requests", []));
     setAddresses(load<AddressItem[]>("mm.addresses", [{ id: "a1", label: "Uy" }]));
     setBigTextState(load<boolean>("mm.bigText", false));
+    setTrustState(load<TrustLevel>("mm.trust", "guest"));
+    setProState(load<boolean>("mm.pro", false));
     setHydrated(true);
   }, []);
 
@@ -116,6 +127,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const setTrust = useCallback((v: TrustLevel) => {
+    setTrustState(v);
+    save("mm.trust", v);
+  }, []);
+  const setPro = useCallback((v: boolean) => {
+    setProState(v);
+    save("mm.pro", v);
+  }, []);
+
   const setBigText = useCallback((v: boolean) => {
     setBigTextState(v);
     save("mm.bigText", v);
@@ -133,8 +153,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       addAddress,
       bigText,
       setBigText,
+      trust,
+      setTrust,
+      pro,
+      setPro,
     }),
-    [mahalla, setMahalla, plan, togglePlan, requests, addRequest, addresses, addAddress, bigText, setBigText],
+    [mahalla, setMahalla, plan, togglePlan, requests, addRequest, addresses, addAddress, bigText, setBigText, trust, setTrust, pro, setPro],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

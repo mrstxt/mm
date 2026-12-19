@@ -46,6 +46,49 @@ export default function MapPage() {
     { id: "requests", icon: "hand-heart" },
   ];
 
+  const FILTERS = (
+    <>
+      {chips.map((c) => (
+        <button
+          key={c.id}
+          onClick={() => toggle(c.id)}
+          className="chip pointer-events-auto shrink-0 transition active:opacity-80"
+          style={
+            layers[c.id]
+              ? { background: "#1c1c1e", color: "#fff", boxShadow: "0 2px 6px rgba(0,0,0,.22)" }
+              : {
+                  background: "rgba(255,255,255,.92)",
+                  color: "#3c3c43",
+                  border: "0.5px solid rgba(60,60,67,.14)",
+                  boxShadow: "0 1px 4px rgba(0,0,0,.12)",
+                  backdropFilter: "blur(8px)",
+                }
+          }
+        >
+          <Icon name={c.icon} size={15} />
+          {c.id === "institutions"
+            ? t("map.institutions")
+            : c.id === "barriers"
+              ? t("map.barriers")
+              : t("map.requests")}
+        </button>
+      ))}
+      <button
+        className="pointer-events-auto ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white transition active:opacity-80"
+        style={{ background: "#1c1c1e", boxShadow: "0 2px 6px rgba(0,0,0,.25)" }}
+        aria-label={t("map.report")}
+        title={t("map.report")}
+        onClick={() => {
+          setReportDone(true);
+          haptic(tg, "medium");
+          setTimeout(() => setReportDone(false), 2600);
+        }}
+      >
+        <Icon name="plus" size={17} strokeWidth={2.4} />
+      </button>
+    </>
+  );
+
   return (
     <Shell>
       <div className="mb-3 flex items-center justify-between gap-3 px-1">
@@ -62,50 +105,24 @@ export default function MapPage() {
         </div>
       </div>
 
-      {/* Qatlam chiplari — 3-rasm uslubi: qora = yoqilgan, oq = o'chirilgan */}
-      <div className="no-scrollbar mb-3 flex items-center gap-2 overflow-x-auto px-1 pb-0.5">
-        {chips.map((c) => (
-          <button
-            key={c.id}
-            onClick={() => toggle(c.id)}
-            className="chip shrink-0 transition active:opacity-80"
-            style={
-              layers[c.id]
-                ? { background: "#1c1c1e", color: "#fff", boxShadow: "0 2px 6px rgba(0,0,0,.22)" }
-                : {
-                    background: "#fff",
-                    color: "#3c3c43",
-                    border: "0.5px solid rgba(60,60,67,.14)",
-                    boxShadow: "0 1px 2px rgba(0,0,0,.05)",
-                  }
-            }
-          >
-            <Icon name={c.icon} size={15} />
-            {c.id === "institutions"
-              ? t("map.institutions")
-              : c.id === "barriers"
-                ? t("map.barriers")
-                : t("map.requests")}
-          </button>
-        ))}
-        <button
-          className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white transition active:opacity-80"
-          style={{ background: "#1c1c1e", boxShadow: "0 2px 6px rgba(0,0,0,.25)" }}
-          aria-label={t("map.report")}
-          title={t("map.report")}
-          onClick={() => {
-            setReportDone(true);
-            haptic(tg, "medium");
-            setTimeout(() => setReportDone(false), 2600);
-          }}
-        >
-          <Icon name="plus" size={17} strokeWidth={2.4} />
-        </button>
-      </div>
-
+      {/* Qatlam chiplari — spec 3.2: xarita ustida suzuvchi filtrlar */}
       {view === "map" ? (
-        <MapView layers={layers} selectedId={pick?.id} onPick={onPick} />
+        <div className="relative">
+          <div
+            className="no-scrollbar pointer-events-none absolute inset-x-0 top-0 z-[600] flex items-center gap-2 overflow-x-auto pt-2"
+            style={{ paddingLeft: 46, paddingRight: 8 }}
+          >
+            {FILTERS}
+          </div>
+          <MapView layers={layers} selectedId={pick?.id} onPick={onPick} />
+        </div>
       ) : (
+        <div className="no-scrollbar mb-3 flex items-center gap-2 overflow-x-auto px-1 pb-0.5">
+          {FILTERS}
+        </div>
+      )}
+
+      {view === "list" && (
         <div className="space-y-2">
           {layers.institutions &&
             INSTITUTIONS.map((i) => (

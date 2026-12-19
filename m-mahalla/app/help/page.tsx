@@ -11,9 +11,9 @@ import { haptic, useTelegram } from "@/lib/telegram";
 import { Icon } from "@/components/Icon";
 import { HELP_KIND_COLOR } from "@/lib/theme";
 
-/* 5 bosqichli «Yo'l-yo'lakay» yordam oqimi */
+/* MASTER TASK 3.3: soddalashtirilgan 3 bosqich — Muammo → Joy → Yo'l */
 
-const STEPS = ["help.step1", "help.step2", "help.step3", "help.step4", "help.step5"] as const;
+const STEPS = ["help.stKind", "help.stPlace", "help.stRoute"] as const;
 
 function StepBar({ step }: { step: number }) {
   const { t } = useI18n();
@@ -26,7 +26,7 @@ function StepBar({ step }: { step: number }) {
               i < step
                 ? "text-white"
                 : i === step
-                  ? "bg-[#0071bc] text-white ring-4 ring-[#0071bc]/15"
+                  ? "bg-[#0f4c45] text-white ring-4 ring-[#0f4c45]/15"
                   : "bg-[rgba(118,118,128,.12)] text-[#3c3c43]/35"
             }`}
           >
@@ -47,7 +47,7 @@ function HelpPageInner() {
   const volunteer = params.get("mode") === "volunteer";
   const { tg } = useTelegram();
 
-  const [step, setStep] = useState(volunteer ? 2 : 0);
+  const [step, setStep] = useState(volunteer ? 1 : 0);
   const [kind, setKind] = useState(HELP_KINDS[0].id);
   const [zone, setZone] = useState("Yashnobod");
   const [time, setTime] = useState("18:00–20:00");
@@ -79,8 +79,8 @@ function HelpPageInner() {
           </h1>
         </div>
         <span
-          className="badge shrink-0 text-[#0071bc]"
-          style={{ background: "rgba(0,113,188,.1)" }}
+          className="badge shrink-0 text-[#0f4c45]"
+          style={{ background: "rgba(15,76,69,.1)" }}
         >
           {volunteer ? t("help.modeGive") : t("help.modeNeed")}
         </span>
@@ -93,19 +93,19 @@ function HelpPageInner() {
         {step === 0 && (
           <div className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-[13px] font-medium text-[#3c3c43]/55">
+              <label className="mb-1.5 block text-[13px] font-semibold text-[#636366]">
                 {t("help.type")}
               </label>
               <div className="grid grid-cols-2 gap-2">
-                {HELP_KINDS.map((k) => {
-                  const col = HELP_KIND_COLOR[k.id] ?? { ink: "#0071bc", soft: "rgba(0,113,188,.1)" };
+                {HELP_KINDS.map((k, i) => {
+                  const col = HELP_KIND_COLOR[k.id] ?? { ink: "#0f4c45", soft: "rgba(15,76,69,.1)" };
                   const on = kind === k.id;
                   return (
                   <button
                     key={k.id}
-                    className={`flex items-center gap-2 rounded-xl border px-3 py-3 text-left text-sm font-semibold ${
-                      on ? "" : "bg-white"
-                    }`}
+                    className={`flex min-h-[48px] items-center gap-2 rounded-xl border px-3 py-3 text-left text-sm font-semibold ${
+                      i === HELP_KINDS.length - 1 ? "col-span-2" : ""
+                    } ${on ? "" : "bg-white"}`}
                     style={
                       on
                         ? { borderColor: col.ink, background: col.soft, color: col.ink }
@@ -120,9 +120,25 @@ function HelpPageInner() {
                 })}
               </div>
             </div>
+            <ul className="space-y-2 text-sm text-[#636366]">
+              {(["help.rule1", "help.rule2", "help.rule3"] as const).map((k) => (
+                <li key={k} className="flex items-start gap-2">
+                  <span className="mt-0.5" style={{ color: "#16a34a" }} aria-hidden><Icon name="check" size={14} strokeWidth={2.4} /></span>
+                  {t(k)}
+                </li>
+              ))}
+            </ul>
+            <p className="flex items-start gap-1.5 rounded-xl px-3 py-2 text-[13px] text-[#0f4c45]" style={{ background: "rgba(15,76,69,.08)" }}>
+              <span className="inline-flex items-center gap-1.5"><Icon name="lock" size={14} /> {t("help.details")} — {t("help.privacy")}</span>
+            </p>
+          </div>
+        )}
+
+        {step === 1 && (
+          <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <label className="block">
-                <span className="mb-1 block text-xs font-bold uppercase text-brand-500">
+                <span className="mb-1.5 block text-[13px] font-semibold text-[#636366]">
                   {t("help.zone")}
                 </span>
                 <input
@@ -132,7 +148,7 @@ function HelpPageInner() {
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-[13px] font-medium text-[#3c3c43]/55">
+                <span className="mb-1.5 block text-[13px] font-semibold text-[#636366]">
                   {t("help.time")}
                 </span>
                 <input
@@ -142,34 +158,8 @@ function HelpPageInner() {
                 />
               </label>
             </div>
-            <p className="flex items-start gap-1.5 rounded-xl px-3 py-2 text-[13px] text-[#0071bc]" style={{ background: "rgba(0,113,188,.08)" }}>
-              <span className="inline-flex items-center gap-1.5"><Icon name="lock" size={14} /> {t("help.details")} — {t("help.privacy")}</span>
-            </p>
-          </div>
-        )}
-
-        {step === 1 && (
-          <div>
-            <h2 className="mb-3 text-[16px] font-semibold tracking-[-0.01em] text-[#1c1c1e]">{t("help.rules")}</h2>
-            <ul className="space-y-2 text-sm text-[#3c3c43]/80">
-              {(["help.rule1", "help.rule2", "help.rule3"] as const).map((k) => (
-                <li key={k} className="flex items-start gap-2">
-                  <span className="mt-0.5" style={{ color: "#1b8a4b" }} aria-hidden><Icon name="check" size={14} strokeWidth={2.4} /></span>
-                  {t(k)}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-4 flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-800">
-              <span className="mt-px shrink-0 text-amber-600"><Icon name="warning" size={14} /></span>
-              {t("help.emergency")}
-            </div>
-          </div>
-        )}
-
-        {step === 2 && (
-          <div className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-[13px] font-medium text-[#3c3c43]/55">
+              <label className="mb-1.5 block text-[13px] font-semibold text-[#636366]">
                 {t("help.transport")}
               </label>
               <div className="flex flex-wrap gap-2">
@@ -181,7 +171,7 @@ function HelpPageInner() {
                     }`}
                     style={
                       transport === tr.id
-                        ? { background: "linear-gradient(180deg,#1a86d6,#0071bc)", boxShadow: "0 1px 2px rgba(0,113,188,.35)" }
+                        ? { background: "linear-gradient(180deg,#17756a,#0f4c45)", boxShadow: "0 1px 2px rgba(15,76,69,.35)" }
                         : { border: "0.5px solid rgba(60,60,67,.12)" }
                     }
                     onClick={() => setTransport(tr.id)}
@@ -191,7 +181,14 @@ function HelpPageInner() {
                 ))}
               </div>
             </div>
+            <p className="flex items-start gap-1.5 rounded-xl px-3 py-2 text-[13px] text-[#0f4c45]" style={{ background: "rgba(15,76,69,.08)" }}>
+              <span className="inline-flex items-center gap-1.5"><Icon name="lock" size={14} /> {t("help.details")} — {t("help.privacy")}</span>
+            </p>
+          </div>
+        )}
 
+        {step === 2 && !confirmed && (
+          <div className="space-y-4">
             <div className="rounded-xl border border-aqua-200 bg-aqua-50 p-3.5">
               <p className="mb-2 text-xs font-bold uppercase text-aqua-700">
                 {t("help.found")}
@@ -227,7 +224,7 @@ function HelpPageInner() {
           </div>
         )}
 
-        {step === 3 && (
+        {step === 2 && !confirmed && (
           <div className="space-y-3">
             <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-[#1c1c1e]">{t("help.bothConfirm")}</h2>
             <div className="rounded-xl p-3.5 text-[14px] text-[#3c3c43]/75">
@@ -257,7 +254,7 @@ function HelpPageInner() {
           </div>
         )}
 
-        {step === 4 && (
+        {step === 2 && confirmed && (
           <div className="space-y-4 text-center">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full" style={{ background: "rgba(52,199,89,.12)", color: "#1b8a4b" }}>
               <Icon name="hand-heart" size={34} />
