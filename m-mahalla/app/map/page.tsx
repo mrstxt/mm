@@ -7,7 +7,7 @@ import { useI18n, bi } from "@/lib/i18n";
 import { BARRIERS, INSTITUTIONS, NEIGHBOR_REQUESTS, type Layer } from "@/lib/data";
 import { haptic, useTelegram } from "@/lib/telegram";
 import { Icon } from "@/components/Icon";
-import { LAYER_COLOR, STATUS_COLOR } from "@/lib/theme";
+import { LAYER_COLOR, STATUS_COLOR, initials } from "@/lib/theme";
 
 const MapView = dynamic(() => import("@/components/MapView"), {
   ssr: false,
@@ -26,7 +26,7 @@ export default function MapPage() {
   const [layers, setLayers] = useState<Record<Layer, boolean>>({
     institutions: true,
     barriers: true,
-    requests: false,
+    requests: true,
   });
   const [pick, setPick] = useState<Pick | null>(null);
   const [view, setView] = useState<"map" | "list">("map");
@@ -156,7 +156,7 @@ export default function MapPage() {
               <div key={r.id} className="card border-aqua-200 p-4">
                 <span className="text-sm font-bold text-ink">{bi(r.kind, lang)}</span>
                 <p className="mt-0.5 text-[13px] text-[#3c3c43]/55">
-                  {bi(r.zone, lang)} · {bi(r.time, lang)}
+                  <span className="font-semibold text-[#1c1c1e]">{r.author}</span> · {bi(r.zone, lang)} · {bi(r.time, lang)}
                 </p>
                 {r.detourMin && (
                   <p className="mt-1 text-xs font-semibold text-aqua-700">
@@ -172,6 +172,71 @@ export default function MapPage() {
           )}
         </div>
       )}
+
+      {/* Yaqin atrofda ogohlantirish — Apple uslubidagi alert qatori */}
+      <section className="mb-5 mt-4">
+        <div className="mb-1 flex items-center gap-2 px-1">
+          <span
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
+            style={{ background: "rgba(255,149,0,.14)", color: "#b35c00" }}
+            aria-hidden
+          >
+            <Icon name="warning" size={16} />
+          </span>
+          <h2 className="text-[20px] font-bold tracking-[-0.02em] text-[#1c1c1e]">
+            {t("map.alertTitle")}
+          </h2>
+        </div>
+        <p className="mb-3 px-1 text-[13px] leading-snug text-[#3c3c43]/55">
+          {t("map.alertSub")}
+        </p>
+        <div className="no-scrollbar -mx-1 flex gap-3 overflow-x-auto px-1 pb-1">
+          {/* Qo'shish */}
+          <button
+            className="flex w-[100px] shrink-0 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#3c3c43]/20 bg-white/60 py-5 text-[#3c3c43]/55 transition active:opacity-75"
+            onClick={() => {
+              setReportDone(true);
+              haptic(tg, "medium");
+              setTimeout(() => setReportDone(false), 2600);
+            }}
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f2f2f7]">
+              <Icon name="plus" size={18} />
+            </span>
+            <span className="text-[13px] font-semibold">{t("common.add")}</span>
+          </button>
+          {/* Qo'shnilar kartalari */}
+          {NEIGHBOR_REQUESTS.map((r) => (
+            <button
+              key={r.id}
+              className="card w-[150px] shrink-0 p-3 text-left transition active:opacity-80"
+              onClick={() =>
+                setPick({
+                  title: bi(r.kind, lang),
+                  body: `${r.author}\n${bi(r.zone, lang)}\n${bi(r.time, lang)}${
+                    r.detourMin ? `\n${t("help.extra")}` : ""
+                  }`,
+                  status: t("map.requests"),
+                })
+              }
+            >
+              <span
+                className="mb-2 flex h-10 w-10 items-center justify-center rounded-full text-[13px] font-bold text-white"
+                style={{ background: LAYER_COLOR.requests }}
+                aria-hidden
+              >
+                {initials(r.author)}
+              </span>
+              <p className="truncate text-[14px] font-semibold text-[#1c1c1e]">
+                {r.author.split(" ")[0]}
+              </p>
+              <p className="truncate text-[12px] text-[#3c3c43]/55">
+                {bi(r.kind, lang)}
+              </p>
+            </button>
+          ))}
+        </div>
+      </section>
 
       <p className="mt-3 text-center text-[12px] text-[#3c3c43]/45">{t("map.detour")}</p>
 

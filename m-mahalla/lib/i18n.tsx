@@ -34,6 +34,7 @@ const dict = {
   "common.map": ["Karta", "Карта"],
   "common.demo": ["Demo ma'lumotlar", "Демоданные"],
   "common.done": ["Tayyor", "Готово"],
+  "common.add": ["Qo'shish", "Добавить"],
   "common.optional": ["ixtiyoriy", "необязательно"],
 
   "home.chooseMahalla": ["Mahallangizni tanlang", "Выберите свою махаллю"],
@@ -89,6 +90,11 @@ const dict = {
   "map.institutions": ["Muassasalar", "Учреждения"],
   "map.barriers": ["To'siqlar", "Препятствия"],
   "map.requests": ["Qo'shni so'rovlari", "Просьбы соседей"],
+  "map.alertTitle": ["Yaqin atrofda ogohlantirish", "Тревога рядом"],
+  "map.alertSub": [
+    "Hududda bir nechta yangi xabar qilingan — yaqinlaringizni ogohlantiring",
+    "В районе несколько новых сообщений — предупредите близких",
+  ],
   "map.openNow": ["Hozir ochiq", "Открыто сейчас"],
   "map.noData": ["Ma'lumot yo'q", "Нет данных"],
   "map.confirmed": ["Tasdiqlangan", "Подтверждено"],
