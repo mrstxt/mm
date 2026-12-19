@@ -23,6 +23,13 @@ Loyihaning to'liq konsepsiysi: [`docs/Mening_mahallam.pdf`](docs/Mening_mahallam
 - **Telegram Mini App** — `telegram-web-app.js`, haptik javob, tema ranglari (oddiy brauzerda ham ishlaydi)
 - **PWA belgilari** — `manifest.webmanifest`, standalone rejim
 
+## Repozitoriya tuzilishi
+
+- `m-mahalla/` — platformaning o'zi (ushbu Next.js ilovasi)
+- `agent/` — Mahalla AI (YAQIN) materiallari va testlari
+
+Vercel loyihasida **Root Directory** = `m-mahalla` so'langan.
+
 ## Ishga tushirish
 
 ```bash

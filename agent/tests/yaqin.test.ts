@@ -9,7 +9,7 @@ import {
   isYaqinTopic,
   serviceIdForTopic,
   validateYaqinQuestion,
-} from "../lib/yaqin";
+} from "../../m-mahalla/lib/yaqin";
 
 test("builds Lex.uz-only, language-specific search URLs with an encoded query", () => {
   const url = new URL(buildLexSearchUrl("Qaysi qonun? & boshqa savol", "uz"));
