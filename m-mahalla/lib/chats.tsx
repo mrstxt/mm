@@ -6,6 +6,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { useI18n, type Lang } from "./i18n";
@@ -115,6 +116,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   /* SSR va birinchi render barqaror bo'lsin — seed(lang) ikkala tomonda bir xil */
   const [chats, setChats] = useState<ChatSession[]>(() => seedChats(lang));
   const [hydrated, setHydrated] = useState(false);
+  /* Hydrated bo'luniga qadar kelgan xabarlar — keyin navbatdan chiqariladi */
+  const pendingRef = useRef<Array<{ id: ChatId; msg: Omit<ChatMessage, "id" | "ts" | "read"> & { read?: boolean } }>>([]);
 
   useEffect(() => {
     try {
@@ -132,13 +135,41 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
               Array.isArray(c.messages) &&
               c.messages.every((m) => m && typeof m.text === "string" && typeof m.read === "boolean"),
           );
-        if (valid) setChats(parsed);
+        if (valid) {
+          setChats(parsed);
+        } else {
+          // buzilgan localStorage — seed qoladi va saqlanadi (sid barqaror bo'lsin)
+          setChats((prev) => {
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(prev));
+            } catch {}
+            return prev;
+          });
+        }
+      } else {
+        // birinchi tashrif — seed ni saqlaymiz (sessionId keyin o'zgarmasligi uchun)
+        setChats((prev) => {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(prev));
+          } catch {}
+          return prev;
+        });
       }
     } catch {
       // buzilgan localStorage — seed qoladi
     }
     setHydrated(true);
   }, []);
+
+  /* Hydrated bo'lgach — navbatdagi xabarlarni qo'shamiz */
+  useEffect(() => {
+    if (!hydrated) return;
+    const queue = pendingRef.current;
+    if (!queue.length) return;
+    pendingRef.current = [];
+    queue.forEach(({ id, msg }) => appendMessageRef.current?.(id, msg));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated]);
 
   const persist = useCallback((next: ChatSession[]) => {
     setChats(next);
@@ -154,6 +185,11 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
 
   const appendMessage = useCallback(
     (id: ChatId, msg: Omit<ChatMessage, "id" | "ts" | "read"> & { read?: boolean }) => {
+      /* Hydrated bo'lunidan oldin yozilsa — seed localStorage'ni buzib yubormasin */
+      if (!hydrated) {
+        pendingRef.current.push({ id, msg });
+        return;
+      }
       const full: ChatMessage = {
         id: msgId(),
         ts: Date.now(),
@@ -170,21 +206,28 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         return next;
       });
     },
-    [],
+    [hydrated],
   );
+  const appendMessageRef = useRef<typeof appendMessage | null>(null);
+  appendMessageRef.current = appendMessage;
 
-  const markRead = useCallback((id: ChatId) => {
-    setChats((prev) => {
-      if (!prev.some((c) => c.id === id && c.messages.some((m) => !m.read))) return prev;
-      const next = prev.map((c) =>
-        c.id === id ? { ...c, messages: c.messages.map((m) => (m.read ? m : { ...m, read: true })) } : c,
-      );
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch {}
-      return next;
-    });
-  }, []);
+  const markRead = useCallback(
+    (id: ChatId) => {
+      /* Faqat hydrated holatda — aks holda seed yozib avvalgi o'qilganlikni buzadi */
+      if (!hydrated) return;
+      setChats((prev) => {
+        if (!prev.some((c) => c.id === id && c.messages.some((m) => !m.read))) return prev;
+        const next = prev.map((c) =>
+          c.id === id ? { ...c, messages: c.messages.map((m) => (m.read ? m : { ...m, read: true })) } : c,
+        );
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        } catch {}
+        return next;
+      });
+    },
+    [hydrated],
+  );
 
   const unreadOf = useCallback(
     (id: ChatId) =>
