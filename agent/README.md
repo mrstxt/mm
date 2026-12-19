@@ -1,37 +1,103 @@
-# agent — Mahalla AI (YAQIN) materiallari
+# agent — Mahalla AI (YAQIN)
 
-Bu papka — mahalla platformasining sun'iy intellekt yordamchisi **Mahalla AI / YAQIN** ga oid materiallarning joyi.
+Автономный AI-ассистент для жителей махалли. **Не перенаправляет на внешние ресурсы** — сам формулирует понятные ответы из локальной базы знаний.
 
-## Bu papkada nima bor
+## Направления
 
-| Fayl | Tavsif |
-| --- | --- |
-| `tests/yaqin.test.ts` | YAQIN klassifikator va Lex.uz qidiruv testlari (7 ta test) |
+| Направление | Описание | Примеры |
+|---|---|---|
+| **legal** | Законы, права, жильё | "Какой закон регулирует аренду?" |
+| **social** | Пособия, субсидии, пенсии | "Как получить детское пособие?" |
+| **medical** | Поликлиники, аптеки, первая помощь | "Как записаться к врачу?" |
+| **education** | Школы, садики, стипендии | "Как устроить ребёнка в садик?" |
+| **community** | Махалля, соседи, мероприятия | "Как написать обращение в махаллю?" |
 
-Testlarni `m-mahalla/` ichidan ishga tushiring:
+## Структура
 
-```bash
-cd m-mahalla
-npm test
+```
+agent/
+├── README.md              ← вы здесь
+├── SPEC.md                ← спецификация нового поведения
+├── knowledge/             ← база знаний (Markdown-статьи)
+│   ├── legal/             (3 статьи)
+│   ├── social/            (3 статьи)
+│   ├── medical/           (3 статьи)
+│   ├── education/         (3 статьи)
+│   └── community/         (3 статьи)
+├── src/                   ← прототип логики (TypeScript)
+│   ├── index.ts           (главный модуль — класс Yaqin)
+│   ├── classifier.ts      (классификатор вопросов)
+│   ├── knowledge.ts       (загрузка и поиск по базе знаний)
+│   └── responder.ts       (форматирование ответов)
+└── tests/                 ← тесты
+    ├── yaqin.test.ts      (интеграционные тесты)
+    ├── classifier.test.ts (классификатор)
+    ├── knowledge.test.ts  (база знаний)
+    └── responder.test.ts  (форматирование ответов)
 ```
 
-## Ishlaydigan AI kod qayerda?
+## Как использовать
 
-AI yordamchisi ilova ichida, bitta Next.js ilovasi sifatida ishlaydi (Vercel bitta loyiha sifatida deploy bo'ladi):
+```typescript
+import { Yaqin } from "./src/index.ts";
 
-- `m-mahalla/lib/yaqin.ts` — semantik mavzu aniqlash (offline klassifikator + ixtiyoriy OpenAI)
-- `m-mahalla/app/api/ask/route.ts` — chat API: rate-limit, hujjat hajmi chegarasi, maxfiy ma'lumot filtri
-- `m-mahalla/app/chat/page.tsx` — chat interfeysi (karta ko'rinishidagi javoblar, Lex.uz havolasi)
+const yaqin = new Yaqin();
+const result = yaqin.ask("Как получить детское пособие?");
 
-## Muhit kalitlari (server tomonida)
-
-```bash
-OPENAI_API_KEY=...   # ixtiyoriy; kalit bo'lmasa offline klassifikator ishlaydi
-OPENAI_MODEL=gpt-5-mini
+if (result.ok) {
+  console.log(result.answer); // готовый ответ
+} else {
+  console.log("Не удалось:", result.error);
+}
 ```
 
-## Xavfsizlik qoidalari
+## Запуск тестов
 
-- Foydalanuvchidan pasport/JShSHIR, tashxis yoki aniq manzil yubormaslik so'raladi — filtr mavjud
-- Savol matni 400 belgi bilan cheklanadi; API da so'rovlar limiti bor
-- Javob matni va havolalar faqat mahalliy tekshirilgan katalogdan olinadi
+```bash
+cd agent
+npx tsx --test tests/*.test.ts
+```
+
+## Формат статей базы знаний
+
+Каждая статья — Markdown-файл с frontmatter:
+
+```markdown
+---
+id: child-benefits
+direction: social
+title: Детское пособие (бола пули)
+keywords: [бола, пули, пособие, ребёнок, дети]
+languages: [uz, ru]
+---
+
+## Краткий ответ
+Текст ответа (150–400 слов)...
+
+## Подробности
+Дополнительная информация...
+```
+
+## Языки
+
+Бот понимает вопросы на:
+- 🇷🇺 Русский
+- 🇺🇿 Узбекский (латиница)
+- 🇺🇿 Узбекский (кириллица)
+
+Ответ всегда даётся на языке вопроса.
+
+## Безопасность
+
+- Фильтр персональных данных (телефоны, паспорта, ИНН, диагнозы)
+- Лимит длины вопроса: 400 символов
+- Rate-limit на запросы
+- Если вопрос вне базы знаний — честный ответ и рекомендации
+
+## Добавление новых статей
+
+1. Создайте Markdown-файл в `knowledge/{direction}/`
+2. Добавьте frontmatter (id, direction, title, keywords, languages)
+3. Напишите секцию `## Краткий ответ`
+4. При необходимости добавьте `## Подробности`
+5. Запустите тесты — они проверят загрузку
