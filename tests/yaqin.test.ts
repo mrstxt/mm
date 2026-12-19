@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   ALL_YAQIN_TOPICS,
+  buildLexSearchUrl,
   classifyYaqinOffline,
   containsSensitiveYaqinData,
   createFixedWindowRateLimiter,
@@ -9,6 +10,13 @@ import {
   serviceIdForTopic,
   validateYaqinQuestion,
 } from "../lib/yaqin";
+
+test("builds Lex.uz-only, language-specific search URLs with an encoded query", () => {
+  const url = new URL(buildLexSearchUrl("Qaysi qonun? & boshqa savol", "uz"));
+  assert.equal(url.origin, "https://lex.uz");
+  assert.equal(url.pathname, "/uz/search/all");
+  assert.equal(url.searchParams.get("query"), "Qaysi qonun? & boshqa savol");
+});
 
 test("recognizes benefits in Uzbek Latin, Uzbek Cyrillic, and Russian", () => {
   assert.deepEqual(classifyYaqinOffline("Bola puli uchun qayerga ariza topshiraman?"), ["benefit_1017"]);
@@ -22,12 +30,16 @@ test("returns multiple relevant topics without duplicating curated service cards
     ["benefit_1017", "inson"],
   );
   assert.deepEqual(classifyYaqinOffline("Как проверить заявку в Baraka?"), ["status"]);
+  assert.deepEqual(classifyYaqinOffline("Qaysi qonun bu masalani tartibga soladi?"), ["legal_search"]);
+  assert.deepEqual(classifyYaqinOffline("Какой закон регулирует этот вопрос?"), ["legal_search"]);
+  assert.deepEqual(classifyYaqinOffline("Можете найти это на Lex.uz?"), ["legal_search"]);
 });
 
 test("routes platform catalogue needs to the right service or platform section", () => {
   assert.deepEqual(classifyYaqinOffline("Уход на дому для пожилого человека"), ["service:home-care"]);
   assert.deepEqual(classifyYaqinOffline("Keksaga uyda parvarish kerak"), ["service:home-care"]);
   assert.deepEqual(classifyYaqinOffline("Где посмотреть пандус и доступный вход?"), ["accessible_map"]);
+  assert.deepEqual(classifyYaqinOffline("Yo'l va xarita"), ["accessible_map"]);
   assert.deepEqual(classifyYaqinOffline("Нужна помощь соседей"), ["neighbor_help"]);
   assert.deepEqual(classifyYaqinOffline("Ищу работу, куда обратиться?"), ["service:job-center"]);
   assert.deepEqual(classifyYaqinOffline("Где ближайшая аптека?"), ["service:pharmacy-order"]);

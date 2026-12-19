@@ -6,6 +6,7 @@ export const FIXED_YAQIN_TOPICS = [
   "status",
   "neighbor_help",
   "accessible_map",
+  "legal_search",
 ] as const;
 
 export type FixedYaqinTopic = (typeof FIXED_YAQIN_TOPICS)[number];
@@ -41,7 +42,9 @@ const FIXED_PATTERNS: Record<FixedYaqinTopic, RegExp> = {
   neighbor_help:
     /qo['’`]?shni yordam|qo['’`]?shni.*yordam|yo['’`]?l-yo['’`]?lakay|volonter|ko['’`]?ngilli|қўшни.*ёрдам|йўл-йўлакай|кўнгилли|сосед[^\s]* помощ|помощ[ь]? сосед|волонтёр|волонтер/i,
   accessible_map:
-    /pandus|пандус|aravacha|арвача|коляск|to['’`]?siq|тўсиқ|препятств|безбарьер|доступн\w* вход|accessible route|kirish.*yo['’`]?l|маршрут.*доступ/i,
+    /pandus|пандус|aravacha|арвача|коляск|to['’`]?siq|тўсиқ|препятств|безбарьер|доступн.*(?:вход|путь)|accessible route|kirish.*yo['’`]?l|маршрут.*доступ|karta|xarita|карта/i,
+  legal_search:
+    /lex\.uz|qonun|qonunchilik|normativ hujjat|farmon|kodeks|modda|қонун|қонунчилик|фармон|кодекс|модда|закон|законодательств|нормативн.*акт|постановлен|указ|статья/i,
 };
 
 const SERVICE_PATTERNS: Record<string, RegExp> = {
@@ -53,7 +56,7 @@ const SERVICE_PATTERNS: Record<string, RegExp> = {
   "job-center": /bandlik markazi|ishga joylash|ish top|ваканси|найти работу|ищу работу|трудоустрой|центр занятости|поиск работ/i,
   ishvaqt: /ishvaqt|ish vaqti|smena|сменно\w* работ|гибк\w* график/i,
   "mahalla-appeal": /mahallaga murojaat|mahalla xodim|murojaat.*mahalla|обращен.*махалл|сотрудник.*махалл/i,
-  announcements: /e['’`]?lon|объявлен|xabar.*mahalla|новост.*махалл|so['’`]?rovnoma|опрос/i,
+  announcements: /e['’`]?lon|объявлен|xabar.*mahalla|новост.*махалл|so['’`]?rovnoma|(?:^|[^а-яё])опрос(?:$|[^а-яё])/i,
 };
 
 const normalizeText = (value: string) =>
@@ -84,6 +87,7 @@ export function getYaqinTopicOptions() {
       status: "How to check an application in Baraka; never infer a person's status.",
       neighbor_help: "Request or offer a safe, coordinator-reviewed neighbor/volunteer task.",
       accessible_map: "Accessible route, ramp, entrance, map barrier, or nearby institution.",
+      legal_search: "A question about a law, decree, regulation, article, or legal basis; route to Lex.uz search without giving legal advice.",
     }[id],
   }));
   const services = SERVICES
@@ -118,6 +122,12 @@ const SENSITIVE_PATTERNS = [
 export function containsSensitiveYaqinData(text: string): boolean {
   const normalized = normalizeText(text);
   return SENSITIVE_PATTERNS.some((pattern) => pattern.test(normalized));
+}
+
+export function buildLexSearchUrl(query: string, lang: "uz" | "ru") {
+  const url = new URL(`/${lang}/search/all`, "https://lex.uz");
+  url.searchParams.set("query", query.slice(0, MAX_YAQIN_QUESTION_LENGTH));
+  return url.toString();
 }
 
 export function classifyYaqinOffline(text: string): YaqinTopic[] {
