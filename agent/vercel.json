@@ -5,6 +5,7 @@
   ],
   "routes": [
     { "src": "/api/ask", "dest": "/api/ask.ts", "methods": ["POST", "OPTIONS"] },
+    { "src": "/api/chat", "dest": "/api/chat.ts", "methods": ["POST", "OPTIONS"] },
     { "src": "/api/learn", "dest": "/api/learn.ts", "methods": ["POST", "OPTIONS"] },
     { "src": "/api/health", "dest": "/api/health.ts", "methods": ["GET"] },
     { "src": "/api/stats", "dest": "/api/stats.ts", "methods": ["GET"] },

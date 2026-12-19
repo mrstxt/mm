@@ -17,8 +17,8 @@ const OPENAPI_SPEC = {
   paths: {
     "/api/ask": {
       post: {
-        summary: "Задать вопрос агенту",
-        description: "Основной endpoint. Возвращает ответ + связанные статьи + историю диалога.",
+        summary: "Задать вопрос по базе знаний",
+        description: "Использует только базу знаний (50+ статей). Для свободного диалога используйте /api/chat.",
         tags: ["Chat"],
         requestBody: {
           required: true,
@@ -40,6 +40,51 @@ const OPENAPI_SPEC = {
           200: { description: "Ответ агента" },
           400: { description: "Некорректный запрос" },
           429: { description: "Превышен rate limit (20/мин)" },
+        },
+      },
+    },
+    "/api/chat": {
+      post: {
+        summary: "Свободный диалог с AI",
+        description: "AI-чат: сначала ищет в базе знаний, если не нашёл — отвечает через LLM. Поддерживает контекст диалога.",
+        tags: ["Chat"],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["message"],
+                properties: {
+                  message: { type: "string", maxLength: 2000, example: "Расскажи историю про Навруз" },
+                  sessionId: { type: "string", example: "user-abc123" },
+                  language: { type: "string", enum: ["ru", "uz-latn", "uz-cyrl"], default: "ru" },
+                  mode: { type: "string", enum: ["auto", "ai", "knowledge"], default: "auto", description: "auto=база+LLM, ai=только LLM, knowledge=только база" },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: {
+            description: "Ответ AI",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    ok: { type: "boolean" },
+                    answer: { type: "string" },
+                    source: { type: "string", enum: ["knowledge", "llm"] },
+                    sessionId: { type: "string" },
+                    history: { type: "array" },
+                  },
+                },
+              },
+            },
+          },
+          400: { description: "Некорректный запрос" },
+          429: { description: "Rate limit (15/мин)" },
         },
       },
     },
