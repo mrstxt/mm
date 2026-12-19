@@ -8,7 +8,10 @@
     { "src": "/api/learn", "dest": "/api/learn.ts", "methods": ["POST", "OPTIONS"] },
     { "src": "/api/health", "dest": "/api/health.ts", "methods": ["GET"] },
     { "src": "/api/stats", "dest": "/api/stats.ts", "methods": ["GET"] },
-    { "src": "/api/history", "dest": "/api/history.ts", "methods": ["GET", "OPTIONS"] }
+    { "src": "/api/history", "dest": "/api/history.ts", "methods": ["GET", "OPTIONS"] },
+    { "src": "/api/feedback", "dest": "/api/feedback.ts", "methods": ["POST", "OPTIONS"] },
+    { "src": "/api/analytics", "dest": "/api/analytics.ts", "methods": ["GET"] },
+    { "src": "/api/docs", "dest": "/api/docs.ts", "methods": ["GET"] }
   ],
   "headers": [
     {
