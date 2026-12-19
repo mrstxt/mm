@@ -26,7 +26,6 @@ Loyihaning to'liq konsepsiysi: [`docs/Mening_mahallam.pdf`](docs/Mening_mahallam
 ## Repozitoriya tuzilishi
 
 - `m-mahalla/` — platformaning o'zi (ushbu Next.js ilovasi)
-- `agent/` — Mahalla AI (YAQIN) materiallari va testlari
 
 Vercel loyihasida **Root Directory** = `m-mahalla` so'langan.
 
