@@ -204,8 +204,8 @@ export function BottomNav() {
                 <Link
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex flex-col items-center gap-[3px] px-1 pb-1.5 pt-1.5 text-[10px] font-medium transition active:opacity-70 ${
-                    active ? "text-[#0071bc]" : "text-[#8e8e93]"
+                  className={`flex flex-col items-center gap-[3px] px-1 pb-1.5 pt-1.5 text-[11px] font-medium transition active:opacity-70 ${
+                    active ? "text-[#1c1c1e]" : "text-[#8e8e93]"
                   }`}
                 >
                   <svg
@@ -214,7 +214,7 @@ export function BottomNav() {
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth={active ? 2 : 1.6}
+                    strokeWidth={active ? 2.2 : 1.6}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     aria-hidden

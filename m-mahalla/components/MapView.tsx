@@ -33,17 +33,34 @@ const BARRIER_ICON: Record<string, string> = {
   repair: "wrench",
 };
 
-/* Marker uchun oq doira + rangli SVG ikonka (o'qiy olmasa ham taniladi) */
-function badge(html: string, bg: string): string {
-  return `<div style="width:26px;height:26px;border-radius:50%;background:${bg};display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.35);border:2px solid #fff">${html}</div>`;
+/* 3-rasm uslubidagi bubble belgi — rangli doira + oq ikonka + oq halqa */
+function bubble(html: string, bg: string): string {
+  return `<div style="width:30px;height:30px;border-radius:50%;background:${bg};display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px rgba(255,255,255,.92),0 3px 8px rgba(0,0,0,.28)">${html}</div>`;
 }
+
+/* Tanlangan belgi yonida oq pill yorlig'i (3-rasm narx yorliqlari kabi) */
+function withLabel(badgeHtml: string, label: string): string {
+  const safe = label.replace(/</g, "&lt;");
+  return `<div style="position:relative;display:inline-block">${badgeHtml}<div style="position:absolute;top:100%;left:50%;transform:translate(-50%,7px);white-space:nowrap;background:#fff;color:#1c1c1e;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:11px;font-weight:700;letter-spacing:-.01em;padding:3px 9px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.22)">${safe}</div></div>`;
+}
+
+export type PickInfo = {
+  id: string;
+  layer: Layer;
+  icon?: string;
+  initials?: string;
+  title: string;
+  body: string;
+  status: string;
+};
 
 type Props = {
   layers: Record<Layer, boolean>;
-  onPick?: (info: { title: string; body: string; status: string }) => void;
+  selectedId?: string;
+  onPick?: (info: PickInfo) => void;
 };
 
-export default function MapView({ layers, onPick }: Props) {
+export default function MapView({ layers, selectedId, onPick }: Props) {
   const { t, lang } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -83,18 +100,37 @@ export default function MapView({ layers, onPick }: Props) {
           ? t("map.resident")
           : t("map.noData");
 
+    const addMarker = (
+      id: string,
+      layer: Layer,
+      coords: [number, number],
+      badgeHtml: string,
+      info: Omit<PickInfo, "id" | "layer">,
+    ) => {
+      const isSelected = selectedId === id;
+      const html = isSelected ? withLabel(badgeHtml, info.title) : badgeHtml;
+      const m = L.marker(coords, {
+        icon: L.divIcon({
+          className: "",
+          html,
+          iconSize: [30, 30],
+          iconAnchor: [15, 15],
+        }),
+        zIndexOffset: isSelected ? 1000 : 0,
+      });
+      m.on("click", () => onPick?.({ id, layer, ...info }));
+      m.addTo(g);
+    };
+
     if (layers.institutions) {
       INSTITUTIONS.forEach((i) => {
-        const m = L.marker(i.coords, {
-          icon: L.divIcon({
-            className: "",
-            html: badge(iconSvg(KIND_ICON[i.kind] ?? "building", 15, LAYER_COLOR.institutions), "#ffffff"),
-            iconSize: [26, 26],
-            iconAnchor: [13, 13],
-          }),
-        });
-        m.on("click", () =>
-          onPick?.({
+        addMarker(
+          i.id,
+          "institutions",
+          i.coords,
+          bubble(iconSvg(KIND_ICON[i.kind] ?? "building", 15, "#ffffff"), LAYER_COLOR.institutions),
+          {
+            icon: KIND_ICON[i.kind] ?? "building",
             title: bi(i.name, lang),
             body: `${bi(i.hours, lang)}\n${t("map.entrance")}: ${
               i.entrance === "ramp"
@@ -106,59 +142,51 @@ export default function MapView({ layers, onPick }: Props) {
                     : t("map.noData")
             }\n${t("map.source")}: ${i.source} · ${i.checked}`,
             status: statusLabel(i.status),
-          }),
+          },
         );
-        m.addTo(g);
       });
     }
 
     if (layers.barriers) {
       BARRIERS.forEach((b) => {
-        const m = L.marker(b.coords, {
-          icon: L.divIcon({
-            className: "",
-            html: badge(iconSvg(BARRIER_ICON[b.kind] ?? "construction", 14, LAYER_COLOR.barriers), "#ffffff"),
-            iconSize: [26, 26],
-            iconAnchor: [13, 13],
-          }),
-        });
-        m.on("click", () =>
-          onPick?.({
+        addMarker(
+          b.id,
+          "barriers",
+          b.coords,
+          bubble(iconSvg(BARRIER_ICON[b.kind] ?? "construction", 14, "#ffffff"), LAYER_COLOR.barriers),
+          {
+            icon: BARRIER_ICON[b.kind] ?? "construction",
             title: bi(b.name, lang),
             body: `${bi(b.note, lang)}\n${t("map.source")}: ${b.source} · ${b.checked}`,
             status: statusLabel(b.status),
-          }),
+          },
         );
-        m.addTo(g);
       });
     }
 
     if (layers.requests) {
       NEIGHBOR_REQUESTS.forEach((r) => {
-        /* Avatar pin — oq halqa + ba'nd (rang: qo'shni so'rovlari qatlami)
-           DIQQAT: divIcon to'g'ridan-to'g'ri emas — marker ichida ishlatiladi,
-           aks holda .on()/.addTo() yo'q deb butun sahifa qulaydi */
-        const m = L.marker(r.coords, {
-          icon: L.divIcon({
-            className: "",
-            html: `<div style="width:34px;height:34px;border-radius:50%;background:${LAYER_COLOR.requests};color:#fff;display:flex;align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:12px;font-weight:700;letter-spacing:.03em;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)">${initials(r.author)}</div>`,
-            iconSize: [34, 34],
-            iconAnchor: [17, 17],
-          }),
-        });
-        m.on("click", () =>
-          onPick?.({
+        /* Avatar pin — 3-rasm uslubidagi rangli doira + ba'nd */
+        addMarker(
+          r.id,
+          "requests",
+          r.coords,
+          bubble(
+            `<span style="color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:12px;font-weight:700;letter-spacing:.03em">${initials(r.author)}</span>`,
+            LAYER_COLOR.requests,
+          ),
+          {
+            initials: initials(r.author),
             title: bi(r.kind, lang),
             body: `${r.author}\n${bi(r.zone, lang)}\n${bi(r.time, lang)}${
               r.detourMin ? `\n${t("help.extra")}` : ""
             }`,
             status: t("help.title"),
-          }),
+          },
         );
-        m.addTo(g);
       });
     }
-  }, [layers, ready, lang, t, onPick]);
+  }, [layers, ready, selectedId, lang, t, onPick]);
 
   return <div ref={containerRef} className="h-[55vh] w-full overflow-hidden rounded-2xl" />;
 }
