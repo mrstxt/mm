@@ -193,11 +193,13 @@ export default function ChatThreadPage() {
   const [mode, setMode] = useState<"ai" | "offline" | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  /* Xona ochildi → xabarlar o'qilgan (ro'yxatdagi badge tozalanadi) */
+  /* Xona ochildi → xabarlar o'qilgan (ro'yxatdagi badge tozalanadi).
+     hydrated kutish shart: provider localStorage'dan yuklab bo'lgunga
+     qadar markRead seed holatni yozib, boshqa chatlardagi o'qilganlikni buzardi */
   useEffect(() => {
-    if (valid) markRead(id);
+    if (valid && hydrated) markRead(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, valid]);
+  }, [id, valid, hydrated]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -306,10 +308,12 @@ export default function ChatThreadPage() {
               : `● ${t("common.demo")}`}
           </p>
         </div>
-        {/* Alohida chat — alohida session */}
-        <span title={`sessionId: ${sid}`} className="chip shrink-0 font-mono text-[10px] text-slate-500">
-          #{sidShort}
-        </span>
+        {/* Alohida chat — alohida session (hydrated oldin render = SSR bilan bir xil → #418 yo'q) */}
+        {hydrated && (
+          <span title={`sessionId: ${sid}`} className="chip shrink-0 font-mono text-[10px] text-slate-500">
+            #{sidShort}
+          </span>
+        )}
       </div>
 
       <div className="card flex min-h-[55vh] flex-col overflow-hidden">
