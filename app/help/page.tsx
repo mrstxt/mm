@@ -3,7 +3,7 @@
 import React, { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Shell } from "@/components/Shell";
+import { BackLink, Shell } from "@/components/Shell";
 import { Mark } from "@/components/Logo";
 import { useI18n, bi } from "@/lib/i18n";
 import { HELP_KINDS, NEIGHBOR_REQUESTS, TRANSPORTS } from "@/lib/data";
@@ -67,12 +67,14 @@ function HelpPageInner() {
 
   return (
     <Shell>
+      <BackLink />
+
       <div className="mb-1 flex items-center justify-between gap-2 px-1">
         <div className="flex items-center gap-2.5">
-        <Mark size={30} />
-        <h1 className="text-[26px] font-bold leading-tight tracking-[-0.03em] text-[#1c1c1e]">
-          {t("help.title")}
-        </h1>
+          <Mark size={30} />
+          <h1 className="text-[26px] font-bold leading-tight tracking-[-0.03em] text-[#1c1c1e]">
+            {t("help.title")}
+          </h1>
         </div>
         <span
           className="badge shrink-0 text-[#0071bc]"
@@ -81,7 +83,7 @@ function HelpPageInner() {
           {volunteer ? t("help.modeGive") : t("help.modeNeed")}
         </span>
       </div>
-      <p className="mb-4 px-1 text-[14px] text-[#3c3c43]/55">{t("help.subtitle")}</p>
+      <p className="mb-3 px-1 text-[14px] text-[#3c3c43]/55">{t("help.subtitle")}</p>
 
       <StepBar step={step} />
 

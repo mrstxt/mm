@@ -1,8 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
-import { Shell } from "@/components/Shell";
+import { BackLink, Shell } from "@/components/Shell";
 import { Mark } from "@/components/Logo";
 import { useI18n, bi } from "@/lib/i18n";
 import { BARRIERS, INSTITUTIONS } from "@/lib/data";
@@ -57,6 +56,7 @@ export default function CabinetPage() {
 
   return (
     <Shell>
+      <BackLink href="/profile" />
       <div className="mb-1 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <Mark size={30} />
@@ -161,10 +161,6 @@ export default function CabinetPage() {
         ℹ️ {t("cab.needIndex")} alohida komponentlar ko'rinishida ko'rsatiladi —
         vaznlar asoslanmaguncha yakuniy indeks hisoblanmaydi.
       </div>
-
-      <Link href="/profile" className="btn-ghost mt-4 w-full">
-        ‹ {t("common.back")}
-      </Link>
     </Shell>
   );
 }

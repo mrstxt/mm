@@ -7,7 +7,7 @@ import { Mark } from "@/components/Logo";
 import { useI18n, bi, type Lang } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
 import { SERVICES } from "@/lib/data";
-import { useTelegram } from "@/lib/telegram";
+import { haptic, useTelegram } from "@/lib/telegram";
 
 function GroupTitle({ children }: { children: React.ReactNode }) {
   return (
@@ -39,7 +39,7 @@ function Chevron() {
 export default function ProfilePage() {
   const { t, lang, setLang } = useI18n();
   const { plan, requests, addresses, addAddress, bigText, setBigText, mahalla } = useApp();
-  const { user, isTG } = useTelegram();
+  const { user, isTG, tg } = useTelegram();
   const [addr, setAddr] = useState("");
   const [saved, setSaved] = useState(false);
 
@@ -67,6 +67,16 @@ export default function ProfilePage() {
             {isTG ? t("profile.telegramUser") : "Demo rejim"}
           </p>
         </div>
+      </div>
+
+      {/* Tezkor amallar — sahifa boshida */}
+      <div className="mb-6 grid grid-cols-2 gap-3">
+        <Link href="/request" className="btn-primary w-full" onClick={() => haptic(tg)}>
+          📝 {t("home.testRequest")}
+        </Link>
+        <Link href="/chat" className="btn-ghost w-full" onClick={() => haptic(tg)}>
+          💬 {t("home.openChat")}
+        </Link>
       </div>
 
       {/* Rejam */}

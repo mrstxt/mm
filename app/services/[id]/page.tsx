@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Shell } from "@/components/Shell";
+import { BackLink, Shell } from "@/components/Shell";
 import { Mark } from "@/components/Logo";
 import { useI18n, bi, type DictKey } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
@@ -47,18 +47,10 @@ export default function ServiceDetailPage() {
 
   return (
     <Shell>
-      <Link
-        href="/services"
-        className="mb-3 inline-flex items-center gap-1 text-[15px] font-medium text-[#0071bc] active:opacity-60"
-      >
-        <svg width="12" height="16" viewBox="0 0 12 16" fill="none" aria-hidden>
-          <path d="M10 2 4 8l6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        {t("common.back")}
-      </Link>
+      <BackLink href="/services" />
 
       {/* Sarlavha */}
-      <div className="card mb-4 overflow-hidden">
+      <div className="card mb-3 overflow-hidden">
         <div className="flex items-start gap-3 px-4 py-4" style={{ background: "linear-gradient(135deg,#0071bc 0%,#29abe2 100%)" }}>
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-white/15 backdrop-blur">
             <Mark size={26} />
@@ -72,6 +64,31 @@ export default function ServiceDetailPage() {
             </h1>
           </div>
         </div>
+      </div>
+
+      {/* Asosiy amallar — sahifa boshida */}
+      <div className="mb-3 grid grid-cols-2 gap-2.5">
+        <button
+          className={inPlan ? "btn-aqua col-span-2" : "btn-primary col-span-2"}
+          onClick={() => {
+            togglePlan(s.id);
+            haptic(tg);
+          }}
+        >
+          {inPlan ? `✓ ${t("svc.saved")}` : `＋ ${t("svc.savePlan")}`}
+        </button>
+        {s.officialUrl && (
+          <a href={s.officialUrl} target="_blank" rel="noopener noreferrer" className="btn-ghost">
+            🔗 {t("svc.goOfficial")}
+          </a>
+        )}
+        <Link href="/request" className={`btn-ghost ${s.officialUrl ? "" : "col-span-2"}`}>
+          📝 {t("svc.appointment")}
+        </Link>
+      </div>
+
+      {/* Ma'lumotlar */}
+      <div className="card mb-4 overflow-hidden">
         <dl className="divide-y divide-[#3c3c43]/10">
           <Field label={t("svc.forWhom")}>{bi(s.forWhom, lang)}</Field>
           <Field label={t("svc.conditions")}>{bi(s.conditions, lang)}</Field>
@@ -102,34 +119,15 @@ export default function ServiceDetailPage() {
         </dl>
       </div>
 
-      <div className="grid gap-2.5">
-        <button
-          className={inPlan ? "btn-aqua" : "btn-primary"}
-          onClick={() => {
-            togglePlan(s.id);
-            haptic(tg);
-          }}
-        >
-          {inPlan ? `✓ ${t("svc.saved")}` : `＋ ${t("svc.savePlan")}`}
-        </button>
-        {s.officialUrl && (
-          <a href={s.officialUrl} target="_blank" rel="noopener noreferrer" className="btn-ghost">
-            🔗 {t("svc.goOfficial")}
-          </a>
-        )}
-        <Link href="/request" className="btn-ghost">
-          📝 {t("svc.appointment")}
-        </Link>
-        <button
-          className="px-4 py-2 text-center text-[13px] font-medium text-[#3c3c43]/45 underline-offset-2 hover:underline"
-          onClick={() => {
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-          }}
-        >
-          {copied ? "✓ Rahmat!" : `⚠️ ${t("svc.report")}`}
-        </button>
-      </div>
+      <button
+        className="px-4 py-2 text-center text-[13px] font-medium text-[#3c3c43]/45 underline-offset-2 hover:underline"
+        onClick={() => {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2000);
+        }}
+      >
+        {copied ? "✓ Rahmat!" : `⚠️ ${t("svc.report")}`}
+      </button>
 
       <p className="mt-4 rounded-xl bg-[#fff8e8] px-4 py-3 text-[12px] leading-relaxed text-[#8a6116]" style={{ border: "0.5px solid rgba(217,169,63,.3)" }}>
         {t("req.disclaimer")}
