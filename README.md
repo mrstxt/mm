@@ -1,7 +1,7 @@
 # Mening mahallam — yordam doimo yoningizda
 
-Mahalla ijtimoiy platformasi (Open Data Challenge 2026).  
-Loyihaning to'liq konsepsiysi: [`docs/Mening_mahallam.pdf`](docs/Mening_mahallam.pdf)
+Mahalla ijtimoiy platformasi va ikki tilli aqlli yordamchi «Mahalla AI» (Open Data Challenge 2026).
+Loyihaning to'liq konsepsiysi: [`docs/Mening_mahallam.pdf`](docs/Mening_mahallam.pdf). YAQIN AI yo'riqnomasi chatda semantik mavzu aniqlash va faqat tekshirilgan katalog kartalarini ko'rsatish uchun tatbiq etilgan.
 
 ## Nima qiladi
 
@@ -11,7 +11,7 @@ Loyihaning to'liq konsepsiysi: [`docs/Mening_mahallam.pdf`](docs/Mening_mahallam
 | **Xizmatlar** | 7 kategoriya bo'yicha xizmatlar katalogi: kim uchun, shartlar, hujjatlar, manba (My.gov.uz №1017, Baraka, Inson, Lex.uz) va tekshirilgan sana |
 | **Karta** | Leaflet + OpenStreetMap: muassasalar, to'siqlar va qo'shni so'rovlari qatlamlari, ro'yxat rejimi, kirish/pandus ma'lumoti, holat belgilari (Tasdiqlangan / Fuqaro xabar qildi / Ma'lumot yo'q) |
 | **Yo'l-yo'lakay** | Qo'shni yordamining 5 bosqichli oqimi: yaratish → koordinator tekshiruvi → yo'l bo'yicha qidiruv (18 vs 22 daqiqa) → kelishuv → yakunlash |
-| **Chat** | Ikki tilli avtomatik yordamchi (demo javoblar) |
+| **Mahalla AI** | RU/UZ savollarini `benefit_1017`, `inson`, `status` mavzulariga ajratadi; tekshirilgan xizmat kartalari va rasmiy havolalar ko'rsatiladi. API kaliti bo'lmasa, mahalliy zaxira klassifikator ishlaydi. |
 | **Profil** | Mening rejam, arizalar, saqlangan manzillar, katta shrift, Telegram kirish |
 | **Kabinet** | Mahalla/district uchun demo hisobot: 20 daqiqalik piyoda yayilish, muammolar, rollar |
 
@@ -30,6 +30,18 @@ npm install
 npm run dev      # http://localhost:3000
 npm run build    # production build
 ```
+
+### Mahalla AI ulanishi
+
+Chat zaxira rejimida ishlashi uchun tashqi kalit kerak emas. Semantik mavzu aniqlashni yoqish uchun server muhitiga OpenAI kalitini qo'shing (kalitni hech qachon brauzer kodiga joylamang):
+
+```bash
+OPENAI_API_KEY=your-server-side-secret
+# ixtiyoriy; standart model: gpt-5-mini
+OPENAI_MODEL=gpt-5-mini
+```
+
+Ilova faqat qisqa savol matnini (ko'pi bilan 400 belgi) serverga uzatadi. Model ruxsat etilgan mavzu kodlarini qaytaradi; javob matni va havolalar mahalliy katalogdan olinadi. Kalit bo'lmasa yoki model/API ishlamasa, kichik mahalliy matcher ishlaydi. Foydalanuvchilardan pasport, diagnoz yoki aniq manzil yubormaslik so'raladi.
 
 ## Telegram Mini App sifatida
 
