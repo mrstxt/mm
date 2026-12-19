@@ -1,9 +1,21 @@
 {
-  "name": "mm-agent",
-  "version": "0.1.0",
+  "name": "yaqin-agent",
+  "version": "1.0.0",
   "private": true,
-  "description": "Mahalla AI (YAQIN) mustaqil API servisi — Vercel uchun",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "test": "cd ../m-mahalla && npm test"
+    "test": "npx tsx --test tests/*.test.ts",
+    "dev": "npx vercel dev",
+    "deploy": "npx vercel --prod"
+  },
+  "dependencies": {
+    "typescript": "^5.7.0"
+  },
+  "devDependencies": {
+    "@vercel/node": "^5.0.0",
+    "@types/node": "^22.0.0"
   }
 }

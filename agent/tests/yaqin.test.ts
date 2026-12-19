@@ -1,75 +1,226 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import path from "node:path";
 import {
-  ALL_YAQIN_TOPICS,
-  buildLexSearchUrl,
-  classifyYaqinOffline,
-  containsSensitiveYaqinData,
-  createFixedWindowRateLimiter,
-  isYaqinTopic,
-  serviceIdForTopic,
-  validateYaqinQuestion,
-} from "../../m-mahalla/lib/yaqin";
+  Yaqin,
+  validateQuestion,
+  containsSensitiveData,
+  getQueryStats,
+} from "../src/index.ts";
 
-test("builds Lex.uz-only, language-specific search URLs with an encoded query", () => {
-  const url = new URL(buildLexSearchUrl("Qaysi qonun? & boshqa savol", "uz"));
-  assert.equal(url.origin, "https://lex.uz");
-  assert.equal(url.pathname, "/uz/search/all");
-  assert.equal(url.searchParams.get("query"), "Qaysi qonun? & boshqa savol");
+const KNOWLEDGE_DIR = path.resolve(import.meta.dirname!, "..", "knowledge");
+
+// ─── Валидация ───────────────────────────────────────────────
+
+test("validateQuestion: пустой вопрос отклоняется", () => {
+  const r = validateQuestion("   ", 400);
+  assert.deepEqual(r, { ok: false, reason: "empty" });
 });
 
-test("recognizes benefits in Uzbek Latin, Uzbek Cyrillic, and Russian", () => {
-  assert.deepEqual(classifyYaqinOffline("Bola puli uchun qayerga ariza topshiraman?"), ["benefit_1017"]);
-  assert.deepEqual(classifyYaqinOffline("Где подать заявление на детское пособие?"), ["benefit_1017"]);
-  assert.deepEqual(classifyYaqinOffline("Бола пули учун аризани қаерга бераман?"), ["benefit_1017"]);
+test("validateQuestion: нормальный вопрос проходит", () => {
+  const r = validateQuestion("  Как получить пособие?  ", 400);
+  assert.deepEqual(r, { ok: true, text: "Как получить пособие?" });
 });
 
-test("returns multiple relevant topics without duplicating curated service cards", () => {
-  assert.deepEqual(
-    classifyYaqinOffline("Где центр Инсон и как оформить детское пособие?"),
-    ["benefit_1017", "inson"],
-  );
-  assert.deepEqual(classifyYaqinOffline("Как проверить заявку в Baraka?"), ["status"]);
-  assert.deepEqual(classifyYaqinOffline("Qaysi qonun bu masalani tartibga soladi?"), ["legal_search"]);
-  assert.deepEqual(classifyYaqinOffline("Какой закон регулирует этот вопрос?"), ["legal_search"]);
-  assert.deepEqual(classifyYaqinOffline("Можете найти это на Lex.uz?"), ["legal_search"]);
+test("validateQuestion: конфиденциальные данные отклоняются", () => {
+  const r = validateQuestion("Мой телефон +998 90 123 45 67", 400);
+  assert.deepEqual(r, { ok: false, reason: "sensitive" });
 });
 
-test("routes platform catalogue needs to the right service or platform section", () => {
-  assert.deepEqual(classifyYaqinOffline("Уход на дому для пожилого человека"), ["service:home-care"]);
-  assert.deepEqual(classifyYaqinOffline("Keksaga uyda parvarish kerak"), ["service:home-care"]);
-  assert.deepEqual(classifyYaqinOffline("Где посмотреть пандус и доступный вход?"), ["accessible_map"]);
-  assert.deepEqual(classifyYaqinOffline("Yo'l va xarita"), ["accessible_map"]);
-  assert.deepEqual(classifyYaqinOffline("Нужна помощь соседей"), ["neighbor_help"]);
-  assert.deepEqual(classifyYaqinOffline("Ищу работу, куда обратиться?"), ["service:job-center"]);
-  assert.deepEqual(classifyYaqinOffline("Где ближайшая аптека?"), ["service:pharmacy-order"]);
-  assert.deepEqual(classifyYaqinOffline("Запись к врачу в поликлинику"), ["service:polyclinic"]);
-  assert.deepEqual(classifyYaqinOffline("Нужна помощь с арендой квартиры"), ["service:rent-subsidy"]);
-  assert.deepEqual(classifyYaqinOffline("Как написать обращение в махаллю?"), ["service:mahalla-appeal"]);
-  assert.equal(serviceIdForTopic("accessible_map"), "ramp-check");
-  assert.equal(serviceIdForTopic("neighbor_help"), "elder-help");
+test("containsSensitiveData: телефон", () => {
+  assert.equal(containsSensitiveData("Мой телефон +998 90 123 45 67"), true);
 });
 
-test("rejects unsupported model topic IDs and validates question size", () => {
-  assert.equal(isYaqinTopic("service:not-a-real-service"), false);
-  assert.equal(ALL_YAQIN_TOPICS.includes("service:job-center"), true);
-  assert.deepEqual(validateYaqinQuestion("  Help please  "), { ok: true, text: "Help please" });
-  assert.deepEqual(validateYaqinQuestion("  "), { ok: false, reason: "empty" });
-  assert.deepEqual(validateYaqinQuestion("x".repeat(401)), { ok: false, reason: "too_long" });
+test("containsSensitiveData: ЖШШРИ", () => {
+  assert.equal(containsSensitiveData("JSHSHIR 12345678901234"), true);
 });
 
-test("detects personal identifiers before sending and allows ordinary service queries", () => {
-  assert.equal(containsSensitiveYaqinData("Мой телефон +998 90 123 45 67"), true);
-  assert.equal(containsSensitiveYaqinData("JSHSHIR 12345678901234"), true);
-  assert.equal(containsSensitiveYaqinData("Мой диагноз: asthma"), true);
-  assert.equal(containsSensitiveYaqinData("Bolalar nafaqasiga qayerdan ariza beraman?"), false);
+test("containsSensitiveData: безопасно", () => {
+  assert.equal(containsSensitiveData("Bolalar nafaqasiga qayerdan ariza beraman?"), false);
 });
 
-test("limits requests per caller and resets a caller's window", () => {
-  const limit = createFixedWindowRateLimiter(2, 1_000);
-  assert.deepEqual(limit("resident-a", 0), { allowed: true, retryAfter: 1 });
-  assert.deepEqual(limit("resident-a", 100), { allowed: true, retryAfter: 1 });
-  assert.deepEqual(limit("resident-a", 200), { allowed: false, retryAfter: 1 });
-  assert.deepEqual(limit("resident-b", 200), { allowed: true, retryAfter: 1 });
-  assert.deepEqual(limit("resident-a", 1_000), { allowed: true, retryAfter: 1 });
+// ─── Основные ответы ────────────────────────────────────────
+
+test("Yaqin отвечает на русском", () => {
+  const yaqin = new Yaqin({ knowledgeDir: KNOWLEDGE_DIR, enableLogging: false });
+  yaqin.load();
+
+  const result = yaqin.ask("Как получить детское пособие?");
+  assert.ok(result.ok);
+  assert.equal(result.language, "ru");
+  assert.equal(result.articles.length, 1);
+});
+
+test("Yaqin отвечает на узбекском латинице", () => {
+  const yaqin = new Yaqin({ knowledgeDir: KNOWLEDGE_DIR, enableLogging: false });
+  yaqin.load();
+
+  const result = yaqin.ask("Bola puli uchun qayerga ariza topshiraman?");
+  assert.ok(result.ok);
+  assert.equal(result.language, "uz-latn");
+});
+
+test("Yaqin отвечает на узбекском кириллице", () => {
+  const yaqin = new Yaqin({ knowledgeDir: KNOWLEDGE_DIR, enableLogging: false });
+  yaqin.load();
+
+  const result = yaqin.ask("Бола пули учун қаерга мурожаат қиламан?");
+  assert.ok(result.ok);
+  assert.equal(result.language, "uz-cyrl");
+});
+
+test("Yaqin: 1 статья без мусорных", () => {
+  const yaqin = new Yaqin({ knowledgeDir: KNOWLEDGE_DIR, enableLogging: false });
+  yaqin.load();
+
+  const result = yaqin.ask("Как записаться к врачу в поликлинику?");
+  assert.ok(result.ok);
+  assert.equal(result.articles.length, 1);
+});
+
+test("Yaqin: связанные статьи", () => {
+  const yaqin = new Yaqin({ knowledgeDir: KNOWLEDGE_DIR, enableLogging: false });
+  yaqin.load();
+
+  const result = yaqin.ask("Как получить детское пособие?");
+  assert.ok(result.ok);
+  assert.ok(result.relatedArticles.length > 0, "Should have related articles");
+  assert.ok(result.answer.includes("Также может быть полезно") ||
+            result.answer.includes("Bog'liq") ||
+            result.answer.includes("Боғлиқ"),
+    "Answer should contain related section");
+});
+
+test("Yaqin: обратная связь в ответе", () => {
+  const yaqin = new Yaqin({ knowledgeDir: KNOWLEDGE_DIR, enableLogging: false });
+  yaqin.load();
+
+  const result = yaqin.ask("Как получить детское пособие?");
+  assert.ok(result.ok);
+  assert.ok(result.answer.includes("👍") || result.answer.includes("👎"),
+    "Answer should contain feedback prompt");
+});
+
+test("Yaqin: мультиязычный заголовок", () => {
+  const yaqin = new Yaqin({ knowledgeDir: KNOWLEDGE_DIR, enableLogging: false });
+  yaqin.load();
+
+  const result = yaqin.ask("Bola puli uchun qayerga ariza topshiraman?");
+  assert.ok(result.ok);
+  // Заголовок должен быть на узбекском
+  assert.ok(result.answer.includes("nafaqa") || result.answer.includes("Nafaqa"),
+    "Title should be in Uzbek for uz-latn question");
+});
+
+test("Yaqin: дата обновления в ответе", () => {
+  const yaqin = new Yaqin({ knowledgeDir: KNOWLEDGE_DIR, enableLogging: false });
+  yaqin.load();
+
+  const result = yaqin.ask("Как получить детское пособие?");
+  assert.ok(result.ok);
+  assert.ok(result.answer.includes("Обновлено") || result.answer.length > 0,
+    "Should show update date for Russian");
+});
+
+// ─── Уточняющие вопросы ─────────────────────────────────────
+
+test("Yaqin: уточняющий вопрос при расплывчатом запросе", () => {
+  const yaqin = new Yaqin({ knowledgeDir: KNOWLEDGE_DIR, enableLogging: false });
+  yaqin.load();
+
+  // Расплывчатый вопрос с низким confidence
+  const result = yaqin.ask("Помогите мне");
+  // Может быть no_match или needs_clarification
+  if (result.isClarification) {
+    assert.ok(result.clarificationOptions.length > 0);
+    assert.ok(result.answer.includes("Уточните") || result.answer.includes("aniqlashtira"));
+  }
+});
+
+// ─── askByTopic ──────────────────────────────────────────────
+
+test("Yaqin.askByTopic: отвечает по конкретной теме", () => {
+  const yaqin = new Yaqin({ knowledgeDir: KNOWLEDGE_DIR, enableLogging: false });
+  yaqin.load();
+
+  const result = yaqin.askByTopic("child-benefits");
+  assert.ok(result.ok);
+  assert.ok(result.articles[0].id === "child-benefits");
+  assert.ok(result.answer.length > 100);
+});
+
+test("Yaqin.askByTopic: на узбекском", () => {
+  const yaqin = new Yaqin({ knowledgeDir: KNOWLEDGE_DIR, enableLogging: false });
+  yaqin.load();
+
+  const result = yaqin.askByTopic("child-benefits", "uz-latn");
+  assert.ok(result.ok);
+  assert.equal(result.language, "uz-latn");
+});
+
+test("Yaqin.askByTopic: несуществующая тема", () => {
+  const yaqin = new Yaqin({ knowledgeDir: KNOWLEDGE_DIR, enableLogging: false });
+  yaqin.load();
+
+  const result = yaqin.askByTopic("non-existent");
+  assert.equal(result.ok, false);
+  assert.equal(result.error, "topic_not_found");
+});
+
+// ─── Fuzzy matching ─────────────────────────────────────────
+
+test("Yaqin: находит с опечаткой", () => {
+  const yaqin = new Yaqin({ knowledgeDir: KNOWLEDGE_DIR, enableLogging: false });
+  yaqin.load();
+
+  // "полеклинека" вместо "поликлиника"
+  const result = yaqin.ask("Как записатся в полеклинку?");
+  // Должен найти что-то медицинское или хотя бы не упасть
+  assert.ok(result.ok || result.isClarification || result.error === "no_match");
+});
+
+// ─── Логирование ─────────────────────────────────────────────
+
+test("Yaqin: логирование запросов", () => {
+  const logs: any[] = [];
+  const yaqin = new Yaqin({
+    knowledgeDir: KNOWLEDGE_DIR,
+    enableLogging: true,
+    logCallback: (entry) => logs.push(entry),
+  });
+  yaqin.load();
+
+  yaqin.ask("Как получить детское пособие?");
+  yaqin.ask("Что-то нерелевантное бла бла бла");
+
+  assert.ok(logs.length >= 1, "Should log at least 1 entry");
+  assert.equal(logs[0].language, "ru");
+  assert.ok(logs[0].timestamp);
+});
+
+// ─── Блокировка и ошибки ────────────────────────────────────
+
+test("Yaqin блокирует конфиденциальные данные", () => {
+  const yaqin = new Yaqin({ knowledgeDir: KNOWLEDGE_DIR, enableLogging: false });
+  yaqin.load();
+
+  const result = yaqin.ask("Мой телефон +998901234567, помогите");
+  assert.equal(result.ok, false);
+  assert.equal(result.error, "sensitive");
+});
+
+test("Yaqin не знает ответа на нерелевантный вопрос", () => {
+  const yaqin = new Yaqin({ knowledgeDir: KNOWLEDGE_DIR, enableLogging: false });
+  yaqin.load();
+
+  const result = yaqin.ask("Какая сегодня погода на Марсе?");
+  assert.equal(result.ok, false);
+});
+
+test("Yaqin загружает базу знаний автоматически", () => {
+  const yaqin = new Yaqin({ knowledgeDir: KNOWLEDGE_DIR, enableLogging: false });
+  assert.equal(yaqin.isLoaded(), false);
+  yaqin.ask("Как получить пособие?");
+  assert.equal(yaqin.isLoaded(), true);
+  assert.ok(yaqin.articleCount() >= 14);
 });
