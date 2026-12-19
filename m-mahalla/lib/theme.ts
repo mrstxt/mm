@@ -47,3 +47,11 @@ export const ROLE_COLOR: { ink: string; soft: string }[] = [
   { ink: "#8b31c6", soft: "rgba(175,82,222,.12)" }, // hokimiyat
   { ink: "#1b8a4b", soft: "rgba(52,199,89,.12)" }, // NKO
 ];
+
+/* Avatar uchun ism bosh harflari (Dilshod Rahimov -> DR) */
+export function initials(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  const a = parts[0]?.[0] ?? "";
+  const b = parts.length > 1 ? parts[1][0] : "";
+  return (a + b).toUpperCase();
+}

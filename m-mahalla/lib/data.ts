@@ -38,6 +38,7 @@ export type NeighborRequest = {
   kind: Bi;
   zone: Bi;
   time: Bi;
+  author: string;
   coords: [number, number];
   detourMin?: number;
   baseMin?: number;
@@ -430,6 +431,7 @@ export const BARRIERS: Barrier[] = [
 export const NEIGHBOR_REQUESTS: NeighborRequest[] = [
   {
     id: "r-pharmacy",
+    author: "Dilshod Rahimov",
     kind: { uz: "Dorixonadan buyurtma olib kelish", ru: "Забрать заказ из аптеки" },
     zone: { uz: "Yangi shahar markazi", ru: "Центр Янги шахара" },
     time: { uz: "Bugun 18:00–20:00", ru: "Сегодня 18:00–20:00" },
@@ -440,6 +442,7 @@ export const NEIGHBOR_REQUESTS: NeighborRequest[] = [
   },
   {
     id: "r-clothes",
+    author: "Malika Yusupova",
     kind: { uz: "Bolalar kiyimini topshirish (yig'ish punkti)", ru: "Передать детскую одежду (пункт сбора)" },
     zone: { uz: "Bunyodkor", ru: "Бунёдкор" },
     time: { uz: "Ertaga 10:00–13:00", ru: "Завтра 10:00–13:00" },
@@ -450,6 +453,7 @@ export const NEIGHBOR_REQUESTS: NeighborRequest[] = [
   },
   {
     id: "r-escort",
+    author: "Aziz Karimov",
     kind: { uz: "«Inson» markazigacha hamrohlik", ru: "Сопровождение до центра «Инсон»" },
     zone: { uz: "Salar", ru: "Салар" },
     time: { uz: "Bugun 14:00–16:00", ru: "Сегодня 14:00–16:00" },

@@ -9,7 +9,7 @@ import {
   type Layer,
 } from "@/lib/data";
 import { iconSvg } from "./Icon";
-import { LAYER_COLOR } from "@/lib/theme";
+import { LAYER_COLOR, initials } from "@/lib/theme";
 
 /* Leaflet faqat brauzerda — SSR yo'q */
 import L from "leaflet";
@@ -135,17 +135,17 @@ export default function MapView({ layers, onPick }: Props) {
 
     if (layers.requests) {
       NEIGHBOR_REQUESTS.forEach((r) => {
-        const m = L.circleMarker(r.coords, {
-          radius: 9,
-          color: "#007a6c",
-          fillColor: LAYER_COLOR.requests,
-          fillOpacity: 0.9,
-          weight: 2,
+        /* Avatar pin — oq halqa + ba'nd (rang: qo'shni so'rovlari qatlami) */
+        const m = L.divIcon({
+          className: "",
+          html: `<div style="width:34px;height:34px;border-radius:50%;background:${LAYER_COLOR.requests};color:#fff;display:flex;align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:12px;font-weight:700;letter-spacing:.03em;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)">${initials(r.author)}</div>`,
+          iconSize: [34, 34],
+          iconAnchor: [17, 17],
         });
         m.on("click", () =>
           onPick?.({
             title: bi(r.kind, lang),
-            body: `${bi(r.zone, lang)}\n${bi(r.time, lang)}${
+            body: `${r.author}\n${bi(r.zone, lang)}\n${bi(r.time, lang)}${
               r.detourMin ? `\n${t("help.extra")}` : ""
             }`,
             status: t("help.title"),
