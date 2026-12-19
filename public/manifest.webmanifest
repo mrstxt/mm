@@ -1,11 +1,11 @@
 {
-  "name": "Mening mahallam",
+  "name": "Mening Mahallam",
   "short_name": "Mahallam",
   "description": "Yordam doimo yoningizda — mahalla ijtimoiy platformasi",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f2f7fb",
-  "theme_color": "#1b64f5",
+  "background_color": "#f2f2f7",
+  "theme_color": "#ffffff",
   "lang": "uz",
   "icons": [
     {
@@ -13,6 +13,12 @@
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
+    },
+    {
+      "src": "/logo-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ]
 }

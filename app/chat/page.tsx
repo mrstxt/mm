@@ -82,29 +82,49 @@ export default function ChatPage() {
 
   return (
     <Shell>
-      <div className="mb-3 flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-lg">
-          🤖
+      {/* iMessage uslubidagi sarlavha */}
+      <div className="mb-3 flex items-center gap-3 px-1">
+        <div
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white"
+          style={{ background: "linear-gradient(135deg,#0071bc,#29abe2)" }}
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path
+              d="M12 3.5c4.7 0 8.5 3.1 8.5 7s-3.8 7-8.5 7c-1 0-2-.15-2.9-.42L5 19l1.2-2.7C4.8 14.9 3.5 13 3.5 10.5c0-3.9 3.8-7 8.5-7Z"
+              fill="currentColor"
+              fillOpacity=".95"
+            />
+            <circle cx="8.5" cy="10.5" r="1" fill="#0071bc" />
+            <circle cx="12" cy="10.5" r="1" fill="#0071bc" />
+            <circle cx="15.5" cy="10.5" r="1" fill="#0071bc" />
+          </svg>
         </div>
         <div>
-          <h1 className="text-base font-extrabold text-ink">{t("chat.title")}</h1>
-          <p className="text-xs text-aqua-700">● {t("chat.auto")}</p>
+          <h1 className="text-[17px] font-semibold tracking-[-0.01em] text-[#1c1c1e]">
+            {t("chat.title")}
+          </h1>
+          <p className="text-[13px] text-[#1b8a4b]">● {t("chat.auto")}</p>
         </div>
       </div>
 
       <div className="card flex min-h-[55vh] flex-col overflow-hidden">
-        <div className="flex-1 space-y-3 overflow-y-auto p-4">
+        <div className="flex-1 space-y-2.5 overflow-y-auto p-4">
           {msgs.map((m) => (
             <div
               key={m.id}
               className={`flex ${m.from === "me" ? "justify-end" : "justify-start"}`}
             >
               <div
-                className={`max-w-[85%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
+                className={`max-w-[80%] whitespace-pre-line px-3.5 py-2 text-[15px] leading-[1.35] tracking-[-0.01em] ${
                   m.from === "me"
-                    ? "rounded-br-md bg-brand-600 text-white"
-                    : "rounded-bl-md bg-brand-50 text-ink"
+                    ? "rounded-[18px] rounded-br-[4px] text-white"
+                    : "rounded-[18px] rounded-bl-[4px] bg-[rgba(118,118,128,.12)] text-[#1c1c1e]"
                 }`}
+                style={
+                  m.from === "me"
+                    ? { background: "linear-gradient(180deg,#1a86d6,#0071bc)" }
+                    : undefined
+                }
               >
                 {m.text}
               </div>
@@ -112,8 +132,12 @@ export default function ChatPage() {
           ))}
           {typing && (
             <div className="flex justify-start">
-              <div className="rounded-2xl rounded-bl-md bg-brand-50 px-4 py-3 text-sm text-slate-400">
-                ●●●
+              <div className="rounded-[18px] rounded-bl-[4px] bg-[rgba(118,118,128,.12)] px-4 py-3 text-[#3c3c43]/50">
+                <span className="inline-flex gap-1">
+                  <i className="h-1.5 w-1.5 animate-bounce rounded-full bg-current" style={{ animationDelay: "0ms" }} />
+                  <i className="h-1.5 w-1.5 animate-bounce rounded-full bg-current" style={{ animationDelay: "150ms" }} />
+                  <i className="h-1.5 w-1.5 animate-bounce rounded-full bg-current" style={{ animationDelay: "300ms" }} />
+                </span>
               </div>
             </div>
           )}
@@ -121,11 +145,12 @@ export default function ChatPage() {
         </div>
 
         {/* Tez mavzular */}
-        <div className="flex gap-2 overflow-x-auto border-t border-brand-50 px-3 py-2 no-scrollbar">
+        <div className="flex gap-2 overflow-x-auto border-t border-[#3c3c43]/10 px-3 py-2 no-scrollbar">
           {TOPICS.map((tp) => (
             <button
               key={tp.ru}
-              className="chip shrink-0 border border-brand-200 bg-white text-brand-700"
+              className="chip shrink-0 bg-white text-[#0071bc]"
+              style={{ border: "0.5px solid rgba(60,60,67,.12)" }}
               onClick={() => send(lang === "uz" ? tp.uz : tp.ru)}
             >
               {lang === "uz" ? tp.uz : tp.ru}
@@ -133,8 +158,9 @@ export default function ChatPage() {
           ))}
         </div>
 
+        {/* iMessage input bar */}
         <form
-          className="flex gap-2 border-t border-brand-50 p-3"
+          className="flex items-center gap-2 border-t border-[#3c3c43]/10 bg-[#f9f9f9] p-2.5"
           onSubmit={(e) => {
             e.preventDefault();
             send(input);
@@ -144,15 +170,23 @@ export default function ChatPage() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={t("chat.placeholder")}
-            className="flex-1 rounded-xl border border-brand-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand-400"
+            className="flex-1 rounded-full border border-[#3c3c43]/15 bg-white px-4 py-2 text-[16px] outline-none transition focus:border-[#0071bc]"
           />
-          <button type="submit" className="btn-primary px-4" aria-label={t("chat.send")}>
-            ➤
+          <button
+            type="submit"
+            aria-label={t("chat.send")}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white transition active:scale-90 disabled:opacity-40"
+            style={{ background: "linear-gradient(180deg,#1a86d6,#0071bc)" }}
+            disabled={!input.trim()}
+          >
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden>
+              <path d="M8 13V3M8 3 3.5 7.5M8 3l4.5 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </button>
         </form>
       </div>
 
-      <p className="mt-3 text-center text-[11px] leading-relaxed text-slate-400">
+      <p className="mt-3 text-center text-[11px] leading-relaxed text-[#3c3c43]/45">
         {t("chat.hint")}
       </p>
     </Shell>

@@ -149,5 +149,5 @@ export default function MapView({ layers, onPick }: Props) {
     }
   }, [layers, ready, lang, t, onPick]);
 
-  return <div ref={containerRef} className="h-[55vh] w-full rounded-2xl shadow-card" />;
+  return <div ref={containerRef} className="h-[55vh] w-full overflow-hidden rounded-2xl" />;
 }

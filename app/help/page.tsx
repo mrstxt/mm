@@ -21,15 +21,15 @@ function StepBar({ step }: { step: number }) {
           <span
             className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-extrabold ${
               i < step
-                ? "bg-aqua-600 text-white"
+                ? "text-white"
                 : i === step
-                  ? "bg-brand-600 text-white ring-4 ring-brand-100"
-                  : "bg-brand-50 text-brand-300"
+                  ? "bg-[#0071bc] text-white ring-4 ring-[#0071bc]/15"
+                  : "bg-[rgba(118,118,128,.12)] text-[#3c3c43]/35"
             }`}
           >
             {i < step ? "✓" : i + 1}
           </span>
-          <span className="hidden text-[9px] font-semibold text-slate-400 sm:block">
+          <span className="hidden text-[10px] font-semibold text-[#3c3c43]/45 sm:block">
             {t(k)}
           </span>
         </li>
@@ -66,13 +66,18 @@ function HelpPageInner() {
 
   return (
     <Shell>
-      <div className="mb-1 flex items-center justify-between">
-        <h1 className="text-xl font-extrabold text-ink">{t("help.title")}</h1>
-        <span className="chip bg-brand-50 text-brand-700">
+      <div className="mb-1 flex items-center justify-between gap-2 px-1">
+        <h1 className="text-[26px] font-bold leading-tight tracking-[-0.03em] text-[#1c1c1e]">
+          {t("help.title")}
+        </h1>
+        <span
+          className="badge shrink-0 text-[#0071bc]"
+          style={{ background: "rgba(0,113,188,.1)" }}
+        >
           {volunteer ? t("help.modeGive") : t("help.modeNeed")}
         </span>
       </div>
-      <p className="mb-4 text-sm text-slate-500">{t("help.subtitle")}</p>
+      <p className="mb-4 px-1 text-[14px] text-[#3c3c43]/55">{t("help.subtitle")}</p>
 
       <StepBar step={step} />
 
@@ -80,7 +85,7 @@ function HelpPageInner() {
         {step === 0 && (
           <div className="space-y-4">
             <div>
-              <label className="mb-2 block text-xs font-bold uppercase text-brand-500">
+              <label className="mb-1.5 block text-[13px] font-medium text-[#3c3c43]/55">
                 {t("help.type")}
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -89,8 +94,8 @@ function HelpPageInner() {
                     key={k.id}
                     className={`rounded-xl border px-3 py-3 text-left text-sm font-semibold ${
                       kind === k.id
-                        ? "border-brand-500 bg-brand-50 text-brand-800"
-                        : "border-brand-100 bg-white text-slate-600"
+                        ? "border-[#0071bc] bg-[#eef7fd] text-[#0071bc]"
+                        : "border-[#3c3c43]/12 bg-white text-[#3c3c43]/75"
                     }`}
                     onClick={() => setKind(k.id)}
                   >
@@ -108,21 +113,21 @@ function HelpPageInner() {
                 <input
                   value={zone}
                   onChange={(e) => setZone(e.target.value)}
-                  className="w-full rounded-xl border border-brand-200 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand-400"
+                  className="ios-input"
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-xs font-bold uppercase text-brand-500">
+                <span className="mb-1 block text-[13px] font-medium text-[#3c3c43]/55">
                   {t("help.time")}
                 </span>
                 <input
                   value={time}
                   onChange={(e) => setTime(e.target.value)}
-                  className="w-full rounded-xl border border-brand-200 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand-400"
+                  className="ios-input"
                 />
               </label>
             </div>
-            <p className="rounded-xl bg-brand-50 px-3 py-2 text-xs text-brand-700">
+            <p className="rounded-xl px-3 py-2 text-[13px] text-[#0071bc]" style={{ background: "rgba(0,113,188,.08)" }}>
               🔒 {t("help.details")} — {t("help.privacy")}
             </p>
           </div>
@@ -130,8 +135,8 @@ function HelpPageInner() {
 
         {step === 1 && (
           <div>
-            <h2 className="mb-3 text-sm font-extrabold text-ink">{t("help.rules")}</h2>
-            <ul className="space-y-2 text-sm text-slate-700">
+            <h2 className="mb-3 text-[16px] font-semibold tracking-[-0.01em] text-[#1c1c1e]">{t("help.rules")}</h2>
+            <ul className="space-y-2 text-sm text-[#3c3c43]/80">
               {(["help.rule1", "help.rule2", "help.rule3"] as const).map((k) => (
                 <li key={k} className="flex items-start gap-2">
                   <span className="mt-0.5 text-aqua-600" aria-hidden>✓</span>
@@ -148,18 +153,21 @@ function HelpPageInner() {
         {step === 2 && (
           <div className="space-y-4">
             <div>
-              <label className="mb-2 block text-xs font-bold uppercase text-brand-500">
+              <label className="mb-1.5 block text-[13px] font-medium text-[#3c3c43]/55">
                 {t("help.transport")}
               </label>
               <div className="flex flex-wrap gap-2">
                 {TRANSPORTS.map((tr) => (
                   <button
                     key={tr.id}
-                    className={`chip border ${
-                      transport === tr.id
-                        ? "border-brand-600 bg-brand-600 text-white"
-                        : "border-brand-200 bg-white text-slate-600"
+                    className={`chip transition ${
+                      transport === tr.id ? "text-white" : "bg-white text-[#3c3c43]/70"
                     }`}
+                    style={
+                      transport === tr.id
+                        ? { background: "linear-gradient(180deg,#1a86d6,#0071bc)", boxShadow: "0 1px 2px rgba(0,113,188,.35)" }
+                        : { border: "0.5px solid rgba(60,60,67,.12)" }
+                    }
                     onClick={() => setTransport(tr.id)}
                   >
                     {bi(tr.label, lang)}
@@ -172,30 +180,30 @@ function HelpPageInner() {
               <p className="mb-2 text-xs font-bold uppercase text-aqua-700">
                 {t("help.found")}
               </p>
-              <p className="text-sm font-bold text-ink">{bi(request.kind, lang)}</p>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="text-[15px] font-semibold text-[#1c1c1e]">{bi(request.kind, lang)}</p>
+              <p className="mt-0.5 text-[13px] text-[#3c3c43]/55">
                 {bi(request.zone, lang)} · {bi(request.time, lang)}
               </p>
 
               <div className="mt-3 rounded-xl bg-white p-3">
-                <p className="mb-1.5 text-xs font-bold text-slate-500">
+                <p className="mb-1.5 text-[13px] font-semibold text-[#3c3c43]/55">
                   ⏱ {t("help.detourTitle")}
                 </p>
                 <div className="flex items-end gap-3 text-sm">
                   <div>
-                    <p className="text-xs text-slate-400">{t("help.baseRoute")}</p>
-                    <p className="text-lg font-extrabold text-ink">{request.baseMin}′</p>
+                    <p className="text-[12px] text-[#3c3c43]/45">{t("help.baseRoute")}</p>
+                    <p className="text-[22px] font-bold text-[#1c1c1e]">{request.baseMin}′</p>
                   </div>
-                  <span className="pb-2 text-slate-300">→</span>
+                  <span className="pb-2 text-[#3c3c43]/30">→</span>
                   <div>
-                    <p className="text-xs text-slate-400">{t("help.withPoint")}</p>
-                    <p className="text-lg font-extrabold text-aqua-700">{request.viaMin}′</p>
+                    <p className="text-[12px] text-[#3c3c43]/45">{t("help.withPoint")}</p>
+                    <p className="text-[22px] font-bold text-[#0d73a8]">{request.viaMin}′</p>
                   </div>
                   <span className="ml-auto rounded-full bg-gold-400/25 px-2.5 py-1 text-xs font-extrabold text-gold-600">
                     {t("help.extra")}
                   </span>
                 </div>
-                <p className="mt-2 text-[11px] leading-snug text-slate-400">
+                <p className="mt-2 text-[12px] leading-snug text-[#3c3c43]/45">
                   {t("help.waitNote")}
                 </p>
               </div>
@@ -205,16 +213,16 @@ function HelpPageInner() {
 
         {step === 3 && (
           <div className="space-y-3">
-            <h2 className="text-sm font-extrabold text-ink">{t("help.bothConfirm")}</h2>
-            <div className="rounded-xl border border-brand-100 bg-brand-50/60 p-3.5 text-sm">
+            <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-[#1c1c1e]">{t("help.bothConfirm")}</h2>
+            <div className="rounded-xl p-3.5 text-[14px] text-[#3c3c43]/75">
               <p className="font-bold text-ink">
                 {HELP_KINDS.find((k) => k.id === kind)?.icon} {kindLabel && bi(kindLabel, lang)}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-[13px] text-[#3c3c43]/55">
                 {zone} · {time} · {bi(TRANSPORTS.find((x) => x.id === transport)!.label, lang)}
               </p>
             </div>
-            <p className="flex items-start gap-2 text-xs text-slate-500">
+            <p className="flex items-start gap-2 text-[13px] text-[#3c3c43]/55">
               <span aria-hidden>🔒</span>
               <span>
                 {t("help.transfer")} — {t("help.minDetails")}
@@ -239,10 +247,10 @@ function HelpPageInner() {
               🤝
             </div>
             <div>
-              <h2 className="text-base font-extrabold text-ink">
+              <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-[#1c1c1e]">
                 {done ? t("help.receiveConfirm") : t("help.step5")}
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-[14px] text-[#3c3c43]/55">
                 {bi(request.kind, lang)} · {bi(request.zone, lang)}
               </p>
             </div>
@@ -260,7 +268,7 @@ function HelpPageInner() {
               <button className="btn-ghost" onClick={() => setDone(false)}>
                 ⚠️ {t("help.problem")}
               </button>
-              <p className="text-[11px] leading-relaxed text-slate-400">
+              <p className="text-[12px] leading-relaxed text-[#3c3c43]/45">
                 {t("help.cancelReturn")}
               </p>
             </div>

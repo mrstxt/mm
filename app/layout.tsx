@@ -5,11 +5,23 @@ import { AppProvider } from "@/lib/store";
 import { I18nProvider } from "@/lib/i18n";
 
 export const metadata: Metadata = {
-  title: "Mening mahallam — yordam doimo yoningizda",
+  title: "Mening Mahallam — yordam doimo yoningizda",
   description:
-    "Mahalla ijtimoiy platformasi: xizmatlar katalogi, chetlanadigan yo'llar, qo'shni yordami va mахalla xabarlari. Open Data Challenge 2026.",
+    "Mahalla ijtimoiy platformasi: xizmatlar katalogi, chetlanadigan yo'llar, qo'shni yordami va mahalla xabarlari. Open Data Challenge 2026.",
   manifest: "/manifest.webmanifest",
-  applicationName: "Mening mahallam",
+  applicationName: "Mening Mahallam",
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/logo-mark.svg", type: "image/svg+xml", sizes: "any" },
+    ],
+    apple: "/icon.svg",
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Mening Mahallam",
+  },
 };
 
 export const viewport: Viewport = {
@@ -17,7 +29,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   viewportFit: "cover",
-  themeColor: "#1b64f5",
+  themeColor: "#f2f2f7",
 };
 
 export default function RootLayout({

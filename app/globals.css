@@ -3,9 +3,12 @@
 @tailwind utilities;
 
 :root {
-  --mm-bg: #f2f7fb;
+  --mm-bg: #f2f2f7; /* iOS systemGroupedBackground */
   --mm-surface: #ffffff;
-  --mm-text: #0e2233;
+  --mm-text: #1c1c1e; /* iOS label */
+  --mm-separator: rgba(60, 60, 67, 0.16);
+  --mm-blue: #0071bc;
+  --mm-aqua: #29abe2;
 }
 
 html {
@@ -26,38 +29,83 @@ body {
   color: var(--mm-text);
   min-height: 100dvh;
   overscroll-behavior-y: none;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "Helvetica Neue", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 @layer components {
+  /* Apple uslubidagi karta — yumshoq soya, nozik chegara */
   .card {
-    @apply rounded-2xl bg-white shadow-card border border-brand-100/60;
+    @apply rounded-2xl bg-white;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 24px -16px rgba(0, 0, 0, 0.18);
+    border: 0.5px solid rgba(60, 60, 67, 0.12);
   }
+
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition active:scale-[.98] disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-[15px] font-semibold transition active:scale-[.97] disabled:opacity-50;
+    font-family: inherit;
   }
   .btn-primary {
-    @apply btn bg-brand-600 text-white hover:bg-brand-700;
+    @apply btn text-white;
+    background: linear-gradient(180deg, #1a86d6 0%, #0071bc 100%);
+    box-shadow: 0 1px 2px rgba(0, 113, 188, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+  .btn-primary:active {
+    background: linear-gradient(180deg, #0d78c7 0%, #005f9e 100%);
   }
   .btn-aqua {
-    @apply btn bg-aqua-600 text-white hover:bg-aqua-700;
+    @apply btn text-white;
+    background: linear-gradient(180deg, #3fbdf0 0%, #29abe2 100%);
+    box-shadow: 0 1px 2px rgba(41, 171, 226, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+  .btn-aqua:active {
+    background: linear-gradient(180deg, #22a9dc 0%, #1f97cb 100%);
   }
   .btn-ghost {
-    @apply btn bg-white text-ink border border-brand-200 hover:bg-brand-50;
+    @apply btn bg-white text-[#1c1c1e];
+    border: 0.5px solid rgba(60, 60, 67, 0.18);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   }
+  .btn-ghost:active {
+    background: rgba(120, 120, 128, 0.08);
+  }
+
   .chip {
-    @apply inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold;
+    @apply inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[13px] font-medium;
   }
+
   .section-title {
-    @apply text-base font-bold text-ink;
+    @apply text-[15px] font-semibold tracking-[-0.01em] text-[#1c1c1e];
+  }
+
+  /* iOS uslubidagi kichik yorliq (badge) */
+  .badge {
+    @apply inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold;
   }
 }
 
 /* Oltin naqsh — pastki navigatsiyadan yuqori chiziq */
 .ornament {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='8' viewBox='0 0 28 8'%3E%3Cpath d='M14 0l4 4-4 4-4-4z' fill='%23d9a93f'/%3E%3Cpath d='M0 2l4 2-4 2z' fill='%23d9a93f'/%3E%3Cpath d='M28 2l-4 2 4 2z' fill='%23d9a93f'/%3E%3Cpath d='M7 3.5l2 0.5-2 0.5z' fill='%23e8c268'/%3E%3Cpath d='M21 3.5l-2 0.5 2 0.5z' fill='%23e8c268'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='6' viewBox='0 0 28 6'%3E%3Cpath d='M14 0l3 3-3 3-3-3z' fill='%23d9a93f'/%3E%3Cpath d='M0 1.5l3 1.5-3 1.5z' fill='%23d9a93f'/%3E%3Cpath d='M28 1.5l-3 1.5 3 1.5z' fill='%23d9a93f'/%3E%3C/svg%3E");
   background-repeat: repeat-x;
   background-position: center;
-  height: 8px;
+  height: 6px;
+  opacity: 0.85;
+}
+
+/* Frosted glass — Apple uslubidagi yarim shaffof panel */
+.frosted {
+  background: rgba(249, 249, 249, 0.82);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
+.frosted-dark {
+  background: rgba(28, 28, 30, 0.72);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
 }
 
 /* Leaflet konteyneri — fixed elementlar bilan z-index uchun */
@@ -65,10 +113,14 @@ body {
   z-index: 0;
   isolation: isolate;
   font: inherit;
+  background: #e8eef4;
 }
 
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
 /* Yashirin skroll bar (mobile feel) */
@@ -78,4 +130,52 @@ body {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* iOS uslubidagi input */
+.ios-input {
+  @apply w-full rounded-xl px-3.5 py-3 text-[16px] outline-none transition;
+  background: rgba(118, 118, 128, 0.12);
+  border: 0.5px solid transparent;
+  color: var(--mm-text);
+}
+.ios-input::placeholder {
+  color: rgba(60, 60, 67, 0.5);
+}
+.ios-input:focus {
+  background: rgba(118, 118, 128, 0.08);
+  border-color: var(--mm-blue);
+  box-shadow: 0 0 0 3.5px rgba(0, 113, 188, 0.18);
+}
+
+/* Tanlov kataloglari uchun iOS segmented control */
+.segmented {
+  @apply inline-flex rounded-lg p-[2px];
+  background: rgba(118, 118, 128, 0.12);
+}
+.segmented > button {
+  @apply rounded-[7px] px-3 py-1 text-[13px] font-semibold transition;
+  color: rgba(60, 60, 67, 0.72);
+}
+.segmented > button[aria-selected="true"] {
+  background: #ffffff;
+  color: var(--mm-text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+/* iOS switch */
+.ios-switch {
+  @apply relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200;
+  background: rgba(120, 120, 128, 0.16);
+}
+.ios-switch[data-on="true"] {
+  background: #34c759;
+}
+.ios-switch::after {
+  content: "";
+  @apply absolute top-[2px] left-[2px] h-[27px] w-[27px] rounded-full bg-white transition-transform duration-200;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+.ios-switch[data-on="true"]::after {
+  transform: translateX(20px);
 }

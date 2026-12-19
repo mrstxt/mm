@@ -29,17 +29,17 @@ export default function RequestPage() {
 
   return (
     <Shell>
-      <h1 className="mb-1 text-xl font-extrabold text-ink">{t("req.title")}</h1>
-      <p className="mb-4 text-sm text-slate-500">{t("req.disclaimer")}</p>
+      <h1 className="mb-1 px-1 text-[28px] font-bold tracking-[-0.03em] text-[#1c1c1e]">{t("req.title")}</h1>
+      <p className="mb-4 px-1 text-[14px] text-[#3c3c43]/55">{t("req.disclaimer")}</p>
 
       {number ? (
         <div className="card p-6 text-center">
           <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-aqua-100 text-2xl">
             ✅
           </div>
-          <h2 className="text-base font-extrabold text-ink">{t("req.done")}</h2>
-          <p className="mt-2 text-sm text-slate-500">{t("req.number")}</p>
-          <p className="mt-1 inline-block rounded-xl bg-brand-50 px-4 py-2 font-mono text-lg font-extrabold text-brand-700">
+          <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-[#1c1c1e]">{t("req.done")}</h2>
+          <p className="mt-2 text-[14px] text-[#3c3c43]/55">{t("req.number")}</p>
+          <p className="mt-1 inline-block rounded-xl px-5 py-2.5 font-mono text-[22px] font-bold text-[#0071bc]" style={{ background: "rgba(0,113,188,.08)" }}>
             {number}
           </p>
           <div className="mt-5 grid gap-2">
@@ -54,7 +54,7 @@ export default function RequestPage() {
       ) : (
         <form onSubmit={submit} className="card space-y-4 p-4">
           <div>
-            <label className="mb-2 block text-xs font-bold uppercase text-brand-500">
+            <label className="mb-1.5 block text-[13px] font-medium text-[#3c3c43]/55">
               {t("req.topic")}
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -62,10 +62,10 @@ export default function RequestPage() {
                 <button
                   key={c.id}
                   type="button"
-                  className={`rounded-xl border px-3 py-3 text-left text-sm font-semibold ${
+                  className={`rounded-xl border px-3 py-3 text-left text-[14px] font-medium transition ${
                     topic === c.id
-                      ? "border-brand-500 bg-brand-50 text-brand-800"
-                      : "border-brand-100 bg-white text-slate-600"
+                      ? "border-[#0071bc] bg-[#eef7fd] text-[#0071bc]"
+                      : "border-[#3c3c43]/12 bg-white text-[#3c3c43]/75"
                   }`}
                   onClick={() => setTopic(c.id)}
                 >
@@ -78,14 +78,14 @@ export default function RequestPage() {
 
           <label className="block">
             <span className="mb-1 block text-xs font-bold uppercase text-brand-500">
-              {t("req.note")} <span className="normal-case text-slate-400">({t("common.optional")})</span>
+              {t("req.note")} <span className="normal-case text-[#3c3c43]/45">({t("common.optional")})</span>
             </span>
             <textarea
               value={note}
               onChange={(e) => setNote(e.target.value)}
               rows={3}
               placeholder={t("req.notePh")}
-              className="w-full rounded-xl border border-brand-200 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand-400"
+              className="ios-input"
             />
           </label>
 
@@ -93,7 +93,7 @@ export default function RequestPage() {
             📨 {t("req.submit")}
           </button>
 
-          <p className="rounded-xl bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-800">
+          <p className="rounded-xl bg-[#fff8e8] px-3 py-2.5 text-[13px] leading-relaxed text-[#8a6116]" style={{ border: "0.5px solid rgba(217,169,63,.3)" }}>
             {t("req.disclaimer")}
           </p>
         </form>
