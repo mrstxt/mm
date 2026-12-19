@@ -135,12 +135,16 @@ export default function MapView({ layers, onPick }: Props) {
 
     if (layers.requests) {
       NEIGHBOR_REQUESTS.forEach((r) => {
-        /* Avatar pin — oq halqa + ba'nd (rang: qo'shni so'rovlari qatlami) */
-        const m = L.divIcon({
-          className: "",
-          html: `<div style="width:34px;height:34px;border-radius:50%;background:${LAYER_COLOR.requests};color:#fff;display:flex;align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:12px;font-weight:700;letter-spacing:.03em;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)">${initials(r.author)}</div>`,
-          iconSize: [34, 34],
-          iconAnchor: [17, 17],
+        /* Avatar pin — oq halqa + ba'nd (rang: qo'shni so'rovlari qatlami)
+           DIQQAT: divIcon to'g'ridan-to'g'ri emas — marker ichida ishlatiladi,
+           aks holda .on()/.addTo() yo'q deb butun sahifa qulaydi */
+        const m = L.marker(r.coords, {
+          icon: L.divIcon({
+            className: "",
+            html: `<div style="width:34px;height:34px;border-radius:50%;background:${LAYER_COLOR.requests};color:#fff;display:flex;align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:12px;font-weight:700;letter-spacing:.03em;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)">${initials(r.author)}</div>`,
+            iconSize: [34, 34],
+            iconAnchor: [17, 17],
+          }),
         });
         m.on("click", () =>
           onPick?.({
