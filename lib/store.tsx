@@ -1,0 +1,147 @@
+"use client";
+
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import { MAHALLAS, type Mahalla } from "./data";
+
+type RequestItem = {
+  id: string;
+  number: string;
+  topic: string;
+  note: string;
+  date: string;
+};
+
+type AddressItem = { id: string; label: string };
+
+type State = {
+  mahalla: Mahalla;
+  setMahalla: (m: Mahalla) => void;
+  plan: string[]; // saqlangan xizmat id'lari
+  togglePlan: (id: string) => void;
+  requests: RequestItem[];
+  addRequest: (r: Omit<RequestItem, "id" | "number" | "date">) => string;
+  addresses: AddressItem[];
+  addAddress: (label: string) => void;
+  bigText: boolean;
+  setBigText: (v: boolean) => void;
+};
+
+const Ctx = createContext<State | null>(null);
+
+function load<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function save(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {}
+}
+
+export function AppProvider({ children }: { children: React.ReactNode }) {
+  const [mahalla, setMahallaState] = useState<Mahalla>(MAHALLAS[0]);
+  const [plan, setPlan] = useState<string[]>([]);
+  const [requests, setRequests] = useState<RequestItem[]>([]);
+  const [addresses, setAddresses] = useState<AddressItem[]>([]);
+  const [bigText, setBigTextState] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    const m = load<string>("mm.mahalla", MAHALLAS[0].id);
+    const found = MAHALLAS.find((x) => x.id === m);
+    if (found) setMahallaState(found);
+    setPlan(load<string[]>("mm.plan", []));
+    setRequests(load<RequestItem[]>("mm.requests", []));
+    setAddresses(load<AddressItem[]>("mm.addresses", [{ id: "a1", label: "Uy" }]));
+    setBigTextState(load<boolean>("mm.bigText", false));
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    document.documentElement.classList.toggle("big-text", bigText);
+  }, [bigText, hydrated]);
+
+  const setMahalla = useCallback((m: Mahalla) => {
+    setMahallaState(m);
+    save("mm.mahalla", m.id);
+  }, []);
+
+  const togglePlan = useCallback((id: string) => {
+    setPlan((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      save("mm.plan", next);
+      return next;
+    });
+  }, []);
+
+  const addRequest = useCallback(
+    (r: Omit<RequestItem, "id" | "number" | "date">) => {
+      const number = `MM-${new Date().getFullYear()}-${String(
+        Math.floor(1000 + Math.random() * 9000),
+      )}`;
+      const item: RequestItem = {
+        ...r,
+        id: crypto.randomUUID?.() ?? String(Date.now()),
+        number,
+        date: new Date().toISOString(),
+      };
+      setRequests((prev) => {
+        const next = [item, ...prev];
+        save("mm.requests", next);
+        return next;
+      });
+      return number;
+    },
+    [],
+  );
+
+  const addAddress = useCallback((label: string) => {
+    setAddresses((prev) => {
+      const next = [...prev, { id: String(Date.now()), label }];
+      save("mm.addresses", next);
+      return next;
+    });
+  }, []);
+
+  const setBigText = useCallback((v: boolean) => {
+    setBigTextState(v);
+    save("mm.bigText", v);
+  }, []);
+
+  const value = useMemo(
+    () => ({
+      mahalla,
+      setMahalla,
+      plan,
+      togglePlan,
+      requests,
+      addRequest,
+      addresses,
+      addAddress,
+      bigText,
+      setBigText,
+    }),
+    [mahalla, setMahalla, plan, togglePlan, requests, addRequest, addresses, addAddress, bigText, setBigText],
+  );
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useApp() {
+  const ctx = useContext(Ctx);
+  if (!ctx) throw new Error("useApp must be used within AppProvider");
+  return ctx;
+}
