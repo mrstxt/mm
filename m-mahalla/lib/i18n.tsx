@@ -55,6 +55,7 @@ const dict = {
   "home.announcements": ["Mahalla e'lonlari", "Объявления махалли"],
   "home.testRequest": ["Test ariza berish", "Подать тестовую заявку"],
   "home.openChat": ["Maslahat so'rash", "Спросить в чате"],
+  "home.all": ["Barchasini ko'rish", "Посмотреть все"],
   "home.notifications": ["Bildirishnomalar", "Уведомления"],
   "home.notificationsEmpty": [
     "Yangi bildirishnoma yo'q",
@@ -77,6 +78,13 @@ const dict = {
   "svc.appointment": ["Yozilish", "Запись"],
   "svc.all": ["Barchasi", "Все"],
   "svc.howToGet": ["Qanday foydalanish kerak", "Как получить"],
+  "svc.heroTitle": ["Mahallam", "Махалля"],
+  "svc.heroHead": ["Barcha xizmatlar bitta joyda", "Все услуги в одном месте"],
+  "svc.heroSub": [
+    "Nafaqa, yo'l, yordam va mahalla xizmatlarini qulay toping",
+    "Пособия, дорога, помощь и услуги махалли — удобно и рядом",
+  ],
+  "svc.heroCta": ["Xizmatlarni ko'rish", "Смотреть услуги"],
 
   "cat.family": ["Oila va bolalar", "Семья и дети"],
   "cat.health": ["Salomatlik", "Здоровье"],
@@ -111,6 +119,7 @@ const dict = {
   "map.hours": ["Ish vaqti", "Время работы"],
   "map.source": ["Manba va sana", "Источник и дата"],
   "map.emptyList": ["Bu qatlamda yozuv yo'q", "В этом слое записей нет"],
+  "map.notify": ["Xabar berish", "Сообщить"],
   "map.detour": [
     "Qisqa yo'l 18 daq., lekin zinali. Bepul yo'l 22 daq.",
     "Короткий путь 18 мин, но со ступенями. Безбарьерный путь 22 мин.",
@@ -188,6 +197,11 @@ const dict = {
     "Бот помогает выбрать тему. Связь с реальным сотрудником — в демо-режиме.",
   ],
   "chat.q1": ["Qanday yordam kerak?", "Какая помощь нужна?"],
+  "chat.aiPreview": [
+    "Salom! Qanday yordam kerak?",
+    "Здравствуйте! Какая помощь нужна?",
+  ],
+  "chat.opened": ["Ochilgan", "Открыт"],
   "chat.q2": ["Yo'l haqida ma'lumot kerakmi?", "Нужна информация о дороге?"],
   "chat.pickTopic": ["Mavzu tanlang", "Выберите тему"],
 
@@ -209,6 +223,9 @@ const dict = {
   "profile.guest": ["Mehmon", "Гость"],
   "profile.addAddress": ["Manzil qo'shish", "Добавить адрес"],
   "profile.demoSaved": ["Demo: saqlandi", "Демо: сохранено"],
+  "profile.account": ["Hisob", "Аккаунт"],
+  "profile.support": ["Yordam", "Поддержка"],
+  "profile.help": ["Yordam markazi", "Центр помощи"],
 
   "req.title": ["Test ariza", "Тестовая заявка"],
   "req.topic": ["Mavzu", "Тема"],

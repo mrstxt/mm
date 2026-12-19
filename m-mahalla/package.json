@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "tsx --test ../agent/tests/yaqin.test.ts",
+    "test": "tsx --test ../agent/tests/yaqin.test.ts ../agent/tests/sync.test.ts",
     "prebuild": "rm -rf .next",
     "dev:clean": "rm -rf .next && next dev"
   },

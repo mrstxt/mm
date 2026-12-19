@@ -1,27 +1,34 @@
-# agent — Mahalla AI (YAQIN) materiallari
+# agent — Mahalla AI (YAQIN) mustaqil API servisi
 
-Bu papka — mahalla platformasining sun'iy intellekt yordamchisi **Mahalla AI / YAQIN** ga oid materiallarning joyi.
+Bu papka — mahalla platformasining sun'iy intellekt yordamchisi **Mahalla AI / YAQIN** ning **alohida deploy bo'ladigan** qismi (Vercel `root_directory=agent`).
 
-## Bu papkada nima bor
+## Tuzilish
 
 | Fayl | Tavsif |
 | --- | --- |
-| `tests/yaqin.test.ts` | YAQIN klassifikator va Lex.uz qidiruv testlari (7 ta test) |
+| `api/ask.ts` | `POST /api/ask` — mavzu aniqlash (offline klassifikator + ixtiyoriy OpenAI), rate-limit, maxfiy ma'lumot filtri |
+| `api/health.ts` | `GET /api/health` — servis sog'lig'i |
+| `lib/yaqin.ts` | `m-mahalla/lib/yaqin.ts` nusxasi (sinxron test bilan nazorat qilinadi) |
+| `lib/data.ts` | `m-mahalla/lib/data.ts` nusxasi (sinxron test bilan nazorat qilinadi) |
+| `tests/yaqin.test.ts` | YAQIN klassifikator va Lex.uz qidiruv testlari |
+| `tests/sync.test.ts` | nusxalar bir xil ekanini tekshiradi |
 
-Testlarni `m-mahalla/` ichidan ishga tushiring:
+Testlar `m-mahalla/` ichidan ishga tushadi:
 
 ```bash
 cd m-mahalla
 npm test
 ```
 
-## Ishlaydigan AI kod qayerda?
+## Deploy
 
-AI yordamchisi ilova ichida, bitta Next.js ilovasi sifatida ishlaydi (Vercel bitta loyiha sifatida deploy bo'ladi):
+Vercel loyihasi **`mm-agent`**: `root_directory=agent`, framework o'rnatilmagan (faqat `api/` serverless funksiyalar).
 
-- `m-mahalla/lib/yaqin.ts` — semantik mavzu aniqlash (offline klassifikator + ixtiyoriy OpenAI)
-- `m-mahalla/app/api/ask/route.ts` — chat API: rate-limit, hujjat hajmi chegarasi, maxfiy ma'lumot filtri
-- `m-mahalla/app/chat/page.tsx` — chat interfeysi (karta ko'rinishidagi javoblar, Lex.uz havolasi)
+```bash
+curl -X POST https://mm-agent-<team>.vercel.app/api/ask \
+  -H 'Content-Type: application/json' \
+  -d '{"text":"Nafaqa qanday olinadi?"}'
+```
 
 ## Muhit kalitlari (server tomonida)
 
@@ -35,3 +42,9 @@ OPENAI_MODEL=gpt-5-mini
 - Foydalanuvchidan pasport/JShSHIR, tashxis yoki aniq manzil yubormaslik so'raladi — filtr mavjud
 - Savol matni 400 belgi bilan cheklanadi; API da so'rovlar limiti bor
 - Javob matni va havolalar faqat mahalliy tekshirilgan katalogdan olinadi
+
+## Muhim: sinxronlash
+
+`lib/` fayllari — `m-mahalla/lib/` dan nusxa. `m-mahalla` tomonida o'zgarish bo'lsa,
+`npm test` (`sync.test.ts`) xato beradi: yangi nusxalarni `agent/lib/` ga ko'chiring.
+

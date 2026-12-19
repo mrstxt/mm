@@ -11,22 +11,17 @@ import { haptic, useTelegram } from "@/lib/telegram";
 import { Icon } from "@/components/Icon";
 import { CAT_COLOR } from "@/lib/theme";
 
+/* 5-rasm uslubidagi bo'lim sarlavhasi — oddiy kulrang matn */
 function GroupTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="mb-2 px-4 text-[13px] font-semibold uppercase tracking-[0.04em] text-[#3c3c43]/55">
+    <h2 className="mb-2 px-4 text-[15px] font-medium text-[#3c3c43]/50">
       {children}
     </h2>
   );
 }
 
 function Group({ children }: { children: React.ReactNode }) {
-  return (
-    <div
-      className="mb-6 card overflow-hidden"
-    >
-      {children}
-    </div>
-  );
+  return <div className="card mb-6 overflow-hidden">{children}</div>;
 }
 
 function Chevron() {
@@ -34,6 +29,47 @@ function Chevron() {
     <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden className="shrink-0 text-[#3c3c43]/30">
       <path d="M5 3l4 4-4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
+  );
+}
+
+/* 5-rasm qatori: tashqi ikonka + yorliq + o'ngda qiymat/chevron */
+function Row({
+  icon,
+  label,
+  value,
+  href,
+  onClick,
+  children,
+  last,
+}: {
+  icon: string;
+  label: string;
+  value?: string;
+  href?: string;
+  onClick?: () => void;
+  children?: React.ReactNode;
+  last?: boolean;
+}) {
+  const inner = (
+    <>
+      <span className="flex w-[26px] shrink-0 justify-center text-[#1c1c1e]" aria-hidden>
+        <Icon name={icon} size={21} />
+      </span>
+      <span className="flex-1 text-[16px] tracking-[-0.01em] text-[#1c1c1e]">{label}</span>
+      {value && <span className="text-[15px] text-[#3c3c43]/45">{value}</span>}
+      {children}
+      <Chevron />
+    </>
+  );
+  const cls = `flex items-center gap-3 px-4 py-3.5 transition active:bg-black/[.03] ${
+    last ? "" : "border-t border-[#3c3c43]/10"
+  }`;
+  return href ? (
+    <Link href={href} className={cls} onClick={onClick}>
+      {inner}
+    </Link>
+  ) : (
+    <div className={cls}>{inner}</div>
   );
 }
 
@@ -46,7 +82,12 @@ export default function ProfilePage() {
 
   return (
     <Shell>
-      {/* Foydalanuvchi kartochkasi — iOS profil boshi */}
+      {/* 5-rasm: markazdagi sahifa sarlavhasi */}
+      <h1 className="mb-4 text-center text-[17px] font-semibold tracking-[-0.01em] text-[#1c1c1e]">
+        {t("nav.profile")}
+      </h1>
+
+      {/* Foydalanuvchi kartochkasi */}
       <div className="card mb-6 flex items-center gap-4 p-4">
         <div
           className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-white"
@@ -60,55 +101,58 @@ export default function ProfilePage() {
           )}
         </div>
         <div className="min-w-0">
-          <p className="truncate text-[19px] font-semibold tracking-[-0.02em] text-[#1c1c1e]">
+          <p className="truncate text-[18px] font-bold tracking-[-0.02em] text-[#1c1c1e]">
             {user?.first_name ?? t("profile.guest")}
           </p>
-          <p className="truncate text-[14px] text-[#3c3c43]/55">
-            {bi(mahalla.name, lang)} ·{" "}
-            {isTG ? t("profile.telegramUser") : "Demo rejim"}
+          <p className="mt-0.5 truncate text-[14px] text-[#3c3c43]/55">
+            {bi(mahalla.name, lang)} · {isTG ? t("profile.telegramUser") : "Demo rejim"}
           </p>
         </div>
       </div>
 
-      {/* Tezkor amallar — sahifa boshida */}
-      <div className="mb-6 grid grid-cols-2 gap-3">
-        <Link href="/request" className="btn-primary w-full" onClick={() => haptic(tg)}>
-          <span className="inline-flex items-center gap-1.5"><Icon name="pencil" size={16} /> {t("home.testRequest")}</span>
-        </Link>
-        <Link href="/chat" className="btn-ghost w-full" onClick={() => haptic(tg)}>
-          <span className="inline-flex items-center gap-1.5"><Icon name="chat" size={16} /> {t("home.openChat")}</span>
-        </Link>
-      </div>
+      {/* ——— Hisob ——— */}
+      <GroupTitle>{t("profile.account")}</GroupTitle>
 
-      {/* Rejam */}
-      <GroupTitle>
-        {t("profile.plan")} · {plan.length}
-      </GroupTitle>
       <Group>
+        <div className="flex items-center justify-between border-b border-[#3c3c43]/10 px-4 py-3">
+          <span className="flex items-center gap-3">
+            <span className="flex w-[26px] justify-center text-[#1c1c1e]" aria-hidden>
+              <Icon name="list" size={21} />
+            </span>
+            <span className="text-[16px] tracking-[-0.01em] text-[#1c1c1e]">
+              {t("profile.plan")} · {plan.length}
+            </span>
+          </span>
+          <Link
+            href="/request"
+            className="text-[15px] font-semibold text-[#0071bc] active:opacity-60"
+            onClick={() => haptic(tg)}
+          >
+            {t("common.add")}
+          </Link>
+        </div>
         {plan.length === 0 ? (
-          <p className="px-4 py-5 text-center text-[15px] text-[#3c3c43]/45">
+          <p className="px-4 py-4 text-center text-[15px] text-[#3c3c43]/45">
             {t("profile.emptyPlan")}
           </p>
         ) : (
-          plan.map((id, i) => {
+          plan.map((id) => {
             const s = SERVICES.find((x) => x.id === id);
             if (!s) return null;
             return (
               <Link
                 key={id}
                 href={`/services/${s.id}`}
-                className={`flex items-center gap-3 px-4 py-3.5 transition active:bg-black/[.03] ${
-                  i > 0 ? "border-t border-[#3c3c43]/10" : ""
-                }`}
+                className="flex items-center gap-3 border-t border-[#3c3c43]/10 px-4 py-3.5 transition active:bg-black/[.03]"
               >
                 <span
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
-                  style={{ background: CAT_COLOR[s.cat].soft, color: CAT_COLOR[s.cat].ink }}
+                  className="flex w-[26px] justify-center"
+                  style={{ color: CAT_COLOR[s.cat].ink }}
                   aria-hidden
                 >
-                  <Icon name={CATEGORIES.find((c) => c.id === s.cat)?.icon ?? "info"} size={17} />
+                  <Icon name={CATEGORIES.find((c) => c.id === s.cat)?.icon ?? "info"} size={20} />
                 </span>
-                <span className="flex-1 text-[15px] font-medium tracking-[-0.01em] text-[#1c1c1e]">
+                <span className="flex-1 truncate text-[15.5px] tracking-[-0.01em] text-[#1c1c1e]">
                   {bi(s.name, lang)}
                 </span>
                 <Chevron />
@@ -116,27 +160,27 @@ export default function ProfilePage() {
             );
           })
         )}
-        <Link
-          href="/request"
-          className="flex items-center gap-3 border-t border-[#3c3c43]/10 px-4 py-3.5 text-[15px] font-medium text-[#0071bc] transition active:bg-black/[.03]"
-        >
-          <Icon name="plus" size={17} /> {t("home.testRequest")}
-        </Link>
       </Group>
 
       {/* Arizalar */}
-      <GroupTitle>{t("profile.requests")}</GroupTitle>
       <Group>
+        <div className="border-b border-[#3c3c43]/10 px-4 py-3">
+          <span className="flex items-center gap-3">
+            <span className="flex w-[26px] justify-center text-[#1c1c1e]" aria-hidden>
+              <Icon name="pencil" size={20} />
+            </span>
+            <span className="text-[16px] tracking-[-0.01em] text-[#1c1c1e]">
+              {t("profile.requests")}
+            </span>
+          </span>
+        </div>
         {requests.length === 0 ? (
-          <p className="px-4 py-5 text-center text-[15px] text-[#3c3c43]/45">
+          <p className="px-4 py-4 text-center text-[15px] text-[#3c3c43]/45">
             {t("profile.emptyRequests")}
           </p>
         ) : (
-          requests.map((r, i) => (
-            <div
-              key={r.id}
-              className={`px-4 py-3.5 ${i > 0 ? "border-t border-[#3c3c43]/10" : ""}`}
-            >
+          requests.map((r) => (
+            <div key={r.id} className="border-t border-[#3c3c43]/10 px-4 py-3.5">
               <div className="flex items-center justify-between">
                 <span className="text-[15px] font-semibold text-[#0071bc]">{r.number}</span>
                 <span className="text-[12px] text-[#3c3c43]/45">{r.date.slice(0, 10)}</span>
@@ -154,17 +198,19 @@ export default function ProfilePage() {
       </Group>
 
       {/* Manzillar */}
-      <GroupTitle>{t("profile.addresses")}</GroupTitle>
       <Group>
-        {addresses.map((a, i) => (
-          <div
-            key={a.id}
-            className={`flex items-center gap-3 px-4 py-3.5 text-[16px] ${
-              i > 0 ? "border-t border-[#3c3c43]/10" : ""
-            }`}
-          >
-            <span aria-hidden style={{ color: "#0071bc" }}><Icon name="pin" size={19} /></span>
-            <span className="font-medium">{a.label}</span>
+        <div className="flex items-center gap-3 border-b border-[#3c3c43]/10 px-4 py-3.5">
+          <span className="flex w-[26px] justify-center text-[#1c1c1e]" aria-hidden>
+            <Icon name="pin" size={20} />
+          </span>
+          <span className="flex-1 text-[16px] tracking-[-0.01em] text-[#1c1c1e]">
+            {t("profile.addresses")}
+          </span>
+        </div>
+        {addresses.map((a) => (
+          <div key={a.id} className="flex items-center gap-3 border-t border-[#3c3c43]/10 px-4 py-3.5">
+            <span className="w-[26px]" aria-hidden />
+            <span className="flex-1 text-[15.5px] font-medium text-[#1c1c1e]">{a.label}</span>
           </div>
         ))}
         <form
@@ -190,15 +236,15 @@ export default function ProfilePage() {
         </form>
       </Group>
 
-      {/* Sozlamalar — iOS Settings uslubi */}
+      {/* ——— Sozlamalar ——— */}
       <GroupTitle>{t("profile.settings")}</GroupTitle>
       <Group>
-        <label className="flex cursor-pointer items-center justify-between px-4 py-3">
-          <span className="flex items-center gap-3">
-            <span className="flex h-[29px] w-[29px] items-center justify-center rounded-lg bg-[#0071bc] text-white">
-              <Icon name="search" size={17} />
-            </span>
-            <span className="text-[16px] tracking-[-0.01em]">{t("profile.bigText")}</span>
+        <label className="flex cursor-pointer items-center gap-3 border-b border-[#3c3c43]/10 px-4 py-3.5">
+          <span className="flex w-[26px] justify-center text-[#1c1c1e]" aria-hidden>
+            <Icon name="list" size={21} />
+          </span>
+          <span className="flex-1 text-[16px] tracking-[-0.01em] text-[#1c1c1e]">
+            {t("profile.bigText")}
           </span>
           <input
             type="checkbox"
@@ -209,12 +255,12 @@ export default function ProfilePage() {
             role="switch"
           />
         </label>
-        <div className="flex items-center justify-between border-t border-[#3c3c43]/10 px-4 py-3">
-          <span className="flex items-center gap-3">
-            <span className="flex h-[29px] w-[29px] items-center justify-center rounded-lg text-white" style={{ background: "#29abe2" }}>
-              <Icon name="globe" size={17} />
-            </span>
-            <span className="text-[16px] tracking-[-0.01em]">{t("profile.language")}</span>
+        <div className="flex items-center gap-3 border-b border-[#3c3c43]/10 px-4 py-3">
+          <span className="flex w-[26px] justify-center text-[#1c1c1e]" aria-hidden>
+            <Icon name="globe" size={21} />
+          </span>
+          <span className="flex-1 text-[16px] tracking-[-0.01em] text-[#1c1c1e]">
+            {t("profile.language")}
           </span>
           <div className="segmented" role="tablist">
             {(["uz", "ru"] as Lang[]).map((l) => (
@@ -224,22 +270,24 @@ export default function ProfilePage() {
             ))}
           </div>
         </div>
-        <div className="flex items-center justify-between border-t border-[#3c3c43]/10 px-4 py-3">
-          <span className="flex items-center gap-3">
-            <span className="flex h-[29px] w-[29px] items-center justify-center rounded-lg bg-[#8e8e93] text-white">
-              <Icon name="mic" size={17} />
-            </span>
-            <span className="text-[16px] tracking-[-0.01em]">{t("profile.voice")}</span>
+        <div className="flex items-center gap-3 px-4 py-3.5">
+          <span className="flex w-[26px] justify-center text-[#1c1c1e]" aria-hidden>
+            <Icon name="mic" size={21} />
+          </span>
+          <span className="flex-1 text-[16px] tracking-[-0.01em] text-[#1c1c1e]">
+            {t("profile.voice")}
           </span>
           <span className="text-[15px] text-[#3c3c43]/40">{t("common.optional")}</span>
+          <Chevron />
         </div>
       </Group>
 
-      {/* Mahalla kabineti */}
-      <GroupTitle>{t("profile.cabinet")}</GroupTitle>
+      {/* ——— Yordam ——— */}
+      <GroupTitle>{t("profile.support")}</GroupTitle>
+
       <Link
         href="/cabinet"
-        className="card mb-6 flex items-center gap-3.5 p-4 active:opacity-80"
+        className="card mb-3 flex items-center gap-3.5 p-4 active:opacity-80"
         style={{ background: "linear-gradient(135deg,#0071bc,#005f9e)", border: 0 }}
       >
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 backdrop-blur">
@@ -255,6 +303,10 @@ export default function ProfilePage() {
           <Chevron />
         </span>
       </Link>
+
+      <Group>
+        <Row icon="walk" label={t("profile.help")} href="/help" last />
+      </Group>
 
       <p className="text-center text-[11px] text-[#3c3c43]/40">{t("common.demo")}</p>
     </Shell>

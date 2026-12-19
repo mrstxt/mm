@@ -1,0 +1,9 @@
+{
+  "name": "mm-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mahalla AI (YAQIN) mustaqil API servisi — Vercel uchun",
+  "scripts": {
+    "test": "cd ../m-mahalla && npm test"
+  }
+}

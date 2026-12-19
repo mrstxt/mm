@@ -17,8 +17,9 @@ const MapView = dynamic(() => import("@/components/MapView"), {
     </div>
   ),
 });
+import type { PickInfo } from "@/components/MapView";
 
-type Pick = { title: string; body: string; status: string };
+type Pick = PickInfo;
 
 export default function MapPage() {
   const { t, lang } = useI18n();
@@ -61,19 +62,22 @@ export default function MapPage() {
         </div>
       </div>
 
-      {/* Qatlamlar */}
-      <div className="mb-3 flex flex-wrap gap-2">
+      {/* Qatlam chiplari — 3-rasm uslubi: qora = yoqilgan, oq = o'chirilgan */}
+      <div className="no-scrollbar mb-3 flex items-center gap-2 overflow-x-auto px-1 pb-0.5">
         {chips.map((c) => (
           <button
             key={c.id}
             onClick={() => toggle(c.id)}
-            className={`chip transition ${
-              layers[c.id] ? "text-white" : "bg-white"
-            }`}
+            className="chip shrink-0 transition active:opacity-80"
             style={
               layers[c.id]
-                ? { background: LAYER_COLOR[c.id], boxShadow: "0 1px 2px rgba(0,0,0,.15)" }
-                : { border: "0.5px solid rgba(60,60,67,.12)", color: LAYER_COLOR[c.id] }
+                ? { background: "#1c1c1e", color: "#fff", boxShadow: "0 2px 6px rgba(0,0,0,.22)" }
+                : {
+                    background: "#fff",
+                    color: "#3c3c43",
+                    border: "0.5px solid rgba(60,60,67,.14)",
+                    boxShadow: "0 1px 2px rgba(0,0,0,.05)",
+                  }
             }
           >
             <Icon name={c.icon} size={15} />
@@ -85,20 +89,22 @@ export default function MapPage() {
           </button>
         ))}
         <button
-          className="chip text-[#0d73a8]"
-          style={{ background: "rgba(41,171,226,.12)", border: "0.5px solid rgba(41,171,226,.3)" }}
+          className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white transition active:opacity-80"
+          style={{ background: "#1c1c1e", boxShadow: "0 2px 6px rgba(0,0,0,.25)" }}
+          aria-label={t("map.report")}
+          title={t("map.report")}
           onClick={() => {
             setReportDone(true);
             haptic(tg, "medium");
             setTimeout(() => setReportDone(false), 2600);
           }}
         >
-          <Icon name="plus" size={15} /> {t("map.report")}
+          <Icon name="plus" size={17} strokeWidth={2.4} />
         </button>
       </div>
 
       {view === "map" ? (
-        <MapView layers={layers} onPick={onPick} />
+        <MapView layers={layers} selectedId={pick?.id} onPick={onPick} />
       ) : (
         <div className="space-y-2">
           {layers.institutions &&
@@ -108,6 +114,9 @@ export default function MapPage() {
                 className="card w-full p-4 text-left"
                 onClick={() =>
                   setPick({
+                    id: i.id,
+                    layer: "institutions",
+                    icon: "building",
                     title: bi(i.name, lang),
                     body: `${bi(i.hours, lang)}\n${bi(i.entranceNote ?? { uz: "", ru: "" }, lang)}`,
                     status:
@@ -133,6 +142,9 @@ export default function MapPage() {
                 className="card w-full border-amber-200 p-4 text-left"
                 onClick={() =>
                   setPick({
+                    id: b.id,
+                    layer: "barriers",
+                    icon: "construction",
                     title: bi(b.name, lang),
                     body: bi(b.note, lang),
                     status:
@@ -212,6 +224,9 @@ export default function MapPage() {
               className="card w-[150px] shrink-0 p-3 text-left transition active:opacity-80"
               onClick={() =>
                 setPick({
+                  id: r.id,
+                  layer: "requests",
+                  initials: initials(r.author),
                   title: bi(r.kind, lang),
                   body: `${r.author}\n${bi(r.zone, lang)}\n${bi(r.time, lang)}${
                     r.detourMin ? `\n${t("help.extra")}` : ""
@@ -240,37 +255,78 @@ export default function MapPage() {
 
       <p className="mt-3 text-center text-[12px] text-[#3c3c43]/45">{t("map.detour")}</p>
 
-      {/* Kartochka */}
+      {/* Pastki kartochka — 3-rasm uslubidagi varaq */}
       {pick && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40"
-          onClick={() => setPick(null)}
-        >
+        <div className="pointer-events-none fixed inset-x-0 bottom-[74px] z-40 mx-auto max-w-3xl px-4">
           <div
-            className="safe-bottom w-full max-w-lg rounded-t-3xl bg-white p-5 pb-8 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            className="pointer-events-auto card rounded-3xl p-3.5"
+            style={{ boxShadow: "0 12px 44px -14px rgba(0,0,0,.32)" }}
+            role="dialog"
+            aria-label={pick.title}
           >
-            <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-brand-100" />
-            <div className="mb-1 flex items-start justify-between gap-3">
-              <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-[#1c1c1e]">{pick.title}</h2>
-              <span className="chip shrink-0 bg-brand-50 text-brand-700">{pick.status}</span>
+            <div className="flex gap-3">
+              {/* Miniatyra */}
+              <span
+                className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-xl"
+                style={
+                  pick.initials
+                    ? { background: LAYER_COLOR[pick.layer], color: "#fff" }
+                    : { background: `${LAYER_COLOR[pick.layer]}1a`, color: LAYER_COLOR[pick.layer] }
+                }
+                aria-hidden
+              >
+                {pick.initials ? (
+                  <span className="text-[15px] font-bold">{pick.initials}</span>
+                ) : (
+                  <Icon name={pick.icon ?? "pin"} size={24} />
+                )}
+              </span>
+
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className="badge"
+                    style={{ background: `${LAYER_COLOR[pick.layer]}1a`, color: LAYER_COLOR[pick.layer] }}
+                  >
+                    <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full" style={{ background: LAYER_COLOR[pick.layer] }} />
+                    {pick.layer === "institutions"
+                      ? t("map.institutions")
+                      : pick.layer === "barriers"
+                        ? t("map.barriers")
+                        : t("map.requests")}
+                  </span>
+                  <button
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f2f2f7] text-[#3c3c43]/60 transition active:opacity-60"
+                    aria-label={t("common.close")}
+                    onClick={() => setPick(null)}
+                  >
+                    <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden>
+                      <path d="M1.5 1.5l8 8M9.5 1.5l-8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                    </svg>
+                  </button>
+                </div>
+                <p className="mt-1 truncate text-[15px] font-bold tracking-[-0.01em] text-[#1c1c1e]">
+                  {pick.title}
+                </p>
+                <p className="mt-0.5 line-clamp-2 whitespace-pre-line text-[13px] leading-snug text-[#3c3c43]/60">
+                  {pick.body}
+                </p>
+              </div>
             </div>
-            <p className="whitespace-pre-line text-[14px] leading-relaxed text-[#3c3c43]/75">
-              {pick.body}
-            </p>
-            <div className="mt-4 flex gap-2">
-              <button className="btn-ghost flex-1" onClick={() => setPick(null)}>
+
+            <div className="mt-3 flex gap-2">
+              <button className="btn-ghost flex-1 py-2.5 text-[14px]" onClick={() => setPick(null)}>
                 {t("common.close")}
               </button>
               <button
-                className="btn-primary flex-1"
+                className="btn-primary flex-1 py-2.5 text-[14px]"
                 onClick={() => {
                   setPick(null);
                   setReportDone(true);
                   setTimeout(() => setReportDone(false), 2600);
                 }}
               >
-                <span className="inline-flex items-center gap-1.5"><Icon name="warning" size={16} /> {t("map.report")}</span>
+                <span className="inline-flex items-center gap-1.5"><Icon name="warning" size={15} /> {t("map.notify")}</span>
               </button>
             </div>
           </div>
