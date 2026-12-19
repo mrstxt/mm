@@ -6,6 +6,8 @@ import { Shell } from "@/components/Shell";
 import { Mark } from "@/components/Logo";
 import { useI18n, bi } from "@/lib/i18n";
 import { CATEGORIES, SERVICES, type CatId } from "@/lib/data";
+import { Icon } from "@/components/Icon";
+import { CAT_COLOR } from "@/lib/theme";
 
 function Chevron() {
   return (
@@ -62,21 +64,25 @@ export default function ServicesPage() {
         >
           {t("svc.all")}
         </button>
-        {CATEGORIES.map((c) => (
+        {CATEGORIES.map((c) => {
+          const col = CAT_COLOR[c.id];
+          const on = cat === c.id;
+          return (
           <button
             key={c.id}
-            className={`chip shrink-0 transition ${cat === c.id ? "text-white" : "bg-white text-[#3c3c43]/70"}`}
+            className={`chip shrink-0 transition ${on ? "text-white" : "bg-white"}`}
             style={
-              cat === c.id
-                ? { background: "linear-gradient(180deg,#1a86d6,#0071bc)", boxShadow: "0 1px 2px rgba(0,113,188,.35)" }
-                : { border: "0.5px solid rgba(60,60,67,.12)" }
+              on
+                ? { background: col.ink, boxShadow: `0 1px 2px ${col.soft}` }
+                : { border: "0.5px solid rgba(60,60,67,.12)", color: col.ink }
             }
             onClick={() => setCat(c.id)}
           >
-            <span aria-hidden>{c.icon}</span>
+            <Icon name={c.icon} size={15} />
             {t(`cat.${c.id}` as "cat.family")}
           </button>
-        ))}
+          );
+        })}
       </div>
 
       <div className="overflow-hidden rounded-xl bg-white" style={{ boxShadow: "0 1px 2px rgba(0,0,0,.04), 0 6px 24px -16px rgba(0,0,0,.18)", border: "0.5px solid rgba(60,60,67,.12)" }}>
@@ -95,13 +101,13 @@ export default function ServicesPage() {
               <span className="mt-1 block line-clamp-2 text-[13px] leading-snug text-[#3c3c43]/55">
                 {bi(s.forWhom, lang)}
               </span>
-              <span className="mt-1.5 flex items-center gap-2 text-[11px] text-[#3c3c43]/45">
-                <span>
-                  {CATEGORIES.find((c) => c.id === s.cat)?.icon}{" "}
+              <span className="mt-1.5 flex items-center gap-2 text-[11px]" style={{ color: CAT_COLOR[s.cat].ink }}>
+                <span className="flex items-center gap-1">
+                  <Icon name={CATEGORIES.find((c) => c.id === s.cat)?.icon ?? "info"} size={13} />
                   {t(`cat.${s.cat}` as "cat.family")}
                 </span>
                 <span>·</span>
-                <span>✓ {s.checked}</span>
+                <span className="inline-flex items-center gap-1"><Icon name="check" size={13} strokeWidth={2.4} style={{ color: "#1b8a4b" }} /> {s.checked}</span>
               </span>
             </span>
             <span

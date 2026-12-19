@@ -6,8 +6,10 @@ import { Shell } from "@/components/Shell";
 import { Mark } from "@/components/Logo";
 import { useI18n, bi, type Lang } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
-import { SERVICES } from "@/lib/data";
+import { CATEGORIES, SERVICES } from "@/lib/data";
 import { haptic, useTelegram } from "@/lib/telegram";
+import { Icon } from "@/components/Icon";
+import { CAT_COLOR } from "@/lib/theme";
 
 function GroupTitle({ children }: { children: React.ReactNode }) {
   return (
@@ -72,10 +74,10 @@ export default function ProfilePage() {
       {/* Tezkor amallar — sahifa boshida */}
       <div className="mb-6 grid grid-cols-2 gap-3">
         <Link href="/request" className="btn-primary w-full" onClick={() => haptic(tg)}>
-          📝 {t("home.testRequest")}
+          <span className="inline-flex items-center gap-1.5"><Icon name="pencil" size={16} /> {t("home.testRequest")}</span>
         </Link>
         <Link href="/chat" className="btn-ghost w-full" onClick={() => haptic(tg)}>
-          💬 {t("home.openChat")}
+          <span className="inline-flex items-center gap-1.5"><Icon name="chat" size={16} /> {t("home.openChat")}</span>
         </Link>
       </div>
 
@@ -100,6 +102,13 @@ export default function ProfilePage() {
                   i > 0 ? "border-t border-[#3c3c43]/10" : ""
                 }`}
               >
+                <span
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]"
+                  style={{ background: CAT_COLOR[s.cat].soft, color: CAT_COLOR[s.cat].ink }}
+                  aria-hidden
+                >
+                  <Icon name={CATEGORIES.find((c) => c.id === s.cat)?.icon ?? "info"} size={17} />
+                </span>
                 <span className="flex-1 text-[15px] font-medium tracking-[-0.01em] text-[#1c1c1e]">
                   {bi(s.name, lang)}
                 </span>
@@ -112,7 +121,7 @@ export default function ProfilePage() {
           href="/request"
           className="flex items-center gap-3 border-t border-[#3c3c43]/10 px-4 py-3.5 text-[15px] font-medium text-[#0071bc] transition active:bg-black/[.03]"
         >
-          ＋ {t("home.testRequest")}
+          <Icon name="plus" size={17} /> {t("home.testRequest")}
         </Link>
       </Group>
 
@@ -133,7 +142,10 @@ export default function ProfilePage() {
                 <span className="text-[15px] font-semibold text-[#0071bc]">{r.number}</span>
                 <span className="text-[12px] text-[#3c3c43]/45">{r.date.slice(0, 10)}</span>
               </div>
-              <p className="mt-0.5 text-[14px] text-[#3c3c43]/75">{r.topic}</p>
+              <p className="mt-0.5 flex items-center gap-1.5 text-[14px] text-[#3c3c43]/75">
+                <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: "#00a088" }} aria-hidden />
+                {r.topic}
+              </p>
               {r.note && (
                 <p className="mt-0.5 text-[13px] text-[#3c3c43]/50">{r.note}</p>
               )}
@@ -152,7 +164,7 @@ export default function ProfilePage() {
               i > 0 ? "border-t border-[#3c3c43]/10" : ""
             }`}
           >
-            <span aria-hidden className="text-[#0071bc]">📍</span>
+            <span aria-hidden style={{ color: "#0071bc" }}><Icon name="pin" size={19} /></span>
             <span className="font-medium">{a.label}</span>
           </div>
         ))}
@@ -174,7 +186,7 @@ export default function ProfilePage() {
             className="ios-input flex-1"
           />
           <button className="btn-primary px-4 py-2.5 text-[14px]">
-            {saved ? "✓" : t("common.save")}
+            {saved ? <Icon name="check" size={16} strokeWidth={2.6} /> : t("common.save")}
           </button>
         </form>
       </Group>
@@ -184,8 +196,8 @@ export default function ProfilePage() {
       <Group>
         <label className="flex cursor-pointer items-center justify-between px-4 py-3">
           <span className="flex items-center gap-3">
-            <span className="flex h-[29px] w-[29px] items-center justify-center rounded-[7px] bg-[#0071bc] text-[15px] text-white">
-              🔍
+            <span className="flex h-[29px] w-[29px] items-center justify-center rounded-[7px] bg-[#0071bc] text-white">
+              <Icon name="search" size={17} />
             </span>
             <span className="text-[16px] tracking-[-0.01em]">{t("profile.bigText")}</span>
           </span>
@@ -200,8 +212,8 @@ export default function ProfilePage() {
         </label>
         <div className="flex items-center justify-between border-t border-[#3c3c43]/10 px-4 py-3">
           <span className="flex items-center gap-3">
-            <span className="flex h-[29px] w-[29px] items-center justify-center rounded-[7px] bg-[#29abe2] text-[15px] text-white">
-              🌐
+            <span className="flex h-[29px] w-[29px] items-center justify-center rounded-[7px] text-white" style={{ background: "#29abe2" }}>
+              <Icon name="globe" size={17} />
             </span>
             <span className="text-[16px] tracking-[-0.01em]">{t("profile.language")}</span>
           </span>
@@ -215,8 +227,8 @@ export default function ProfilePage() {
         </div>
         <div className="flex items-center justify-between border-t border-[#3c3c43]/10 px-4 py-3">
           <span className="flex items-center gap-3">
-            <span className="flex h-[29px] w-[29px] items-center justify-center rounded-[7px] bg-[#8e8e93] text-[15px] text-white">
-              🎤
+            <span className="flex h-[29px] w-[29px] items-center justify-center rounded-[7px] bg-[#8e8e93] text-white">
+              <Icon name="mic" size={17} />
             </span>
             <span className="text-[16px] tracking-[-0.01em]">{t("profile.voice")}</span>
           </span>
@@ -236,7 +248,7 @@ export default function ProfilePage() {
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-[16px] font-semibold tracking-[-0.01em] text-white">
-            🏛 {t("profile.cabinet")}
+            <span className="inline-flex items-center gap-2"><Icon name="landmark" size={17} /> {t("profile.cabinet")}</span>
           </p>
           <p className="text-[13px] text-white/70">{t("profile.cabinetNote")}</p>
         </div>

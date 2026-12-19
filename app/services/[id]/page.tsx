@@ -9,6 +9,8 @@ import { useI18n, bi, type DictKey } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
 import { SERVICES } from "@/lib/data";
 import { haptic, useTelegram } from "@/lib/telegram";
+import { Icon } from "@/components/Icon";
+import { CAT_COLOR } from "@/lib/theme";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -44,6 +46,7 @@ export default function ServiceDetailPage() {
   }
 
   const inPlan = plan.includes(s.id);
+  const catCol = CAT_COLOR[s.cat];
 
   return (
     <Shell>
@@ -51,7 +54,7 @@ export default function ServiceDetailPage() {
 
       {/* Sarlavha */}
       <div className="card mb-3 overflow-hidden">
-        <div className="flex items-start gap-3 px-4 py-4" style={{ background: "linear-gradient(135deg,#0071bc 0%,#29abe2 100%)" }}>
+        <div className="flex items-start gap-3 px-4 py-4" style={{ background: `linear-gradient(135deg, ${catCol.ink} 0%, ${catCol.solid} 160%)` }}>
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-white/15 backdrop-blur">
             <Mark size={26} />
           </span>
@@ -75,15 +78,15 @@ export default function ServiceDetailPage() {
             haptic(tg);
           }}
         >
-          {inPlan ? `✓ ${t("svc.saved")}` : `＋ ${t("svc.savePlan")}`}
+          {inPlan ? <><Icon name="check" size={17} /> {t("svc.saved")}</> : <><Icon name="plus" size={17} /> {t("svc.savePlan")}</>}
         </button>
         {s.officialUrl && (
           <a href={s.officialUrl} target="_blank" rel="noopener noreferrer" className="btn-ghost">
-            🔗 {t("svc.goOfficial")}
+            <Icon name="link" size={16} /> {t("svc.goOfficial")}
           </a>
         )}
         <Link href="/request" className={`btn-ghost ${s.officialUrl ? "" : "col-span-2"}`}>
-          📝 {t("svc.appointment")}
+          <Icon name="calendar" size={16} /> {t("svc.appointment")}
         </Link>
       </div>
 
@@ -96,7 +99,7 @@ export default function ServiceDetailPage() {
             {bi(s.where, lang)}
             {s.appointment && (
               <span className="mt-1 block text-[13px] text-[#0d73a8]">
-                📅 {bi(s.appointment, lang)}
+                <span className="inline-flex items-center gap-1"><Icon name="calendar" size={13} /> {bi(s.appointment, lang)}</span>
               </span>
             )}
           </Field>
@@ -120,13 +123,13 @@ export default function ServiceDetailPage() {
       </div>
 
       <button
-        className="px-4 py-2 text-center text-[13px] font-medium text-[#3c3c43]/45 underline-offset-2 hover:underline"
+        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-center text-[13px] font-medium text-[#3c3c43]/45 underline-offset-2 hover:underline"
         onClick={() => {
           setCopied(true);
           setTimeout(() => setCopied(false), 2000);
         }}
       >
-        {copied ? "✓ Rahmat!" : `⚠️ ${t("svc.report")}`}
+        {copied ? <><Icon name="check" size={14} /> Rahmat!</> : <><Icon name="warning" size={14} /> {t("svc.report")}</>}
       </button>
 
       <p className="mt-4 rounded-xl bg-[#fff8e8] px-4 py-3 text-[12px] leading-relaxed text-[#8a6116]" style={{ border: "0.5px solid rgba(217,169,63,.3)" }}>

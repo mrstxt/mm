@@ -8,6 +8,8 @@ import { useI18n, bi } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
 import { CATEGORIES } from "@/lib/data";
 import { haptic, useTelegram } from "@/lib/telegram";
+import { Icon } from "@/components/Icon";
+import { CAT_COLOR } from "@/lib/theme";
 
 export default function RequestPage() {
   const { t, lang } = useI18n();
@@ -60,21 +62,30 @@ export default function RequestPage() {
               {t("req.topic")}
             </label>
             <div className="grid grid-cols-2 gap-2">
-              {CATEGORIES.map((c) => (
+              {CATEGORIES.map((c) => {
+                const col = CAT_COLOR[c.id];
+                const on = topic === c.id;
+                return (
                 <button
                   key={c.id}
                   type="button"
-                  className={`rounded-xl border px-3 py-3 text-left text-[14px] font-medium transition ${
-                    topic === c.id
-                      ? "border-[#0071bc] bg-[#eef7fd] text-[#0071bc]"
-                      : "border-[#3c3c43]/12 bg-white text-[#3c3c43]/75"
+                  className={`flex items-center gap-2 rounded-xl border px-3 py-3 text-left text-[14px] font-medium transition ${
+                    on ? "" : "bg-white"
                   }`}
+                  style={
+                    on
+                      ? { borderColor: col.ink, background: col.soft, color: col.ink }
+                      : { borderColor: "rgba(60,60,67,.12)", color: col.ink }
+                  }
                   onClick={() => setTopic(c.id)}
                 >
-                  <span className="mr-1" aria-hidden>{c.icon}</span>
-                  {t(`cat.${c.id}` as "cat.family")}
+                  <Icon name={c.icon} size={17} />
+                  <span style={{ color: on ? col.ink : "#1c1c1e" }}>
+                    {t(`cat.${c.id}` as "cat.family")}
+                  </span>
                 </button>
-              ))}
+                );
+              })}
             </div>
           </div>
 
@@ -92,7 +103,7 @@ export default function RequestPage() {
           </label>
 
           <button type="submit" className="btn-primary w-full">
-            📨 {t("req.submit")}
+            <span className="inline-flex items-center gap-2"><Icon name="paperplane" size={17} /> {t("req.submit")}</span>
           </button>
 
           <p className="rounded-xl bg-[#fff8e8] px-3 py-2.5 text-[13px] leading-relaxed text-[#8a6116]" style={{ border: "0.5px solid rgba(217,169,63,.3)" }}>
