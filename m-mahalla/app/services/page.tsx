@@ -135,7 +135,7 @@ export default function ServicesPage() {
           className={`chip shrink-0 transition ${cat === "all" ? "text-white" : "bg-white text-[#3c3c43]/70"}`}
           style={
             cat === "all"
-              ? { background: "linear-gradient(180deg,#1a86d6,#0071bc)", boxShadow: "0 1px 2px rgba(0,113,188,.35)" }
+              ? { background: "linear-gradient(180deg,#17756a,#0f4c45)", boxShadow: "0 1px 2px rgba(15,76,69,.35)" }
               : { border: "0.5px solid rgba(60,60,67,.12)" }
           }
           onClick={() => setCat("all")}
@@ -192,7 +192,7 @@ export default function ServicesPage() {
               className={`badge mt-0.5 shrink-0 ${
                 s.cost.uz.includes("Bepul")
                   ? "bg-[#eafaf0] text-[#1b8a4b]"
-                  : "bg-[#eef7fd] text-[#0071bc]"
+                  : "bg-[#eef7fd] text-[#0f4c45]"
               }`}
             >
               {bi(s.cost, lang)}

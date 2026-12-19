@@ -28,7 +28,7 @@ export const HELP_KIND_COLOR: Record<string, KindColor> = {
 
 /* Xarita qatlamlari */
 export const LAYER_COLOR: Record<string, string> = {
-  institutions: "#0071bc",
+  institutions: "#0f4c45",
   barriers: "#ff9500",
   requests: "#00a088",
 };

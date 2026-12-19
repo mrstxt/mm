@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CHAT_IDS, useChats, type ChatId } from "@/lib/chats";
 import { useI18n } from "@/lib/i18n";
+import { Shell } from "@/components/Shell";
 
 const ICON: Record<ChatId, { glyph: string; from: string; to: string }> = {
   ai: { glyph: "AI", from: "#29abe2", to: "#1b82c4" },
@@ -24,9 +25,12 @@ export default function ChatListPage() {
   useEffect(() => setMounted(true), []);
 
   return (
-    <div className="px-5 pt-4 pb-6">
-      <h1>{t("nav.chat")}</h1>
-      <p className="mt-1.5 text-sm text-[#6e6e73]">{t("chat.sub")}</p>
+    <Shell>
+      {/* Audit 1.2: ilova qobig'i (header + tab-bar) + 28px Large Title */}
+      <h1 className="px-1 text-[28px] font-bold leading-tight tracking-[-0.02em] text-[#1c1c1e]">
+        {t("nav.chat")}
+      </h1>
+      <p className="mt-1.5 px-1 text-[14px] text-[#636366]">{t("chat.sub")}</p>
 
       <div className="mt-4 flex flex-col gap-3">
         {CHAT_IDS.map((id) => {
@@ -82,6 +86,6 @@ export default function ChatListPage() {
           );
         })}
       </div>
-    </div>
+    </Shell>
   );
 }

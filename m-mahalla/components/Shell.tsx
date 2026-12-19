@@ -2,39 +2,44 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useI18n, bi, type Lang } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
 import { MAHALLAS } from "@/lib/data";
 import { useTelegram } from "@/lib/telegram";
 import { LogoInline } from "./Logo";
+import { Onboarding } from "./Onboarding";
 import { Icon } from "./Icon";
 
 function MahallaPicker() {
   const { t, lang } = useI18n();
   const { mahalla, setMahalla } = useApp();
   const [open, setOpen] = useState(false);
-  return (
-    <>
-      <button
-        onClick={() => setOpen(true)}
-        className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium text-[#1c1c1e] transition active:opacity-60"
-        style={{ background: "rgba(118,118,128,.12)" }}
-        aria-label={t("home.chooseMahalla")}
-      >
-        <span aria-hidden className="text-[13px]" style={{ color: "#b35c00" }}><Icon name="mosque" size={15} /></span>
-        <span className="max-w-[7.5rem] truncate">{bi(mahalla.name, lang)}</span>
-        <svg width="11" height="7" viewBox="0 0 11 7" fill="none" aria-hidden className="shrink-0 text-[#3c3c43]/45">
-          <path d="M1 1.5 5.5 5.5 10 1.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
-      {open && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40"
-          onClick={() => setOpen(false)}
-        >
+
+  /* Escape bilan yopish (HIG) */
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const sheet = open ? (
+    /* Header stacking context (backdrop-filter) ichida qolmasligi uchun — Portal */
+    <div
+      className="fixed inset-0 z-[100] flex items-end justify-center"
+      style={{ background: "rgba(0,0,0,0.35)" }}
+      onClick={() => setOpen(false)}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t("home.chooseMahalla")}
+    >
           <div
-            className="w-full max-w-lg rounded-t-2xl bg-[#f2f2f7] px-4 pb-8 pt-2.5 safe-bottom shadow-2xl"
+            className="w-full max-w-lg bg-[#f2f2f7] px-4 pb-8 pt-2.5 safe-bottom shadow-2xl"
+            style={{ borderTopLeftRadius: 20, borderTopRightRadius: 20 }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mx-auto mb-4 h-1 w-9 rounded-full bg-black/15" />
@@ -62,7 +67,7 @@ function MahallaPicker() {
                         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
                           <path
                             d="M3 8.5l3.2 3.2L13 5"
-                            stroke="#0071bc"
+                            stroke="#0f4c45"
                             strokeWidth="2"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -76,7 +81,25 @@ function MahallaPicker() {
             </ul>
           </div>
         </div>
-      )}
+      ) : null;
+
+  return (
+    <>
+      <button
+        onClick={() => setOpen(true)}
+        className="flex min-h-[44px] items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#1c1c1e] transition active:opacity-60"
+        style={{ background: "rgba(118,118,128,.12)" }}
+        aria-label={t("home.chooseMahalla")}
+      >
+        <span aria-hidden className="text-[13px]" style={{ color: "#d97706" }}><Icon name="mosque" size={15} /></span>
+        <span className="max-w-[7.5rem] truncate">{bi(mahalla.name, lang)}</span>
+        <svg width="11" height="7" viewBox="0 0 11 7" fill="none" aria-hidden className="shrink-0 text-[#3c3c43]/45">
+          <path d="M1 1.5 5.5 5.5 10 1.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      {open && typeof document !== "undefined"
+        ? createPortal(sheet, document.body)
+        : null}
     </>
   );
 }
@@ -101,7 +124,7 @@ export function BackLink({ href = "/", label }: { href?: string; label?: string 
   return (
     <Link
       href={href}
-      className="mb-3 inline-flex items-center gap-1 text-[15px] font-medium text-[#0071bc] active:opacity-60"
+      className="mb-3 inline-flex items-center gap-1 text-[15px] font-medium text-[#0f4c45] active:opacity-60"
       onClick={(e) => {
         if (typeof window !== "undefined" && window.history.length > 1) {
           e.preventDefault();
@@ -205,7 +228,7 @@ export function BottomNav() {
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
                   className={`flex flex-col items-center gap-[3px] px-1 pb-1.5 pt-1.5 text-[11px] font-medium transition active:opacity-70 ${
-                    active ? "text-[#1c1c1e]" : "text-[#8e8e93]"
+                    active ? "text-brand-600" : "text-[#8e8e93]"
                   }`}
                 >
                   <svg
@@ -214,7 +237,7 @@ export function BottomNav() {
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth={active ? 2.2 : 1.6}
+                    strokeWidth={active ? 2.4 : 1.6}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     aria-hidden
@@ -235,8 +258,14 @@ export function BottomNav() {
 export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto flex min-h-dvh max-w-3xl flex-col">
+      <Onboarding />
       <Header />
-      <main className="flex-1 px-4 pb-32 pt-4">{children}</main>
+      <main
+        className="flex-1 px-4 pt-4"
+        style={{ paddingBottom: "calc(96px + env(safe-area-inset-bottom, 0px))" }}
+      >
+        {children}
+      </main>
       <BottomNav />
     </div>
   );

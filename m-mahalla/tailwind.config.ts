@@ -11,17 +11,18 @@ const config: Config = {
       colors: {
         /* Logotip ranglaridan olingan palitra */
         brand: {
-          50: "#eef7fd",
-          100: "#d9edfa",
-          200: "#b6dcf4",
-          300: "#84c4eb",
-          400: "#4aa8df",
-          500: "#29abe2",
-          600: "#0071bc",
-          700: "#005f9e",
-          800: "#005085",
-          900: "#004370",
-          950: "#002a4a",
+          /* MASTER TASK: asosiy brend rangi — chuqur zumrad #0F4C45 */
+          50: "#eef6f4",
+          100: "#d8ece8",
+          200: "#b1d9d2",
+          300: "#80bdb4",
+          400: "#4d9d93",
+          500: "#2a7f74",
+          600: "#0f4c45",
+          700: "#0d423c",
+          800: "#0b3733",
+          900: "#092d2a",
+          950: "#051c1a",
         },
         aqua: {
           50: "#eef9fe",
@@ -55,7 +56,7 @@ const config: Config = {
       },
       boxShadow: {
         card: "0 1px 2px rgba(0,0,0,.04), 0 6px 24px -16px rgba(0,0,0,.18)",
-        nav: "0 -1px 0 rgba(60,60,67,.12)",
+        nav: "0 -1px 0 rgba(15,76,69,.14)",
         btn: "0 1px 2px rgba(0,113,188,.35), inset 0 1px 0 rgba(255,255,255,.22)",
       },
     },

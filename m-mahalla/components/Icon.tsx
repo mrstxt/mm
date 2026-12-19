@@ -104,7 +104,7 @@ export function Icon({
 }
 
 /* Leaflet divIcon uchun xom SVG satr */
-export function iconSvg(name: IconName, size = 18, color = "#0071bc"): string {
+export function iconSvg(name: IconName, size = 18, color = "#0f4c45"): string {
   const markup = PATHS[name] ?? "";
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${markup}</svg>`;
 }
