@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { Shell } from "@/components/Shell";
+import { Mark } from "@/components/Logo";
 import { useI18n } from "@/lib/i18n";
 import { haptic, useTelegram } from "@/lib/telegram";
 
@@ -84,21 +85,12 @@ export default function ChatPage() {
     <Shell>
       {/* iMessage uslubidagi sarlavha */}
       <div className="mb-3 flex items-center gap-3 px-1">
-        <div
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white"
-          style={{ background: "linear-gradient(135deg,#0071bc,#29abe2)" }}
+        <span
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white"
+          style={{ boxShadow: "0 1px 3px rgba(0,0,0,.12)" }}
         >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
-            <path
-              d="M12 3.5c4.7 0 8.5 3.1 8.5 7s-3.8 7-8.5 7c-1 0-2-.15-2.9-.42L5 19l1.2-2.7C4.8 14.9 3.5 13 3.5 10.5c0-3.9 3.8-7 8.5-7Z"
-              fill="currentColor"
-              fillOpacity=".95"
-            />
-            <circle cx="8.5" cy="10.5" r="1" fill="#0071bc" />
-            <circle cx="12" cy="10.5" r="1" fill="#0071bc" />
-            <circle cx="15.5" cy="10.5" r="1" fill="#0071bc" />
-          </svg>
-        </div>
+          <Mark size={30} />
+        </span>
         <div>
           <h1 className="text-[17px] font-semibold tracking-[-0.01em] text-[#1c1c1e]">
             {t("chat.title")}

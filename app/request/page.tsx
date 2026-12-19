@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Shell } from "@/components/Shell";
+import { Mark } from "@/components/Logo";
 import { useI18n, bi } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
 import { CATEGORIES } from "@/lib/data";
@@ -34,8 +35,8 @@ export default function RequestPage() {
 
       {number ? (
         <div className="card p-6 text-center">
-          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-aqua-100 text-2xl">
-            ✅
+          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-white" style={{ boxShadow: "0 2px 8px rgba(0,113,188,.18)" }}>
+            <Mark size={40} />
           </div>
           <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-[#1c1c1e]">{t("req.done")}</h2>
           <p className="mt-2 text-[14px] text-[#3c3c43]/55">{t("req.number")}</p>

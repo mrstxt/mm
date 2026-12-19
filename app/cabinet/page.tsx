@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { Shell } from "@/components/Shell";
+import { Mark } from "@/components/Logo";
 import { useI18n, bi } from "@/lib/i18n";
 import { BARRIERS, INSTITUTIONS } from "@/lib/data";
 
@@ -57,7 +58,10 @@ export default function CabinetPage() {
   return (
     <Shell>
       <div className="mb-1 flex items-center justify-between">
-        <h1 className="text-[26px] font-bold tracking-[-0.03em] text-[#1c1c1e]">{t("cab.title")}</h1>
+        <div className="flex items-center gap-2.5">
+          <Mark size={30} />
+          <h1 className="text-[26px] font-bold tracking-[-0.03em] text-[#1c1c1e]">{t("cab.title")}</h1>
+        </div>
         <span className="badge bg-[#fff8e8] text-[#8a6116]">🧪 {t("cab.demo")}</span>
       </div>
       <p className="mb-4 px-1 text-[14px] text-[#3c3c43]/55">
