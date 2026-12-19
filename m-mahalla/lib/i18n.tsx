@@ -202,6 +202,35 @@ const dict = {
     "Здравствуйте! Какая помощь нужна?",
   ],
   "chat.opened": ["Ochilgan", "Открыт"],
+  "chat.empty": ["Hozircha xabar yo'q", "Пока нет сообщений"],
+  "chat.sub": [
+    "Uchta suhbat — har biri alohida tarix bilan",
+    "Три чата — у каждого своя история",
+  ],
+  "chat.ai": ["Mahalla AI", "Mahalla AI"],
+  "chat.coordinatorReply": [
+    "Murojaatingiz koordinatorga uzatildi. (demo rejim)",
+    "Обращение передано координатору. (демо-режим)",
+  ],
+  "chat.employeeReply": [
+    "Savolingiz mahalla xodimiga uzatildi. (demo rejim)",
+    "Ваш вопрос передан сотруднику махалли. (демо-режим)",
+  ],
+  "chat.session": ["Session", "Сессия"],
+
+  "family.title": ["Mening oilam", "Моя семья"],
+  "family.head": [
+    "Barcha oila a'zolari bitta joyda",
+    "Все члены семьи в одном месте",
+  ],
+  "family.sub": [
+    "Ya'qinlaringiz haqidagi ma'lumotlarni birga saqlang",
+    "Храните данные о близких вместе",
+  ],
+  "family.cta": ["A'zolarni ko'rish", "Смотреть участников"],
+  "family.members": ["a'zo", "участников"],
+  "family.yosh": ["yosh", "лет"],
+  "family.saved": ["ma'lumotlar saqlangan", "данные сохранены"],
   "chat.q2": ["Yo'l haqida ma'lumot kerakmi?", "Нужна информация о дороге?"],
   "chat.pickTopic": ["Mavzu tanlang", "Выберите тему"],
 

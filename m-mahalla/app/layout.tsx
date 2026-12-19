@@ -3,6 +3,7 @@ import Script from "next/script";
 import "./globals.css";
 import { AppProvider } from "@/lib/store";
 import { I18nProvider } from "@/lib/i18n";
+import { ChatProvider } from "@/lib/chats";
 
 export const metadata: Metadata = {
   title: "Mening Mahallam — yordam doimo yoningizda",
@@ -43,7 +44,9 @@ export default function RootLayout({
           strategy="beforeInteractive"
         />
         <I18nProvider>
-          <AppProvider>{children}</AppProvider>
+          <AppProvider>
+            <ChatProvider>{children}</ChatProvider>
+          </AppProvider>
         </I18nProvider>
       </body>
     </html>

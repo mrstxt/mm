@@ -1,126 +1,87 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
-import { Shell } from "@/components/Shell";
-import { Mark } from "@/components/Logo";
-import { Icon } from "@/components/Icon";
-import { useI18n, bi } from "@/lib/i18n";
-import { ANNOUNCEMENTS } from "@/lib/data";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { CHAT_IDS, useChats, type ChatId } from "@/lib/chats";
+import { useI18n } from "@/lib/i18n";
 
-/* 4-rasm uslubidagi suhbatlar ro'yxati:
-   avatar · nom + ko'rinish · o'ngda vaqt · yashil o'qilmagan belgisi */
-
-type Row = {
-  id: string;
-  href: string;
-  name: string;
-  preview: string;
-  time: string;
-  unread: number;
-  kind: "ai" | "coordinator" | "employee";
+const ICON: Record<ChatId, { glyph: string; from: string; to: string }> = {
+  ai: { glyph: "AI", from: "#29abe2", to: "#1b82c4" },
+  coordinator: { glyph: "VK", from: "#29abe2", to: "#1b82c4" },
+  employee: { glyph: "MX", from: "#29abe2", to: "#1b82c4" },
 };
 
-export default function ChatListPage() {
-  const { t, lang } = useI18n();
+function formatTime(ts: number): string {
+  return new Date(ts).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+}
 
-  const rows: Row[] = [
-    {
-      id: "ai",
-      href: "/chat/ai",
-      name: "Mahalla AI",
-      preview: t("chat.aiPreview"),
-      time: "12:27",
-      unread: 1,
-      kind: "ai",
-    },
-    {
-      id: "coordinator",
-      href: "/chat/ai",
-      name: t("chat.coordinator"),
-      preview: bi(ANNOUNCEMENTS[0]?.text ?? { uz: "", ru: "" }, lang),
-      time: "13:15",
-      unread: 2,
-      kind: "coordinator",
-    },
-    {
-      id: "employee",
-      href: "/chat/ai",
-      name: t("chat.employee"),
-      preview: bi(ANNOUNCEMENTS[1]?.text ?? { uz: "", ru: "" }, lang),
-      time: "14:42",
-      unread: 0,
-      kind: "employee",
-    },
-  ];
+export default function ChatListPage() {
+  const { t } = useI18n();
+  const router = useRouter();
+  const { chats, hydrated, getSession, unreadOf } = useChats();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   return (
-    <Shell>
-      <div className="mb-4 px-1">
-        <h1 className="text-[28px] font-bold tracking-[-0.03em] text-[#1c1c1e]">
-          {t("chat.title")}
-        </h1>
-      </div>
+    <div className="px-5 pt-4 pb-6">
+      <h1>{t("nav.chat")}</h1>
+      <p className="mt-1.5 text-sm text-[#6e6e73]">{t("chat.sub")}</p>
 
-      <div className="card overflow-hidden">
-        {rows.map((r, i) => (
-          <Link
-            key={r.id}
-            href={r.href}
-            className={`flex items-center gap-3 px-4 py-3.5 transition active:bg-black/[.03] ${
-              i > 0 ? "border-t border-[#3c3c43]/10" : ""
-            }`}
-          >
-            {/* Avatar */}
-            <span
-              className={`flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full ${
-                r.kind === "ai" ? "bg-white" : ""
-              }`}
-              style={
-                r.kind === "ai"
-                  ? { boxShadow: "0 1px 3px rgba(0,0,0,.12)" }
-                  : r.kind === "coordinator"
-                    ? { background: "rgba(52,199,89,.14)", color: "#1b8a4b" }
-                    : { background: "rgba(0,113,188,.12)", color: "#0071bc" }
-              }
-              aria-hidden
+      <div className="mt-4 flex flex-col gap-3">
+        {CHAT_IDS.map((id) => {
+          const session = getSession(id);
+          const msgs = session.messages;
+          const last = msgs[msgs.length - 1];
+          const unread = unreadOf(id);
+          const meta = ICON[id];
+          return (
+            <Link
+              key={id}
+              href={`/chat/${id}`}
+              aria-label={`chat-${id}`}
+              className="card flex items-center gap-3 px-4 py-4 no-underline hover:bg-[#fafafa]"
+              onClick={() => router.push(`/chat/${id}`)}
             >
-              {r.kind === "ai" ? (
-                <Mark size={28} />
-              ) : (
-                <Icon name={r.kind === "coordinator" ? "hand-heart" : "person"} size={23} />
-              )}
-            </span>
-
-            {/* Matn */}
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[15.5px] font-bold tracking-[-0.01em] text-[#1c1c1e]">
-                {r.name}
+              <span
+                aria-hidden
+                className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-sm font-bold text-white"
+                style={{ background: `linear-gradient(160deg, ${meta.from}, ${meta.to})` }}
+              >
+                {meta.glyph}
               </span>
-              <span className="mt-0.5 block truncate text-[13.5px] text-[#3c3c43]/55">
-                {r.preview}
-              </span>
-            </span>
-
-            {/* Vaqt + o'qilmagan */}
-            <span className="flex shrink-0 flex-col items-end gap-1.5">
-              <time className="text-[12px] text-[#3c3c43]/45">{r.time}</time>
-              {r.unread > 0 && (
-                <span
-                  className="flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold text-white"
-                  style={{ background: "#34c759" }}
-                >
-                  {r.unread}
+              <span className="min-w-0 flex-1">
+                <span className="flex items-baseline gap-2">
+                  <span className="truncate text-[16px] font-semibold text-[#1c1c1e]">
+                    {t(`chat.${id}`)}
+                  </span>
+                  {mounted && hydrated && last && (
+                    <time className="ml-auto shrink-0 text-[12px] text-[#6e6e73]" suppressHydrationWarning>
+                      {formatTime(last.ts)}
+                    </time>
+                  )}
                 </span>
-              )}
-            </span>
-          </Link>
-        ))}
+                <span className="mt-0.5 flex items-center gap-2">
+                  <span className="min-w-0 flex-1 truncate text-[13px] text-[#6e6e73]">
+                    {last
+                      ? `${last.from === "me" ? "→ " : ""}${last.text}`
+                      : t("chat.empty")}
+                  </span>
+                  {mounted && unread > 0 && (
+                    <span
+                      aria-label={`unread-${unread}`}
+                      className="grid min-w-[22px] h-[22px] shrink-0 place-items-center rounded-full px-1.5 text-[11px] font-bold text-white"
+                      style={{ background: "#34c759" }}
+                    >
+                      {unread}
+                    </span>
+                  )}
+                </span>
+              </span>
+            </Link>
+          );
+        })}
       </div>
-
-      <p className="mt-3 px-1 text-center text-[11px] leading-relaxed text-[#3c3c43]/45">
-        {t("chat.hint")}
-      </p>
-    </Shell>
+    </div>
   );
 }

@@ -6,7 +6,7 @@ import { Shell } from "@/components/Shell";
 import { Mark } from "@/components/Logo";
 import { useI18n, bi, type Lang } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
-import { CATEGORIES, SERVICES } from "@/lib/data";
+import { CATEGORIES, SERVICES, FAMILY } from "@/lib/data";
 import { haptic, useTelegram } from "@/lib/telegram";
 import { Icon } from "@/components/Icon";
 import { CAT_COLOR } from "@/lib/theme";
@@ -109,6 +109,30 @@ export default function ProfilePage() {
           </p>
         </div>
       </div>
+
+      {/* ——— Mening oilam — profilda eng tepada, tez kirish ——— */}
+      <Link
+        href="/profile/family"
+        aria-label="family-card"
+        className="card mb-6 flex items-center gap-3.5 p-4 active:opacity-80"
+      >
+        <span
+          aria-hidden
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[17px] text-white"
+          style={{ background: "linear-gradient(135deg,#e8758a,#b23f56)" }}
+        >
+          ♥
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[16px] font-semibold tracking-[-0.01em] text-[#1c1c1e]">
+            {t("family.title")}
+          </span>
+          <span className="block truncate text-[13px] text-[#3c3c43]/55">
+            {FAMILY.length} {t("family.members")} · {t("family.saved")}
+          </span>
+        </span>
+        <Chevron />
+      </Link>
 
       {/* ——— Hisob ——— */}
       <GroupTitle>{t("profile.account")}</GroupTitle>
