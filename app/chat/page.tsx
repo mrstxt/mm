@@ -3,9 +3,17 @@
 import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import { Shell } from "@/components/Shell";
-import { useI18n, type Lang } from "@/lib/i18n";
+import { useI18n, bi, type Lang } from "@/lib/i18n";
+import { SERVICES, type Service } from "@/lib/data";
 import { haptic, useTelegram } from "@/lib/telegram";
-import { classifyYaqinOffline, type YaqinTopic } from "@/lib/yaqin";
+import {
+  classifyYaqinOffline,
+  containsSensitiveYaqinData,
+  isYaqinTopic,
+  serviceIdForTopic,
+  type FixedYaqinTopic,
+  type YaqinTopic,
+} from "@/lib/yaqin";
 
 type Message = {
   id: number;
@@ -23,112 +31,145 @@ type Copy = {
   quick: string[];
   source: string;
   official: string;
+  catalogSource: string;
   openCard: string;
+  openMap: string;
+  openHelp: string;
+  servicesLink: string;
+  mapLink: string;
+  helpLink: string;
   footnote: string;
   typing: string;
   waiting: string;
   offline: string;
   connected: string;
   empty: string;
-  clarify: string;
+  catalogIntro: string;
+  sensitiveWarning: string;
+  rateLimited: string;
   benefit: string;
   inson: string;
   status: string;
+  neighbor: string;
+  map: string;
   benefitTitle: string;
   insonTitle: string;
   statusTitle: string;
-  benefitLink: string;
-  insonLink: string;
-  statusLink: string;
+  neighborTitle: string;
+  mapTitle: string;
+  whoFor: string;
+  where: string;
+  updated: string;
 };
 
 const COPY: Record<Lang, Copy> = {
   uz: {
-    greeting: "Assalomu alaykum! Men Mahalla AI yordamchisiman. Savolingizni oddiy so'zlar bilan yozing — tekshirilgan xizmatlarni topishga yordam beraman.",
+    greeting: "Assalomu alaykum! Men Mahalla AI yordamchisiman. Xizmat, yo'l yoki qo'shni yordami haqida savolingizni oddiy so'zlar bilan yozing.",
     subheading: "Mahallangiz uchun aqlli yordamchi",
     placeholder: "Masalan: Bolalar nafaqasiga qayerdan ariza beraman?",
     send: "Yuborish",
     suggestionTitle: "Tezkor savollar",
-    quick: ["Bolalar nafaqasi", "Inson markazi", "Ariza holati · Baraka"],
-    source: "Tekshirilgan manba",
+    quick: ["Bolalar nafaqasi", "Uyda parvarish", "Ish topish", "Pandus yoki qulay yo'l", "Qo'shni yordami"],
+    source: "Platforma katalogi",
     official: "Rasmiy manba",
-    openCard: "Batafsil",
-    footnote: "Javoblar ma'lumot uchun; yakuniy qarorni vakolatli idora qabul qiladi. Pasport, tashxis yoki aniq manzilni yubormang.",
+    catalogSource: "Manba",
+    openCard: "Xizmatni ochish",
+    openMap: "Xaritani ochish",
+    openHelp: "Yordam bo'limini ochish",
+    servicesLink: "Xizmatlar",
+    mapLink: "Xarita",
+    helpLink: "Qo'shni yordami",
+    footnote: "AI ulanganida savol matni mavzuni aniqlash uchun AI xizmatiga yuboriladi. Katalogdagi ayrim manzil va xizmatlar demo — manbani tekshiring. Pasport, tashxis, telefon yoki aniq manzil yubormang; nafaqa qarorini idora qabul qiladi.",
     typing: "Mahalla AI izlayapti…",
     waiting: "Savolingizni yozing — yordam beraman",
     offline: "Zaxira rejimi · AI hozircha ulanmagan",
     connected: "AI ulangan",
-    empty: "Savolni aniqlashtirib bera olasizmi? Quyidagi mavzulardan birini tanlang yoki Xizmatlar bo'limini oching.",
-    clarify: "Qaysi tuman yoki mahallada markaz izlayapsiz? Saytdagi manzil demo ma'lumot bo'lishi mumkin — borishdan oldin rasmiy manbadan tekshiring.",
-    benefit: "Bolalar nafaqasi yoki moddiy yordam uchun My.gov.uz portalidagi 1017-xizmat orqali ariza topshirishingiz mumkin. Yaqin atrofdagi «Inson» markazidan ham maslahat olish mumkin.",
-    inson: "Ijtimoiy masala bo'yicha «Inson» markaziga murojaat qilishingiz mumkin. Saytdagi mahalliy ma'lumotlar demo bo'lishi mumkin; manzil va ish vaqtini borishdan oldin rasmiy manbadan tekshiring.",
-    status: "Ariza holatini Baraka xizmatida tekshiring. Men shaxsiy ariza holatini ko'ra olmayman va idora qarorini oldindan ayta olmayman.",
+    empty: "Mos mavzuni aniqlay olmadim. Xizmatlar ro'yxatini ko'ring yoki savolingizni boshqacha yozing.",
+    catalogIntro: "Platforma katalogidan mos ma'lumot topildi. Tafsilotlar va manbani quyidagi kartadan ko'ring.",
+    sensitiveWarning: "Xavfsizlik uchun shaxsiy ma'lumotni yubormadim. Iltimos, telefon, pasport/JShShIR, tashxis yoki aniq uy manzilini olib tashlab, savolni qayta yozing.",
+    rateLimited: "So'rovlar tez-tez yuborildi. Biroz kutib, qayta urinib ko'ring. Xizmatlar, xarita va yordam bo'limlari hozir ham ochiq.",
+    benefit: "Bolalar nafaqasi yoki moddiy yordam uchun My.gov.uz portalidagi 1017-xizmat orqali ariza topshirish mumkin. Ariza natijasini faqat vakolatli idora belgilaydi.",
+    inson: "Ijtimoiy masala bo'yicha «Inson» markaziga murojaat qilishingiz mumkin. Mahalliy manzil va ish vaqti demo bo'lishi mumkin — borishdan oldin rasmiy manbadan tekshiring.",
+    status: "Ariza holatini Baraka xizmatida tekshiring. Men shaxsiy ariza ma'lumotlarini ko'ra olmayman va holatni tasdiqlay olmayman.",
+    neighbor: "Qo'shni yordami «Yo'l-yo'lakay» bo'limida koordinator orqali tashkil qilinadi. Aniq manzilni chatga yozmang; koordinator zarur ma'lumotni alohida kelishadi.",
+    map: "Xaritada muassasa, pandus va to'siq ma'lumotlarini ko'ring. Ayrim belgilari demo yoki fuqaro xabari bo'lishi mumkin — safardan oldin tekshiring.",
     benefitTitle: "Bolalar nafaqasi · №1017",
     insonTitle: "«Inson» markazi",
     statusTitle: "Baraka · ariza holati",
-    benefitLink: "My.gov.uz rasmiy xizmati",
-    insonLink: "Markazlar ma'lumoti",
-    statusLink: "Baraka ma'lumoti",
+    neighborTitle: "Qo'shni yordami",
+    mapTitle: "Qulay yo'l va xarita",
+    whoFor: "Kimlar uchun",
+    where: "Qayerdan foydalanish",
+    updated: "Katalog tekshirgan sana",
   },
   ru: {
-    greeting: "Здравствуйте! Я помощник Mahalla AI. Напишите вопрос обычными словами — помогу найти проверенную услугу.",
+    greeting: "Здравствуйте! Я помощник Mahalla AI. Напишите обычными словами, что нужно найти: услугу, доступный путь или помощь соседей.",
     subheading: "Умный помощник вашей махалли",
     placeholder: "Например: где подать заявление на детское пособие?",
     send: "Отправить",
     suggestionTitle: "Популярные вопросы",
-    quick: ["Детское пособие", "Центр «Инсон»", "Статус заявления · Baraka"],
-    source: "Проверенный источник",
+    quick: ["Детское пособие", "Уход на дому", "Найти работу", "Пандус или доступный путь", "Помощь соседей"],
+    source: "Каталог платформы",
     official: "Официальный источник",
-    openCard: "Подробнее",
-    footnote: "Ответы носят информационный характер; окончательное решение принимает ведомство. Не отправляйте паспорт, диагноз или точный адрес.",
+    catalogSource: "Источник",
+    openCard: "Открыть услугу",
+    openMap: "Открыть карту",
+    openHelp: "Открыть помощь",
+    servicesLink: "Услуги",
+    mapLink: "Карта",
+    helpLink: "Помощь соседей",
+    footnote: "При подключённом AI текст вопроса передаётся AI-сервису для определения темы. Некоторые адреса и услуги в каталоге демонстрационные — проверяйте источник. Не отправляйте паспорт, диагноз, телефон или точный адрес; решение о пособии принимает ведомство.",
     typing: "Mahalla AI ищет…",
     waiting: "Напишите вопрос — постараюсь помочь",
     offline: "Резервный режим · AI пока не подключён",
     connected: "AI подключён",
-    empty: "Уточните, пожалуйста, вопрос. Выберите одну из тем ниже или откройте раздел «Услуги».",
-    clarify: "В каком районе или махалле вы ищете центр? Местные данные на сайте могут быть демонстрационными — проверьте адрес и часы работы по официальному источнику перед визитом.",
-    benefit: "Подать заявление на детское пособие или материальную помощь можно через услугу №1017 на My.gov.uz. За очной консультацией также можно обратиться в центр «Инсон».",
-    inson: "По социальным вопросам можно обратиться в центр «Инсон». Местные сведения на сайте могут быть демонстрационными; уточните адрес и часы работы по официальному источнику перед визитом.",
-    status: "Проверьте статус заявления в сервисе Baraka. Я не вижу данные личного заявления и не могу предсказать решение ведомства.",
+    empty: "Не удалось определить тему. Посмотрите каталог услуг или переформулируйте вопрос.",
+    catalogIntro: "Нашёл подходящую запись в каталоге платформы. Подробности и источник — в карточке ниже.",
+    sensitiveWarning: "В целях безопасности личные данные не отправлены. Удалите номер телефона, паспорт/ПИНФЛ, диагноз или точный домашний адрес и повторите вопрос.",
+    rateLimited: "Слишком много запросов за короткое время. Подождите немного и попробуйте снова. Разделы услуг, карты и помощи доступны.",
+    benefit: "Подать заявление на детское пособие или материальную помощь можно через услугу №1017 на My.gov.uz. Решение по заявлению принимает уполномоченное ведомство.",
+    inson: "По социальным вопросам можно обратиться в центр «Инсон». Местные адреса и часы работы могут быть демонстрационными — проверьте их по официальному источнику перед визитом.",
+    status: "Проверьте статус заявления в сервисе Baraka. Я не вижу данные личного заявления и не могу подтвердить его статус.",
+    neighbor: "Помощь соседей организуется через раздел «Yo'l-yo'lakay» и координатора. Не пишите точный адрес в чате; координатор согласует необходимые сведения отдельно.",
+    map: "На карте можно посмотреть учреждения, пандусы и препятствия. Часть отметок может быть демонстрационной или сообщённой жителями — проверьте данные перед поездкой.",
     benefitTitle: "Детское пособие · №1017",
     insonTitle: "Центр «Инсон»",
     statusTitle: "Baraka · статус заявления",
-    benefitLink: "Официальная услуга My.gov.uz",
-    insonLink: "Информация о центрах",
-    statusLink: "Информация Baraka",
+    neighborTitle: "Помощь соседей",
+    mapTitle: "Доступный путь и карта",
+    whoFor: "Для кого",
+    where: "Где получить",
+    updated: "Дата проверки каталога",
   },
 };
 
-const TOPIC_CARDS: Record<YaqinTopic, { title: keyof Copy; href: string; external?: string; description: keyof Copy }> = {
-  benefit_1017: {
-    title: "benefitTitle",
-    href: "/services/child-benefit-1017",
-    external: "https://my.gov.uz/ru/service/1017",
-    description: "benefitLink",
-  },
-  inson: {
-    title: "insonTitle",
-    href: "/services/inson-center",
-    external: "https://nihma.uz/oi/inson-centers/locations",
-    description: "insonLink",
-  },
-  status: {
-    title: "statusTitle",
-    href: "/services/baraka-social",
-    external: "https://baraka.gov.uz/",
-    description: "statusLink",
-  },
+const FIXED_ANSWERS: Record<FixedYaqinTopic, keyof Copy> = {
+  benefit_1017: "benefit",
+  inson: "inson",
+  status: "status",
+  neighbor_help: "neighbor",
+  accessible_map: "map",
 };
 
 function answerFor(topics: YaqinTopic[], copy: Copy) {
   if (!topics.length) return copy.empty;
-  const answers: Record<YaqinTopic, string> = {
-    benefit_1017: copy.benefit,
-    inson: copy.inson,
-    status: copy.status,
-  };
-  const answer = topics.map((topic) => answers[topic]).join("\n\n");
-  return topics.includes("inson") && topics.length === 1 ? `${answer}\n\n${copy.clarify}` : answer;
+  return topics
+    .map((topic) => topic in FIXED_ANSWERS
+      ? copy[FIXED_ANSWERS[topic as FixedYaqinTopic]]
+      : copy.catalogIntro)
+    .join("\n\n");
+}
+
+function serviceHref(service: Service) {
+  if (service.id === "ramp-check") return "/map";
+  if (service.id === "companion" || service.id === "elder-help") return "/help";
+  return `/services/${service.id}`;
+}
+
+function serviceActionLabel(service: Service, copy: Copy) {
+  if (service.id === "ramp-check") return copy.openMap;
+  if (service.id === "companion" || service.id === "elder-help") return copy.openHelp;
+  return copy.openCard;
 }
 
 export default function ChatPage() {
@@ -153,29 +194,40 @@ export default function ChatPage() {
     const question = text.trim();
     if (!question || typing) return;
     haptic(tg);
-    setMessages((current) => [...current, { id: Date.now(), from: "resident", text: question }]);
     setInput("");
+
+    if (containsSensitiveYaqinData(question)) {
+      setMessages((current) => [
+        ...current,
+        { id: Date.now(), from: "resident", text: question },
+        { id: Date.now() + 1, from: "assistant", text: copy.sensitiveWarning },
+      ]);
+      return;
+    }
+
+    setMessages((current) => [...current, { id: Date.now(), from: "resident", text: question }]);
     setTyping(true);
 
     let topics = classifyYaqinOffline(question);
     let nextMode: "ai" | "offline" = "offline";
+    let specialReply: string | null = null;
     try {
       const result = await fetch("/api/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: question }),
       });
-      if (result.ok) {
+      if (result.status === 422) {
+        specialReply = copy.sensitiveWarning;
+      } else if (result.status === 429) {
+        specialReply = copy.rateLimited;
+      } else if (result.ok) {
         const data = (await result.json()) as { topics?: unknown; mode?: unknown };
-        if (Array.isArray(data.topics)) {
-          topics = data.topics.filter((topic): topic is YaqinTopic =>
-            topic === "benefit_1017" || topic === "inson" || topic === "status",
-          );
-        }
+        if (Array.isArray(data.topics)) topics = data.topics.filter(isYaqinTopic);
         nextMode = data.mode === "ai" ? "ai" : "offline";
       }
     } catch {
-      // Keep the local topic matcher available if the API is offline.
+      // Keep the local catalogue matcher available when the API is unreachable.
     }
 
     setMode(nextMode);
@@ -184,8 +236,8 @@ export default function ChatPage() {
       {
         id: Date.now() + 1,
         from: "assistant",
-        text: answerFor(topics, copy),
-        topics,
+        text: specialReply ?? answerFor(topics, copy),
+        topics: specialReply ? undefined : topics,
       },
     ]);
     setTyping(false);
@@ -227,21 +279,30 @@ export default function ChatPage() {
                 {message.topics && message.topics.length > 0 && (
                   <div className="mt-2 space-y-2">
                     {message.topics.map((topic) => {
-                      const card = TOPIC_CARDS[topic];
+                      const serviceId = serviceIdForTopic(topic);
+                      const service = serviceId ? SERVICES.find((item) => item.id === serviceId) : undefined;
+                      if (!service) return null;
+                      const officialUrl = service.id === "child-benefit-1017" && lang === "uz"
+                        ? "https://my.gov.uz/"
+                        : service.officialUrl;
+                      const sourceUrl = officialUrl || service.sourceUrl;
                       return (
                         <article key={topic} className="rounded-2xl border border-brand-100 bg-white p-3 shadow-sm shadow-brand-900/5">
                           <p className="text-[10px] font-bold uppercase tracking-wider text-aqua-700">✦ {copy.source}</p>
-                          <h2 className="mt-1 text-sm font-extrabold text-ink">{copy[card.title]}</h2>
-                          <p className="mt-1 text-xs text-slate-500">{copy[card.description]}</p>
+                          <h2 className="mt-1 text-sm font-extrabold text-ink">{bi(service.name, lang)}</h2>
+                          <p className="mt-1 text-xs leading-relaxed text-slate-600">{bi(service.conditions, lang)}</p>
+                          <dl className="mt-2 grid gap-1 text-[11px] text-slate-500">
+                            <div><dt className="inline font-semibold">{copy.whoFor}: </dt><dd className="inline">{bi(service.forWhom, lang)}</dd></div>
+                            <div><dt className="inline font-semibold">{copy.where}: </dt><dd className="inline">{bi(service.where, lang)}</dd></div>
+                            <div><dt className="inline font-semibold">{copy.updated}: </dt><dd className="inline">{service.checked}</dd></div>
+                          </dl>
                           <div className="mt-3 flex flex-wrap gap-2">
-                            <Link className="rounded-xl bg-brand-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-brand-800" href={card.href}>
-                              {copy.openCard} <span aria-hidden>↗</span>
+                            <Link className="rounded-xl bg-brand-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-brand-800" href={serviceHref(service)}>
+                              {serviceActionLabel(service, copy)} <span aria-hidden>↗</span>
                             </Link>
-                            {card.external && (
-                              <a className="rounded-xl border border-brand-200 bg-brand-50/70 px-3 py-2 text-xs font-bold text-brand-800 transition hover:bg-brand-100" href={card.external} target="_blank" rel="noopener noreferrer">
-                                {copy.official} ↗
-                              </a>
-                            )}
+                            <a className="rounded-xl border border-brand-200 bg-brand-50/70 px-3 py-2 text-xs font-bold text-brand-800 transition hover:bg-brand-100" href={sourceUrl} target="_blank" rel="noopener noreferrer">
+                              {officialUrl ? copy.official : `${copy.catalogSource}: ${bi(service.source, lang)}`} ↗
+                            </a>
                           </div>
                         </article>
                       );
@@ -269,6 +330,11 @@ export default function ChatPage() {
                 {suggestion}
               </button>
             ))}
+          </div>
+          <div className="mt-2 flex items-center justify-center gap-4 text-[11px] font-semibold text-brand-700">
+            <Link href="/services" className="underline decoration-brand-300 underline-offset-2">{copy.servicesLink}</Link>
+            <Link href="/map" className="underline decoration-brand-300 underline-offset-2">{copy.mapLink}</Link>
+            <Link href="/help" className="underline decoration-brand-300 underline-offset-2">{copy.helpLink}</Link>
           </div>
         </div>
 
