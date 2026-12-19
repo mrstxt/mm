@@ -68,13 +68,13 @@ export default function HomePage() {
       </div>
 
       {/* Tezkor amallar — Apple katta kartalar */}
-      <div className="mb-7 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
         <Link
           href="/help"
           onClick={() => haptic(tg)}
           className="card flex items-center gap-3.5 p-4 active:opacity-80"
         >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px]" style={{ background: "rgba(0,113,188,.1)", color: "#0071bc" }} aria-hidden>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style={{ background: "rgba(0,113,188,.1)", color: "#0071bc" }} aria-hidden>
             <Icon name="hand-raised" size={23} />
           </span>
           <span className="min-w-0">
@@ -90,7 +90,7 @@ export default function HomePage() {
           onClick={() => haptic(tg)}
           className="card flex items-center gap-3.5 p-4 active:opacity-80"
         >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px]" style={{ background: "rgba(52,199,89,.12)", color: "#1b8a4b" }} aria-hidden>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style={{ background: "rgba(52,199,89,.12)", color: "#1b8a4b" }} aria-hidden>
             <Icon name="hand-heart" size={23} />
           </span>
           <span className="min-w-0">
@@ -106,7 +106,7 @@ export default function HomePage() {
           onClick={() => haptic(tg)}
           className="card flex items-center gap-3.5 p-4 active:opacity-80"
         >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px]" style={{ background: "rgba(217,169,63,.14)", color: "#97700f" }} aria-hidden>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style={{ background: "rgba(217,169,63,.14)", color: "#97700f" }} aria-hidden>
             <Icon name="road" size={23} />
           </span>
           <span className="min-w-0">
@@ -120,7 +120,7 @@ export default function HomePage() {
       </div>
 
       {/* Ariza + chat tugmalari — sahifa boshida */}
-      <div className="mb-7 grid grid-cols-2 gap-3">
+      <div className="mb-6 grid grid-cols-2 gap-3">
         <Link href="/request" className="btn-primary w-full" onClick={() => haptic(tg)}>
           <Icon name="pencil" size={17} /> {t("home.testRequest")}
         </Link>
@@ -130,9 +130,9 @@ export default function HomePage() {
       </div>
 
       {/* Birinchi qadam — inset grouped list */}
-      <section className="mb-7">
+      <section className="mb-6">
         <SectionHeader>{t("home.firstStep")}</SectionHeader>
-        <div className="overflow-hidden rounded-xl bg-white" style={{ boxShadow: "0 1px 2px rgba(0,0,0,.04), 0 6px 24px -16px rgba(0,0,0,.18)", border: "0.5px solid rgba(60,60,67,.12)" }}>
+        <div className="card overflow-hidden">
           {situations.map((s, i) => (
             <Link
               key={s.id}
@@ -154,7 +154,7 @@ export default function HomePage() {
       </section>
 
       {/* Yo'nalishlar — Apple grid kartalar */}
-      <section className="mb-7">
+      <section className="mb-6">
         <SectionHeader>{t("home.categories")}</SectionHeader>
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
           {CATEGORIES.map((c) => {
@@ -163,11 +163,10 @@ export default function HomePage() {
             <Link
               key={c.id}
               href={`/services?cat=${c.id}`}
-              className="flex flex-col items-center gap-1.5 rounded-2xl bg-white px-1.5 py-3.5 transition active:opacity-75"
-              style={{ boxShadow: "0 1px 2px rgba(0,0,0,.04), 0 6px 24px -16px rgba(0,0,0,.18)", border: "0.5px solid rgba(60,60,67,.12)" }}
+              className="card flex flex-col items-center gap-1.5 px-1.5 py-3.5 transition active:opacity-75"
             >
               <span
-                className="flex h-12 w-12 items-center justify-center rounded-[14px]"
+                className="flex h-12 w-12 items-center justify-center rounded-xl"
                 style={{ background: col.soft, color: col.ink }}
                 aria-hidden
               >
@@ -184,11 +183,10 @@ export default function HomePage() {
           })}
           <Link
             href="/help"
-            className="flex flex-col items-center gap-1.5 rounded-2xl bg-white px-1.5 py-3.5 transition active:opacity-75"
-            style={{ boxShadow: "0 1px 2px rgba(0,0,0,.04), 0 6px 24px -16px rgba(0,0,0,.18)", border: "0.5px solid rgba(60,60,67,.12)" }}
+            className="card flex flex-col items-center gap-1.5 px-1.5 py-3.5 transition active:opacity-75"
           >
             <span
-              className="flex h-12 w-12 items-center justify-center rounded-[14px]"
+              className="flex h-12 w-12 items-center justify-center rounded-xl"
               style={{ background: "rgba(52,199,89,.12)", color: "#1b8a4b" }}
               aria-hidden
             >
@@ -204,7 +202,7 @@ export default function HomePage() {
 
       {/* Rejam */}
       {plan.length > 0 && (
-        <section className="mb-7">
+        <section className="mb-6">
           <SectionHeader>{t("profile.plan")} · {plan.length}</SectionHeader>
           <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
             {plan.map((id) => {
@@ -226,9 +224,9 @@ export default function HomePage() {
       )}
 
       {/* E'lonlar — inset list */}
-      <section className="mb-7">
+      <section className="mb-6">
         <SectionHeader>{t("home.announcements")}</SectionHeader>
-        <div className="overflow-hidden rounded-xl bg-white" style={{ boxShadow: "0 1px 2px rgba(0,0,0,.04), 0 6px 24px -16px rgba(0,0,0,.18)", border: "0.5px solid rgba(60,60,67,.12)" }}>
+        <div className="card overflow-hidden">
           {ANNOUNCEMENTS.map((a, i) => (
             <article key={a.id} className={`px-4 py-3.5 ${i > 0 ? "border-t border-[#3c3c43]/10" : ""}`}>
               <div className="flex items-baseline justify-between gap-2">

@@ -22,8 +22,7 @@ function GroupTitle({ children }: { children: React.ReactNode }) {
 function Group({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className="mb-6 overflow-hidden rounded-xl bg-white"
-      style={{ boxShadow: "0 1px 2px rgba(0,0,0,.04), 0 6px 24px -16px rgba(0,0,0,.18)", border: "0.5px solid rgba(60,60,67,.12)" }}
+      className="mb-6 card overflow-hidden"
     >
       {children}
     </div>
@@ -103,7 +102,7 @@ export default function ProfilePage() {
                 }`}
               >
                 <span
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
                   style={{ background: CAT_COLOR[s.cat].soft, color: CAT_COLOR[s.cat].ink }}
                   aria-hidden
                 >
@@ -196,7 +195,7 @@ export default function ProfilePage() {
       <Group>
         <label className="flex cursor-pointer items-center justify-between px-4 py-3">
           <span className="flex items-center gap-3">
-            <span className="flex h-[29px] w-[29px] items-center justify-center rounded-[7px] bg-[#0071bc] text-white">
+            <span className="flex h-[29px] w-[29px] items-center justify-center rounded-lg bg-[#0071bc] text-white">
               <Icon name="search" size={17} />
             </span>
             <span className="text-[16px] tracking-[-0.01em]">{t("profile.bigText")}</span>
@@ -212,7 +211,7 @@ export default function ProfilePage() {
         </label>
         <div className="flex items-center justify-between border-t border-[#3c3c43]/10 px-4 py-3">
           <span className="flex items-center gap-3">
-            <span className="flex h-[29px] w-[29px] items-center justify-center rounded-[7px] text-white" style={{ background: "#29abe2" }}>
+            <span className="flex h-[29px] w-[29px] items-center justify-center rounded-lg text-white" style={{ background: "#29abe2" }}>
               <Icon name="globe" size={17} />
             </span>
             <span className="text-[16px] tracking-[-0.01em]">{t("profile.language")}</span>
@@ -227,7 +226,7 @@ export default function ProfilePage() {
         </div>
         <div className="flex items-center justify-between border-t border-[#3c3c43]/10 px-4 py-3">
           <span className="flex items-center gap-3">
-            <span className="flex h-[29px] w-[29px] items-center justify-center rounded-[7px] bg-[#8e8e93] text-white">
+            <span className="flex h-[29px] w-[29px] items-center justify-center rounded-lg bg-[#8e8e93] text-white">
               <Icon name="mic" size={17} />
             </span>
             <span className="text-[16px] tracking-[-0.01em]">{t("profile.voice")}</span>
@@ -243,7 +242,7 @@ export default function ProfilePage() {
         className="card mb-6 flex items-center gap-3.5 p-4 active:opacity-80"
         style={{ background: "linear-gradient(135deg,#0071bc,#005f9e)", border: 0 }}
       >
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-white/15 backdrop-blur">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 backdrop-blur">
           <Mark size={28} />
         </span>
         <div className="min-w-0 flex-1">

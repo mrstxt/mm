@@ -85,7 +85,7 @@ export default function ServicesPage() {
         })}
       </div>
 
-      <div className="overflow-hidden rounded-xl bg-white" style={{ boxShadow: "0 1px 2px rgba(0,0,0,.04), 0 6px 24px -16px rgba(0,0,0,.18)", border: "0.5px solid rgba(60,60,67,.12)" }}>
+      <div className="card overflow-hidden">
         {list.map((s, i) => (
           <Link
             key={s.id}

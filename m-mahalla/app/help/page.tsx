@@ -74,7 +74,7 @@ function HelpPageInner() {
       <div className="mb-1 flex items-center justify-between gap-2 px-1">
         <div className="flex items-center gap-2.5">
           <Mark size={30} />
-          <h1 className="text-[26px] font-bold leading-tight tracking-[-0.03em] text-[#1c1c1e]">
+          <h1 className="text-[28px] font-bold leading-tight tracking-[-0.03em] text-[#1c1c1e]">
             {t("help.title")}
           </h1>
         </div>
