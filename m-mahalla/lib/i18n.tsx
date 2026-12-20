@@ -249,7 +249,6 @@ const dict = {
   "help.detourTitle": ["Yo'lga qo'shimcha vaqt", "Дополнительное время к пути"],
   "help.baseRoute": ["Oddiy yo'l", "Обычный путь"],
   "help.withPoint": ["Nuqtalar orqali", "Через точки"],
-  "help.extra": ["Yo'lga +4 daqiqa", "+4 минуты к пути"],
   "help.waitNote": [
     "Kutish vaqti alohida hisoblanadi. Yo'l ma'lumot bo'lmasa — ko'rsatilmaydi.",
     "Время ожидания учитывается отдельно. Если маршрут неизвестен — оценка не показывается.",
