@@ -11,11 +11,13 @@
 # misc
 .DS_Store
 *.pem
+*.key
+*.p12
+*.pfx
 npm-debug.log*
 
 # env
-.env*.local
-.env
+.env*
 
 # vercel
 .vercel

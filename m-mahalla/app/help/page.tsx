@@ -6,9 +6,10 @@ import { useSearchParams } from "next/navigation";
 import { BackLink, Shell } from "@/components/Shell";
 import { Mark } from "@/components/Logo";
 import { useI18n, bi } from "@/lib/i18n";
-import { HELP_KINDS, NEIGHBOR_REQUESTS, TRANSPORTS } from "@/lib/data";
+import { HELP_KINDS, TRANSPORTS, type NeighborRequest } from "@/lib/data";
 import { haptic, useTelegram } from "@/lib/telegram";
 import { Icon } from "@/components/Icon";
+import { useData } from "@/lib/open-data";
 import { HELP_KIND_COLOR } from "@/lib/theme";
 
 /* MASTER TASK 3.3: soddalashtirilgan 3 bosqich — Muammo → Joy → Yo'l */
@@ -49,13 +50,14 @@ function HelpPageInner() {
 
   const [step, setStep] = useState(volunteer ? 1 : 0);
   const [kind, setKind] = useState(HELP_KINDS[0].id);
-  const [zone, setZone] = useState("Yashnobod");
+  const [zone, setZone] = useState("");
   const [time, setTime] = useState("18:00–20:00");
   const [transport, setTransport] = useState(TRANSPORTS[0].id);
   const [confirmed, setConfirmed] = useState(false);
   const [done, setDone] = useState(false);
 
-  const request = NEIGHBOR_REQUESTS[0];
+  const { data: requests, error, loading } = useData<NeighborRequest[]>("/data/requests.json", []);
+  const request = requests.find(r => r.help_kind === kind) ?? requests[0];
   const kindLabel = useMemo(
     () => HELP_KINDS.find((k) => k.id === kind)?.label,
     [kind],
@@ -67,9 +69,12 @@ function HelpPageInner() {
   };
   const back = () => setStep((s) => Math.max(s - 1, 0));
 
+  if (loading || error || !request) return <Shell><BackLink /><p role={error ? "alert" : "status"}>{error || !loading ? (lang === "ru" ? "Не удалось загрузить демо-данные." : "Demo ma’lumot yuklanmadi.") : (lang === "ru" ? "Загрузка…" : "Yuklanmoqda…")}</p></Shell>;
+
   return (
     <Shell>
       <BackLink />
+      <p className="mb-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{lang === "ru" ? "Демо: заявка никуда не отправляется, координатор не подключён." : "Demo: ariza yuborilmaydi, koordinator ulanmagan."}</p>
 
       <div className="mb-1 flex items-center justify-between gap-2 px-1">
         <div className="flex items-center gap-2.5">
@@ -143,6 +148,7 @@ function HelpPageInner() {
                 </span>
                 <input
                   value={zone}
+                  placeholder={lang === "ru" ? "Район" : "Hudud"}
                   onChange={(e) => setZone(e.target.value)}
                   className="ios-input"
                 />
@@ -213,7 +219,7 @@ function HelpPageInner() {
                     <p className="text-[22px] font-bold text-[#0d73a8]">{request.viaMin}′</p>
                   </div>
                   <span className="ml-auto rounded-full bg-gold-400/25 px-2.5 py-1 text-xs font-extrabold text-gold-600">
-                    {t("help.extra")}
+                    +{(request.viaMin ?? 0) - (request.baseMin ?? 0)} {lang === "ru" ? "мин" : "daqiqa"}
                   </span>
                 </div>
                 <p className="mt-2 text-[12px] leading-snug text-[#3c3c43]/45">
@@ -229,7 +235,7 @@ function HelpPageInner() {
             <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-[#1c1c1e]">{t("help.bothConfirm")}</h2>
             <div className="rounded-xl p-3.5 text-[14px] text-[#3c3c43]/75">
               <p className="font-bold text-ink">
-                {HELP_KINDS.find((k) => k.id === kind)?.icon} {kindLabel && bi(kindLabel, lang)}
+                <Icon name={HELP_KINDS.find((k) => k.id === kind)?.icon ?? "hand-heart"} size={16} /> {kindLabel && bi(kindLabel, lang)}
               </p>
               <p className="mt-1 text-[13px] text-[#3c3c43]/55">
                 {zone} · {time} · {bi(TRANSPORTS.find((x) => x.id === transport)!.label, lang)}

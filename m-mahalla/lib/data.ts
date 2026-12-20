@@ -39,7 +39,8 @@ export type NeighborRequest = {
   zone: Bi;
   time: Bi;
   author: string;
-  coords: [number, number];
+  help_kind: string;
+  point_id: string;
   detourMin?: number;
   baseMin?: number;
   viaMin?: number;
@@ -96,27 +97,7 @@ export type Executor = {
 };
 
 /* MASTER TASK 4.1 — ijrochi kartalari (demo ma'lumotlar) */
-export const EXECUTORS: Executor[] = [
-  { id: "e1", cat: "housing", name: "Jasur Toshpo'latov", verified: true, pro: true, dist: "350 m", free: { uz: "Bugun bo'sh", ru: "Свободен сегодня" }, jobs: 128, resp: { uz: "~7 daqiqa", ru: "~7 минут" }, rating: 4.9, priceFrom: 50000 },
-  { id: "e2", cat: "housing", name: "Sardor Kimyogar", verified: true, pro: false, dist: "620 m", free: { uz: "Ertaga", ru: "Завтра" }, jobs: 64, resp: { uz: "~15 daqiqa", ru: "~15 минут" }, rating: 4.7, priceFrom: 40000 },
-  { id: "e3", cat: "health", name: "Dilnoza Karimova", verified: true, pro: true, dist: "410 m", free: { uz: "Bugun bo'sh", ru: "Свободна сегодня" }, jobs: 212, resp: { uz: "~5 daqiqa", ru: "~5 минут" }, rating: 5.0, priceFrom: 60000 },
-  { id: "e4", cat: "health", name: "Shahzoda Ergasheva", verified: false, pro: false, dist: "1,1 km", free: { uz: "Bugun 18:00", ru: "Сегодня 18:00" }, jobs: 37, resp: { uz: "~20 daqiqa", ru: "~20 минут" }, rating: 4.6, priceFrom: 45000 },
-  { id: "e5", cat: "elderly", name: "Rustam Qodirov", verified: true, pro: false, dist: "280 m", free: { uz: "Bugun bo'sh", ru: "Свободен сегодня" }, jobs: 91, resp: { uz: "~9 daqiqa", ru: "~9 минут" }, rating: 4.8, priceFrom: 35000 },
-  { id: "e6", cat: "disability", name: "Aziz Rahimov", verified: true, pro: true, dist: "540 m", free: { uz: "Ertaga", ru: "Завтра" }, jobs: 76, resp: { uz: "~12 daqiqa", ru: "~12 минут" }, rating: 4.9, priceFrom: 55000 },
-  { id: "e7", cat: "family", name: "Nigora Sobirova", verified: true, pro: false, dist: "750 m", free: { uz: "Bugun bo'sh", ru: "Свободна сегодня" }, jobs: 143, resp: { uz: "~8 daqiqa", ru: "~8 минут" }, rating: 4.9, priceFrom: 40000 },
-  { id: "e8", cat: "employment", name: "Kamola Abdullayeva", verified: false, pro: false, dist: "1,4 km", free: { uz: "Hafta ichida", ru: "На этой неделе" }, jobs: 29, resp: { uz: "~30 daqiqa", ru: "~30 минут" }, rating: 4.5, priceFrom: 30000 },
-  { id: "e9", cat: "mahalla", name: "Otabek Mahallayev", verified: true, pro: true, dist: "190 m", free: { uz: "Bugun bo'sh", ru: "Свободен сегодня" }, jobs: 310, resp: { uz: "~4 daqiqa", ru: "~4 минуты" }, rating: 5.0, priceFrom: 0 },
-];
-
 export type Mahalla = { id: string; name: Bi; district: Bi };
-
-export const MAHALLAS: Mahalla[] = [
-  { id: "yangi-shahar", name: { uz: "Yangi shahar", ru: "Новый город" }, district: { uz: "Yashnobod tumani", ru: "Яшнабадский район" } },
-  { id: "bunyodkor", name: { uz: "Bunyodkor", ru: "Бунёдкор" }, district: { uz: "Yashnobod tumani", ru: "Яшнабадский район" } },
-  { id: "do'stlik", name: { uz: "Do'stlik", ru: "Дўстлик" }, district: { uz: "Yashnobod tumani", ru: "Яшнабадский район" } },
-  { id: "farhod", name: { uz: "Farhod", ru: "Фархад" }, district: { uz: "Yashnobod tumani", ru: "Яшнабадский район" } },
-  { id: "salar", name: { uz: "Salar", ru: "Салар" }, district: { uz: "Yashnobod tumani", ru: "Яшнабадский район" } },
-];
 
 /* ---------------- Xizmatlar katalogi ---------------- */
 
@@ -214,7 +195,7 @@ export const SERVICES: Service[] = [
     name: { uz: "Hamrohlik — markazgacha kuzatib borish", ru: "Сопровождение — подвезти до центра" },
     forWhom: { uz: "Nogironligi bor, mustaqil yura olmaydiganlar", ru: "Люди с инвалидностью, неспособные передвигаться самостоятельно" },
     conditions: { uz: "Volonter yoki koordinator bilan kelishiladi", ru: "Согласуется с волонтёром или координатором" },
-    where: { uz: "«Yo'l-yo'lakay» bo'limi orqali", ru: "Через раздел «Yo'l-yo'lakay»" },
+    where: { uz: "«Yo'l-yo'lakay» bo'limi orqali", ru: "Через раздел «Помощь по пути»" },
     hours: { uz: "So'rov vaqtiga qarab", ru: "По времени запроса" },
     docs: { uz: "Hujjat talab qilinmaydi", ru: "Документы не требуются" },
     cost: { uz: "Bepul, ko'ngilli", ru: "Бесплатно, добровольно" },
@@ -242,7 +223,7 @@ export const SERVICES: Service[] = [
     name: { uz: "Qariga yordam — yo'l-yo'lakay so'rov", ru: "Помощь пожилому — просьба по пути" },
     forWhom: { uz: "Yordam so'raydigan qarilar va ularning qo'shnilari", ru: "Пожилые, просящие помощи, и их соседи" },
     conditions: { uz: "Koordinator xavfli vazifalarni rad etadi", ru: "Координатор отклоняет опасные задания" },
-    where: { uz: "«Yo'l-yo'lakay» bo'limi", ru: "Раздел «Yo'l-yo'lakay»" },
+    where: { uz: "«Yo'l-yo'lakay» bo'limi", ru: "Раздел «Помощь по пути»" },
     hours: { uz: "So'rov vaqtiga qarab", ru: "По времени запроса" },
     docs: { uz: "Hujjat talab qilinmaydi", ru: "Документы не требуются" },
     cost: { uz: "Bepul", ru: "Бесплатно" },
@@ -279,20 +260,6 @@ export const SERVICES: Service[] = [
     checked: "2026-12-19",
   },
   {
-    id: "ishvaqt",
-    cat: "employment",
-    name: { uz: "ISHVAQT — oilaga mos ish vaqti", ru: "ISHVAQT — работа, совместимая с семьёй" },
-    forWhom: { uz: "Bolasi bor, ish kerak bo'lgan oilalar", ru: "Семьи с детьми, которым нужна работа" },
-    conditions: { uz: "Bo'sh soatlarni va yo'l vaqtini kiriting — smenalar tanlanadi", ru: "Укажите свободное время и дорогу — подбираются смены" },
-    where: { uz: "Loyiha bo'limi (demo)", ru: "Раздел проекта (демо)" },
-    hours: { uz: "24/7 (onlayn hisob)", ru: "24/7 (онлайн-расчёт)" },
-    docs: { uz: "—", ru: "—" },
-    cost: { uz: "Bepul", ru: "Бесплатно" },
-    source: { uz: "Demo hisob — ma'lumotlar manbasi kerak", ru: "Демо-расчёт — нужен источник данных" },
-    sourceUrl: "https://lex.uz/",
-    checked: "2026-12-19",
-  },
-  {
     id: "mahalla-appeal",
     cat: "mahalla",
     name: { uz: "Mahallaga murojaat yozish", ru: "Написать обращение в махаллю" },
@@ -322,175 +289,6 @@ export const SERVICES: Service[] = [
   },
 ];
 
-/* ---------------- Xarita ma'lumotlari (Yashnobod) ---------------- */
-
-export const INSTITUTIONS: Institution[] = [
-  {
-    id: "sch-33",
-    name: { uz: "33-maktab", ru: "Школа №33" },
-    kind: "school",
-    coords: [41.3165, 69.274],
-    hours: { uz: "Dush–Jum 08:00–18:00", ru: "Пн–Пт 08:00–18:00" },
-    entrance: "flat",
-    entranceNote: { uz: "Keng kirish, pog'ona yo'q", ru: "Широкий вход, ступеней нет" },
-    status: "confirmed",
-    checked: "2026-11-30",
-    source: "Ochiq manba + maydon tekshiruvi",
-  },
-  {
-    id: "kg-12",
-    name: { uz: "12-bog'cha", ru: "Детский сад №12" },
-    kind: "kindergarten",
-    coords: [41.3205, 69.2815],
-    hours: { uz: "Dush–Jum 07:30–19:00", ru: "Пн–Пт 07:30–19:00" },
-    entrance: "steps",
-    entranceNote: { uz: "Kirishda 3 ta pog'ona, pandus yo'q", ru: "У входа 3 ступени, пандуса нет" },
-    status: "confirmed",
-    checked: "2026-12-02",
-    source: "Maydon tekshiruvi",
-  },
-  {
-    id: "ph-1",
-    name: { uz: "Dorixona «Shifo»", ru: "Аптека «Шифо»" },
-    kind: "pharmacy",
-    coords: [41.314, 69.2775],
-    hours: { uz: "Kun bo'yi ochiq", ru: "Круглосуточно" },
-    open24: true,
-    entrance: "steps",
-    entranceNote: { uz: "2 ta pog'ona, kechqurun yorug'lik yo'q", ru: "2 ступени, вечером нет освещения" },
-    status: "confirmed",
-    checked: "2026-12-10",
-    source: "Maydon tekshiruvi",
-  },
-  {
-    id: "poly-1",
-    name: { uz: "15-son poliklinika", ru: "Поликлиника №15" },
-    kind: "clinic",
-    coords: [41.3245, 69.2705],
-    hours: { uz: "Dush–Shan 08:00–20:00", ru: "Пн–Сб 08:00–20:00" },
-    entrance: "ramp",
-    entranceNote: { uz: "Pandus bor, eshik kengligi tekshirilmagan", ru: "Пандус есть, ширина двери не проверена" },
-    status: "resident",
-    checked: "2026-12-05",
-    source: "Fuqaro xabari — moderator tekshiradi",
-  },
-  {
-    id: "inson-1",
-    name: { uz: "«Inson» markazi (Yashnobod)", ru: "Центр «Инсон» (Яшнабад)" },
-    kind: "inson",
-    coords: [41.329, 69.287],
-    hours: { uz: "Dush–Jum 09:00–18:00", ru: "Пн–Пт 09:00–18:00" },
-    entrance: "ramp",
-    entranceNote: { uz: "Pandus va ko'nglik bo'yicha lift", ru: "Пандус и лифт по необходимости" },
-    status: "confirmed",
-    checked: "2026-12-01",
-    source: "Ijtimoiy himoya agentligi",
-  },
-  {
-    id: "mahalla-1",
-    name: { uz: "Mahalla ofisi «Yangi shahar»", ru: "Офис махалли «Янги шахар»" },
-    kind: "mahalla",
-    coords: [41.3115, 69.2685],
-    hours: { uz: "Dush–Jum 09:00–18:00", ru: "Пн–Пт 09:00–18:00" },
-    entrance: "flat",
-    entranceNote: { uz: "Pog'onasiz kirish", ru: "Вход без ступеней" },
-    status: "confirmed",
-    checked: "2026-11-28",
-    source: "Mahalla ma'lumotlari",
-  },
-  {
-    id: "job-1",
-    name: { uz: "Bandlik markazi (Yashnobod)", ru: "Центр занятости (Яшнабад)" },
-    kind: "employment",
-    coords: [41.3075, 69.2845],
-    hours: { uz: "Dush–Jum 09:00–18:00", ru: "Пн–Пт 09:00–18:00" },
-    entrance: "unknown",
-    entranceNote: { uz: "Kirish xususiyati noma'lum", ru: "Особенности входа неизвестны" },
-    status: "none",
-    checked: "2026-10-15",
-    source: "Ma'lumot yig'ilgan",
-  },
-];
-
-export const BARRIERS: Barrier[] = [
-  {
-    id: "b-kg12-steps",
-    name: { uz: "Pog'ona — 12-bog'cha kirishi", ru: "Ступени — вход в сад №12" },
-    kind: "steps",
-    coords: [41.3207, 69.2817],
-    note: { uz: "3 pog'ona, aravacha uchun to'siq", ru: "3 ступени — преграда для коляски" },
-    status: "confirmed",
-    checked: "2026-12-02",
-    source: "Maydon tekshiruvi",
-  },
-  {
-    id: "b-ph1-curb",
-    name: { uz: "Baland bordur — «Shifo» oldi", ru: "Высокий бордюр — у «Шифо»" },
-    kind: "curb",
-    coords: [41.3142, 69.2777],
-    note: { uz: "Bordur balandligi ~18 sm, xavfsiz o'tish yo'q", ru: "Высота бордюра ~18 см, безопасного перехода нет" },
-    status: "confirmed",
-    checked: "2026-12-10",
-    source: "Maydon tekshiruvi",
-  },
-  {
-    id: "b-sidewalk-1",
-    name: { uz: "Buzilgan piyodayo'l", ru: "Разрушенный тротуар" },
-    kind: "sidewalk",
-    coords: [41.3178, 69.276],
-    note: { uz: "Ta'mir, qisqa yo'l yopilgan", ru: "Ремонт, короткий путь закрыт" },
-    status: "resident",
-    checked: "2026-12-15",
-    source: "Fuqaro xabari — tekshirilmagan",
-  },
-  {
-    id: "b-crossing-1",
-    name: { uz: "Chiroqsiz o'tish joyi", ru: "Пешеходный переход без света" },
-    kind: "crossing",
-    coords: [41.3105, 69.2805],
-    note: { uz: "Kechqurun ko'rinmasligi mumkin", ru: "Вечером может быть плохо видно" },
-    status: "none",
-    checked: "2026-11-20",
-    source: "Ma'lumot yig'ilgan",
-  },
-];
-
-export const NEIGHBOR_REQUESTS: NeighborRequest[] = [
-  {
-    id: "r-pharmacy",
-    author: "Dilshod Rahimov",
-    kind: { uz: "Dorixonadan buyurtma olib kelish", ru: "Забрать заказ из аптеки" },
-    zone: { uz: "Yangi shahar markazi", ru: "Центр Янги шахара" },
-    time: { uz: "Bugun 18:00–20:00", ru: "Сегодня 18:00–20:00" },
-    coords: [41.3155, 69.2765],
-    baseMin: 18,
-    viaMin: 22,
-    detourMin: 4,
-  },
-  {
-    id: "r-clothes",
-    author: "Malika Yusupova",
-    kind: { uz: "Bolalar kiyimini topshirish (yig'ish punkti)", ru: "Передать детскую одежду (пункт сбора)" },
-    zone: { uz: "Bunyodkor", ru: "Бунёдкор" },
-    time: { uz: "Ertaga 10:00–13:00", ru: "Завтра 10:00–13:00" },
-    coords: [41.323, 69.279],
-    baseMin: 12,
-    viaMin: 15,
-    detourMin: 3,
-  },
-  {
-    id: "r-escort",
-    author: "Aziz Karimov",
-    kind: { uz: "«Inson» markazigacha hamrohlik", ru: "Сопровождение до центра «Инсон»" },
-    zone: { uz: "Salar", ru: "Салар" },
-    time: { uz: "Bugun 14:00–16:00", ru: "Сегодня 14:00–16:00" },
-    coords: [41.3275, 69.285],
-    baseMin: 20,
-    viaMin: 24,
-    detourMin: 4,
-  },
-];
-
 export const ANNOUNCEMENTS: { id: string; title: Bi; text: Bi; date: string }[] = [
   {
     id: "a1",
@@ -517,8 +315,6 @@ export const HELP_KINDS: { id: string; label: Bi; icon: string }[] = [
   { id: "pharmacy", label: { uz: "Dorixonadan buyurtma", ru: "Заказ из аптеки" }, icon: "pill" },
   { id: "clothes", label: { uz: "Kiyim topshirish", ru: "Передать одежду" }, icon: "shirt" },
   { id: "companion", label: { uz: "Hamrohlik", ru: "Сопровождение" }, icon: "walk" },
-  { id: "groceries", label: { uz: "Xarajat tashish", ru: "Донести покупки" }, icon: "cart" },
-  { id: "visit", label: { uz: "Markazga tashrif", ru: "Визит в центр" }, icon: "landmark" },
 ];
 
 export const TRANSPORTS: { id: string; label: Bi }[] = [

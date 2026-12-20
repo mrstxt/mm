@@ -76,7 +76,7 @@ const COPY: Record<Lang, Copy> = {
     benefit: "Bolalar nafaqasi yoki moddiy yordam uchun My.gov.uz portalidagi 1017-xizmat orqali ariza topshirish mumkin. Ariza natijasini vakolatli idora belgilaydi.",
     inson: "Ijtimoiy masala bo'yicha «Inson» markaziga murojaat qilishingiz mumkin. Mahalliy manzil va ish vaqti demo bo'lishi mumkin — borishdan oldin rasmiy manbadan tekshiring.",
     status: "Ariza holatini Baraka xizmatida tekshiring. Men shaxsiy ariza ma'lumotlarini ko'ra olmayman va holatni tasdiqlay olmayman.",
-    neighbor: "Qo'shni yordami «Yo'l-yo'lakay» bo'limida koordinator orqali tashkil qilinadi. Aniq manzilni chatga yozmang.",
+    neighbor: "«Yo‘l-yo‘lakay» bo‘limi demo: so‘rovlar koordinatorga yuborilmaydi. Aniq manzilni chatga yozmang.",
     map: "Xaritada muassasa, pandus va to'siq ma'lumotlarini ko'ring. Ayrim belgilari demo yoki fuqaro xabari bo'lishi mumkin — safardan oldin tekshiring.",
     legal: "Qonun yoki huquqiy asosni izlash uchun Lex.uz rasmiy bazasini oching. Men qonun bo'yicha yuridik xulosa bermayman.",
     source: "Platforma katalogi",
@@ -92,8 +92,8 @@ const COPY: Record<Lang, Copy> = {
     lexSearch: "Lex.uz da qidirish",
     legalNote: "Huquqiy qaror qabul qilishdan oldin mutaxassis bilan maslahatlashing.",
     dataNote: "AI ulanganida savol mavzuni aniqlash uchun uzatiladi. Shaxsiy ma'lumot yubormang; katalogdagi ayrim yozuvlar demo.",
-    coordinatorReply: "Murojaatingiz koordinatorga uzatildi. (demo rejim)",
-    employeeReply: "Savolingiz mahalla xodimiga uzatildi. (demo rejim)",
+    coordinatorReply: "Demo javob: murojaat koordinatorga yuborilmadi.",
+    employeeReply: "Demo javob: savol mahalla xodimiga yuborilmadi.",
   },
   ru: {
     greeting: "Здравствуйте! Я помощник Mahalla AI. Какая помощь нужна? Выберите тему или напишите вопрос.",
@@ -108,7 +108,7 @@ const COPY: Record<Lang, Copy> = {
     benefit: "Заявление на детское пособие или материальную помощь можно подать через услугу №1017 на My.gov.uz. Решение принимает уполномоченное ведомство.",
     inson: "По социальным вопросам можно обратиться в центр «Инсон». Адреса и часы работы могут быть демонстрационными — проверьте их по официальному источнику перед визитом.",
     status: "Проверьте статус заявления в Baraka. Я не вижу данные личного заявления и не могу подтвердить его статус.",
-    neighbor: "Помощь соседей организуется через раздел «Yo'l-yo'lakay» и координатора. Не пишите точный адрес в чате.",
+    neighbor: "Раздел «Помощь по пути» работает в демо-режиме: запросы координатору не отправляются. Не пишите точный адрес в чате.",
     map: "На карте можно посмотреть учреждения, пандусы и препятствия. Часть отметок может быть демонстрационной или сообщённой жителями — проверьте данные перед поездкой.",
     legal: "Откройте официальную базу Lex.uz для поиска закона или правового основания. Я не даю юридических заключений.",
     source: "Каталог платформы",
@@ -124,8 +124,8 @@ const COPY: Record<Lang, Copy> = {
     lexSearch: "Искать на Lex.uz",
     legalNote: "Перед юридически значимым решением проконсультируйтесь со специалистом.",
     dataNote: "При подключённом AI вопрос передаётся для определения темы. Не отправляйте личные данные; часть каталога может быть демонстрационной.",
-    coordinatorReply: "Мурожаат координатору передан. (демо-режим)",
-    employeeReply: "Ваш вопрос передан сотруднику махалли. (демо-режим)",
+    coordinatorReply: "Демо-ответ: обращение координатору не отправлено.",
+    employeeReply: "Демо-ответ: вопрос сотруднику махалли не отправлен.",
   },
 };
 
@@ -336,18 +336,7 @@ export default function ChatThreadPage() {
                 {message.topics && message.topics.length > 0 && (
                   <div className="mt-2 space-y-2">
                     {message.topics.map((topic) => {
-                      if (topic === "legal_search") {
-                        return (
-                          <div key={topic} className="rounded-xl border border-brand-100 bg-white p-3">
-                            <p className="text-xs font-bold text-ink">{copy.lexTitle}</p>
-                            <p className="mt-1 text-[11px] leading-relaxed text-slate-500">{copy.lexDescription}</p>
-                            <a className="mt-2 inline-flex rounded-lg bg-brand-600 px-3 py-2 text-xs font-semibold text-white" href={buildLexSearchUrl(message.lexQuery ?? "", lang)} target="_blank" rel="noopener noreferrer">
-                              {copy.lexSearch} ↗
-                            </a>
-                            <p className="mt-1.5 text-[10px] text-slate-400">{copy.legalNote}</p>
-                          </div>
-                        );
-                      }
+                      if (topic === "legal_search") return null;
                       const serviceId = serviceIdForTopic(topic);
                       const service = serviceId ? SERVICES.find((item) => item.id === serviceId) : undefined;
                       if (!service) return null;
@@ -373,9 +362,9 @@ export default function ChatThreadPage() {
                             <Link className="rounded-lg bg-brand-600 px-3 py-2 text-xs font-semibold text-white" href={serviceHref(service)}>
                               {serviceActionLabel(service, copy)} ↗
                             </Link>
-                            <a className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-xs font-semibold text-brand-800" href={sourceUrl} target="_blank" rel="noopener noreferrer">
+                            {!lexSource && <a className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-xs font-semibold text-brand-800" href={sourceUrl} target="_blank" rel="noopener noreferrer">
                               {sourceLabel} ↗
-                            </a>
+                            </a>}
                           </div>
                         </div>
                       );

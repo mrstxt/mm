@@ -56,7 +56,7 @@ export default function RequestPage() {
       ) : (
         <form onSubmit={submit} className="card space-y-4 p-4">
           <div>
-            <label className="mb-1.5 block text-[13px] font-medium text-[#3c3c43]/55">
+            <label className="mb-1.5 block text-[13px] font-semibold text-[#636366]">
               {t("req.topic")}
             </label>
             <div className="grid grid-cols-2 gap-2">

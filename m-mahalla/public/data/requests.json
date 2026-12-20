@@ -1,0 +1,5 @@
+[
+  {"id":"r-pharmacy","help_kind":"pharmacy","author":"Demo","kind":{"uz":"Dorixonadan buyurtma olib kelish","ru":"Забрать заказ из аптеки"},"zone":{"uz":"Yangi shahar","ru":"Новый город"},"time":{"uz":"Bugun 18:00–20:00","ru":"Сегодня 18:00–20:00"},"point_id":"ph-1","baseMin":18,"viaMin":22},
+  {"id":"r-clothes","help_kind":"clothes","author":"Demo","kind":{"uz":"Kiyim topshirish","ru":"Передать одежду"},"zone":{"uz":"Bunyodkor","ru":"Бунёдкор"},"time":{"uz":"Ertaga 10:00–13:00","ru":"Завтра 10:00–13:00"},"point_id":"charity-1","baseMin":12,"viaMin":15},
+  {"id":"r-escort","help_kind":"companion","author":"Demo","kind":{"uz":"Poliklinikaga hamrohlik","ru":"Сопровождение в поликлинику"},"zone":{"uz":"Salar","ru":"Салар"},"time":{"uz":"Bugun 14:00–16:00","ru":"Сегодня 14:00–16:00"},"point_id":"clinic-1","baseMin":20,"viaMin":24}
+]

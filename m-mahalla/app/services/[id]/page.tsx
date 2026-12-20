@@ -7,7 +7,8 @@ import { BackLink, Shell } from "@/components/Shell";
 import { Mark } from "@/components/Logo";
 import { useI18n, bi, type DictKey } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
-import { SERVICES, EXECUTORS } from "@/lib/data";
+import { SERVICES, type Executor, type CatId } from "@/lib/data";
+import { useData, type DemoService } from "@/lib/open-data";
 import { haptic, useTelegram } from "@/lib/telegram";
 import { Icon } from "@/components/Icon";
 import { CAT_COLOR } from "@/lib/theme";
@@ -29,6 +30,8 @@ export default function ServiceDetailPage() {
   const { plan, togglePlan } = useApp();
   const { tg } = useTelegram();
   const [copied, setCopied] = useState(false);
+  const { data: demos } = useData<DemoService[]>("/data/services.json", []);
+  const executors: Executor[] = demos.map(e => ({id:e.id, cat:e.category as CatId, name:e.name, verified:e.is_verified, pro:e.is_pro, dist:`${e.distance_m} m`, free:e.availability, jobs:e.completed_jobs, resp:{uz:`~${e.response_min} daqiqa`,ru:`~${e.response_min} минут`}, rating:e.rating, priceFrom:e.min_price_uzs}));
 
   const s = SERVICES.find((x) => x.id === id);
 
@@ -93,12 +96,12 @@ export default function ServiceDetailPage() {
       {/* Ijrochilar — solishtirish (spec 4.1) */}
       <section className="mb-4">
         <h2 className="mb-2 px-1 text-[20px] font-bold tracking-[-0.02em] text-[#1c1c1e]">
-          {t("svc.executors")}
+          {t("svc.executors")} · {lang === "ru" ? "Демо-данные" : "Demo ma’lumot (pilot)"}
         </h2>
         <div className="space-y-3">
           {(() => {
-            const same = EXECUTORS.filter((e) => e.cat === s.cat);
-            const rest = EXECUTORS.filter((e) => e.cat !== s.cat);
+            const same = executors.filter((e) => e.cat === s.cat);
+            const rest = executors.filter((e) => e.cat !== s.cat);
             const list = [...same, ...rest].slice(0, 3);
             return list.map((e) => (
               <div key={e.id} className="card p-4">
@@ -186,14 +189,14 @@ export default function ServiceDetailPage() {
           <Field label={t("svc.docs")}>{bi(s.docs, lang)}</Field>
           <Field label={t("svc.cost")}>{bi(s.cost, lang)}</Field>
           <Field label={t("svc.source")}>
-            <a
+            {!s.sourceUrl.includes("lex.uz") && <a
               href={s.sourceUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="font-medium text-[#0f4c45] underline underline-offset-2"
             >
               {bi(s.source, lang)} ↗
-            </a>
+            </a>}
             <span className="mt-1 block text-[13px] text-[#3c3c43]/45">
               {t("svc.checked")}: {s.checked}
             </span>

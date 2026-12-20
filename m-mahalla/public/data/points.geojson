@@ -1,0 +1,155 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          69.2775,
+          41.314
+        ]
+      },
+      "properties": {
+        "id": "ph-1",
+        "name_uz": "Demo dorixona",
+        "name_ru": "Демо-аптека",
+        "category": "pharmacy",
+        "lat": 41.314,
+        "lng": 69.2775,
+        "has_ramp": false,
+        "working_hours": "Demo: 09:00–18:00",
+        "address": "Yashnobod (demo)",
+        "source": "Pilot field demo",
+        "verified": false,
+        "working_hours_ru": "Демо: 09:00–18:00",
+        "address_ru": "Яшнабад (демо)"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          69.2705,
+          41.3245
+        ]
+      },
+      "properties": {
+        "id": "clinic-1",
+        "name_uz": "Demo poliklinika",
+        "name_ru": "Демо-поликлиника",
+        "category": "clinic",
+        "lat": 41.3245,
+        "lng": 69.2705,
+        "has_ramp": true,
+        "working_hours": "Demo: 09:00–18:00",
+        "address": "Yashnobod (demo)",
+        "source": "Pilot field demo",
+        "verified": false,
+        "working_hours_ru": "Демо: 09:00–18:00",
+        "address_ru": "Яшнабад (демо)"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          69.2815,
+          41.3205
+        ]
+      },
+      "properties": {
+        "id": "kg-1",
+        "name_uz": "Demo bog‘cha",
+        "name_ru": "Демо-детский сад",
+        "category": "kindergarten",
+        "lat": 41.3205,
+        "lng": 69.2815,
+        "has_ramp": false,
+        "working_hours": "Demo: 09:00–18:00",
+        "address": "Yashnobod (demo)",
+        "source": "Pilot field demo",
+        "verified": false,
+        "working_hours_ru": "Демо: 09:00–18:00",
+        "address_ru": "Яшнабад (демо)"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          69.282,
+          41.318
+        ]
+      },
+      "properties": {
+        "id": "eco-plastic",
+        "name_uz": "Plastik yig‘ish (demo)",
+        "name_ru": "Сбор пластика (демо)",
+        "category": "eco",
+        "lat": 41.318,
+        "lng": 69.282,
+        "has_ramp": true,
+        "working_hours": "Demo: 09:00–18:00",
+        "address": "Yashnobod (demo)",
+        "source": "Pilot field demo",
+        "verified": false,
+        "working_hours_ru": "Демо: 09:00–18:00",
+        "address_ru": "Яшнабад (демо)"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          69.271,
+          41.316
+        ]
+      },
+      "properties": {
+        "id": "eco-paper",
+        "name_uz": "Qog‘oz yig‘ish (demo)",
+        "name_ru": "Сбор бумаги (демо)",
+        "category": "eco",
+        "lat": 41.316,
+        "lng": 69.271,
+        "has_ramp": false,
+        "working_hours": "Demo: 09:00–18:00",
+        "address": "Yashnobod (demo)",
+        "source": "Pilot field demo",
+        "verified": false,
+        "working_hours_ru": "Демо: 09:00–18:00",
+        "address_ru": "Яшнабад (демо)"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          69.279,
+          41.323
+        ]
+      },
+      "properties": {
+        "id": "charity-1",
+        "name_uz": "Kiyim yig‘ish (demo)",
+        "name_ru": "Сбор одежды (демо)",
+        "category": "charity",
+        "lat": 41.323,
+        "lng": 69.279,
+        "has_ramp": true,
+        "working_hours": "Demo: 09:00–18:00",
+        "address": "Yashnobod (demo)",
+        "source": "Pilot field demo",
+        "verified": false,
+        "working_hours_ru": "Демо: 09:00–18:00",
+        "address_ru": "Яшнабад (демо)"
+      }
+    }
+  ]
+}
