@@ -270,7 +270,7 @@ export default function ChatThreadPage() {
 
   if (!valid) {
     return (
-      <Shell>
+      <Shell showHeader={false}>
         <BackLink href="/chat" />
         <div className="card px-4 py-6 text-center text-sm text-slate-500">
           {t("chat.empty")}
@@ -283,7 +283,7 @@ export default function ChatThreadPage() {
   const sidShort = sid.split("-").pop() ?? sid;
 
   return (
-    <Shell>
+    <Shell showHeader={false}>
       <BackLink href="/chat" />
       <div className="mb-3 flex items-center gap-3">
         {id === "ai" ? (

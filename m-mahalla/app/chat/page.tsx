@@ -54,7 +54,7 @@ export default function ChatListPage() {
   const visibleItems = items.filter((item) => `${item.name} ${item.preview}`.toLocaleLowerCase().includes(normalizedQuery));
 
   return (
-    <Shell>
+    <Shell showHeader={false}>
       <section className="-mx-4 -mt-5 min-h-[calc(100dvh-68px)] bg-white px-4 pb-8 pt-5 sm:-mx-6 sm:px-6" aria-labelledby="chat-title">
         <div className="flex items-center justify-between gap-3">
           <div><h1 id="chat-title" className="text-[28px] font-bold tracking-[-0.03em] text-[#1c1c1e]">{t("nav.chat")}</h1><p className="mt-0.5 text-sm text-[#737b80]">{items.length} {ru ? "чата" : "ta suhbat"} · Demo</p></div>
