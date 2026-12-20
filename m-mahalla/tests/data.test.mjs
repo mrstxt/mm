@@ -9,7 +9,7 @@ test('Haversine is zero for identical points and approximately 111.2 km per degr
  assert.ok(Math.abs(haversineMetres([41, 69], [42, 70]) - haversineMetres([42, 70], [41, 69])) < 1e-6);
 });
 test('GeoJSON is internally consistent and honestly labelled', () => {
- const { type, features } = read('points.geojson'); assert.equal(type, 'FeatureCollection'); assert.ok(features.length);
+ const { type, features } = read('points.geojson'); assert.equal(type, 'FeatureCollection'); assert.ok(features.length >= 6);
  const ids=new Set(); const categories=new Set();
  for(const f of features){const p=f.properties; assert.equal(f.type,'Feature'); assert.equal(f.geometry.type,'Point'); assert.deepEqual(f.geometry.coordinates,[p.lng,p.lat]); assert.ok(!ids.has(p.id)); ids.add(p.id); categories.add(p.category); assert.equal(typeof p.has_ramp,'boolean'); assert.equal(p.verified,false); assert.equal(p.source,'Pilot field demo'); for(const k of ['name_uz','name_ru','working_hours','address']) assert.ok(p[k]);}
  assert.deepEqual([...categories].sort(),['charity','clinic','eco','kindergarten','pharmacy']);
@@ -19,4 +19,13 @@ test('service and request references exist; detour is derived from times',()=>{
  for(const s of read('services.json')){assert.ok(mahallas.has(s.mahalla_id)); assert.equal(s.is_demo,true); assert.equal(typeof s.distance_m,'number');}
  const requests=read('requests.json'); for(const r of requests) assert.ok(points.has(r.point_id));
  const clothes=requests.find(r=>r.help_kind==='clothes'); assert.equal(clothes.viaMin-clothes.baseMin,3);
+});
+
+test('service labels use consistent prices, locations and honest status', async () => {
+ const { servicePrice, serviceMahalla, serviceBadge } = await import('../lib/service-display.ts');
+ const [item] = read('services.json'); const mahallas = read('mahallas.json');
+ assert.equal(servicePrice(item.min_price_uzs, 'uz'), '50 000 so‘mdan');
+ assert.equal(serviceMahalla(item, mahallas, 'uz'), 'Yangi shahar');
+ assert.equal(serviceBadge(item, 'uz'), 'Demo');
+ assert.equal(serviceBadge({...item, is_demo: false, is_verified: false}, 'uz'), 'Tasdiqlanmagan');
 });

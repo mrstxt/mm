@@ -35,7 +35,7 @@ export default function HomePage() {
         <div><p className="text-xs font-semibold uppercase tracking-[.12em] text-[#687e76]">{ru ? "Всё рядом" : "Hammasi yaqin"}</p><h2 className="mt-1 text-[21px] font-bold tracking-tight text-[#183d34]">{ru ? "С чего начнём?" : "Nimadan boshlaymiz?"}</h2></div>
         <span className="pb-1 text-xs font-medium text-[#71847c]">03</span>
       </div>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      <div className="mt-3 grid gap-3 sm:grid-cols-3">
         {links.map((item) => (
           <Link href={item.href} key={item.href} className="card group flex min-h-[108px] items-center gap-4 p-4 transition hover:-translate-y-0.5 hover:shadow-md active:scale-[.99]">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl" style={{ background: item.color, color: item.ink }}><Icon name={item.icon} size={23} /></span>

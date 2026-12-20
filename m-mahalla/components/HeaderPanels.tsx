@@ -45,10 +45,9 @@ export function HeaderPanels({ panel, onClose }: { panel: Panel; onClose: () => 
 
   const entries = [
     { icon: "receipt", label: ru ? "Заявки" : "Arizalar", href: "/profile/section/requests" },
-    { icon: "wallet", label: ru ? "Платежи" : "To‘lovlar", action: "payments" as const },
-    { icon: "clock", label: ru ? "История платежей" : "To‘lovlar tarixi", action: "history" as const },
-    { icon: "family", label: ru ? "Моя семья" : "Mening oilam", href: "/profile/family" },
+    { icon: "list", label: ru ? "Сохранённые услуги" : "Saqlangan xizmatlar", href: "/profile/section/plan" },
     { icon: "settings", label: ru ? "Настройки" : "Sozlamalar", href: "/profile/section/settings" },
+    { icon: "info", label: ru ? "Поддержка" : "Yordam va Mahalla kabineti", href: "/profile/section/support" },
   ];
   const infoText = info === "logout"
     ? (ru ? "В этом демо нет входа в аккаунт, поэтому выйти пока нельзя. Данные на устройстве не удаляются." : "Bu demoda hisobga kirish mavjud emas, shuning uchun chiqish hozircha ishlamaydi. Qurilmadagi ma’lumotlar o‘chirilmaydi.")
@@ -73,7 +72,7 @@ export function HeaderPanels({ panel, onClose }: { panel: Panel; onClose: () => 
             <nav aria-label={ru ? "Разделы меню" : "Menyu bo‘limlari"} className="space-y-1">
               {entries.map(item => {
                 const content = <><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-[#31725e] shadow-sm"><Icon name={item.icon} size={19}/></span><span className="min-w-0 flex-1 text-left text-[15px] font-semibold text-[#29443b]">{item.label}</span><span className="text-xl font-normal text-[#a2b2aa]" aria-hidden>›</span></>;
-                return item.href ? <Link key={item.label} href={item.href} onClick={onClose} className="flex min-h-[56px] items-center gap-3 rounded-2xl px-2 transition hover:bg-[#eaf2ee]">{content}</Link> : <button key={item.label} type="button" onClick={() => setInfo(item.action ?? null)} className="flex min-h-[56px] w-full items-center gap-3 rounded-2xl px-2 transition hover:bg-[#eaf2ee]">{content}</button>;
+                return <Link key={item.label} href={item.href} onClick={onClose} className="flex min-h-[56px] items-center gap-3 rounded-2xl px-2 transition hover:bg-[#eaf2ee]">{content}</Link>;
               })}
             </nav>
             {info && <div role="status" className="mt-3 rounded-2xl border border-[#e7dbc3] bg-[#fffaf0] p-4 text-[13px] leading-relaxed text-[#705a35]"><strong className="mb-1 block">{info === "logout" ? (ru ? "Выход" : "Profildan chiqish") : info === "payments" ? (ru ? "Платежи" : "To‘lovlar") : (ru ? "История платежей" : "To‘lovlar tarixi")}</strong>{infoText}</div>}

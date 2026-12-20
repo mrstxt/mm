@@ -74,7 +74,7 @@ body {
   .card {
     @apply rounded-2xl bg-white;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 24px -16px rgba(0, 0, 0, 0.18);
-    border: 0.5px solid rgba(60, 60, 67, 0.12);
+    border: 1px solid rgba(60, 60, 67, 0.12);
   }
 
   .btn {
@@ -112,7 +112,7 @@ body {
 
   .chip {
     @apply inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-[13px] font-semibold;
-    min-height: 44px;
+    min-height: 48px;
   }
 
   /* iOS uslubidagi kichik yorliq (badge) */
@@ -192,6 +192,7 @@ body {
 .segmented > button {
   @apply rounded-[7px] px-3 py-1 text-[13px] font-semibold transition;
   color: rgba(60, 60, 67, 0.72);
+  min-height: 48px;
 }
 .segmented > button[aria-selected="true"] {
   background: #ffffff;
@@ -202,6 +203,7 @@ body {
 /* iOS switch */
 .ios-switch {
   @apply relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200;
+  appearance: none; -webkit-appearance: none; display: inline-block; border: 0; padding: 0; cursor: pointer; overflow: visible;
   background: rgba(120, 120, 128, 0.16);
 }
 .ios-switch[data-on="true"] {
@@ -221,6 +223,7 @@ body {
   outline: 3px solid #3b967e;
   outline-offset: 3px;
 }
+select.chip { padding-right: 32px; }
 select.ios-input {
   min-width: 0;
   padding-right: 2rem;

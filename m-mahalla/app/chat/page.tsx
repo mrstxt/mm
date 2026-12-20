@@ -23,6 +23,11 @@ export default function ChatListPage() {
   const { mahalla } = useApp();
   const { chats, hydrated, getSession, unreadOf } = useChats();
   const [mounted, setMounted] = useState(false);
+  const [groupLast, setGroupLast] = useState<{text:string;time:number} | null>(null);
+  useEffect(() => {
+    setGroupLast(null);
+    try { const messages = JSON.parse(localStorage.getItem(`mm.group.${mahalla.id}`) || "[]"); const last = Array.isArray(messages) ? messages[messages.length - 1] : null; if (last && typeof last.text === "string" && typeof last.time === "number") setGroupLast(last); } catch {}
+  }, [mahalla.id]);
   useEffect(() => setMounted(true), []);
 
   return (
@@ -31,12 +36,12 @@ export default function ChatListPage() {
       <h1 className="px-1 text-[28px] font-bold leading-tight tracking-[-0.02em] text-[#1c1c1e]">
         {t("nav.chat")}
       </h1>
-      <p className="mt-1.5 px-1 text-[14px] text-[#636366]">{t("chat.sub")}</p>
+      <p className="mt-1.5 px-1 text-[14px] text-[#636366]">{CHAT_IDS.length + 1} {lang === "ru" ? "чата" : "ta suhbat"}</p>
 
       <div className="mt-4 flex flex-col gap-2">
         <Link href="/chat/group" className="card flex items-center gap-3 px-4 py-4 hover:bg-[#fafafa]">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#288ac8] text-white"><Icon name="group" size={25}/></span>
-          <span className="min-w-0 flex-1"><span className="block truncate text-[16px] font-semibold text-[#1c1c1e]">{bi(mahalla.name,lang)} · {lang === "ru" ? "группа махалли" : "mahalla guruhi"}</span><span className="mt-0.5 block text-[13px] text-[#6e6e73]">{lang === "ru" ? "Демо · сообщения только на устройстве" : "Demo · xabarlar faqat shu qurilmada"}</span></span><span aria-hidden>›</span>
+          <span className="min-w-0 flex-1"><span className="block truncate text-[16px] font-semibold text-[#1c1c1e]">{bi(mahalla.name,lang)} · {lang === "ru" ? "группа махалли" : "mahalla guruhi"}</span><span className="mt-0.5 block truncate text-[13px] text-[#6e6e73]">Demo · {groupLast ? groupLast.text : (lang === "ru" ? "сообщения только на устройстве" : "xabarlar faqat shu qurilmada")}</span></span>{groupLast && <time className="text-xs text-[#6e6e73]">{formatTime(groupLast.time)}</time>}<span aria-hidden>›</span>
         </Link>
         {CHAT_IDS.map((id) => {
           const session = getSession(id);
@@ -61,7 +66,7 @@ export default function ChatListPage() {
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline gap-2">
                   <span className="truncate text-[16px] font-semibold text-[#1c1c1e]">
-                    {t(`chat.${id}`)}
+                    {t(`chat.${id}`)} <span className="text-xs font-medium text-[#8a7651]">· Demo</span>
                   </span>
                   {mounted && hydrated && last && (
                     <time className="ml-auto shrink-0 text-[12px] text-[#6e6e73]" suppressHydrationWarning>
