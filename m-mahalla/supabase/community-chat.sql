@@ -56,3 +56,9 @@ revoke all on function public.community_can_read(text,uuid,uuid), public.communi
 grant execute on function public.community_can_read(text,uuid,uuid), public.community_can_send(text,uuid) to authenticated;
 create policy "community message read" on public.community_messages for select to authenticated using (public.community_can_read(mahalla_id, sender_id, recipient_id));
 create policy "community message send" on public.community_messages for insert to authenticated with check (sender_id = auth.uid() and public.community_can_send(mahalla_id, recipient_id));
+
+-- Anonymous registrations do not confer access to SMS-authenticated chat.
+drop policy if exists "community requires verified login" on public.community_profiles;
+create policy "community requires verified login" on public.community_profiles as restrictive for all to authenticated using (coalesce((select auth.jwt()->>'is_anonymous')::boolean, true) = false) with check (coalesce((select auth.jwt()->>'is_anonymous')::boolean, true) = false);
+drop policy if exists "community requires verified login" on public.community_messages;
+create policy "community requires verified login" on public.community_messages as restrictive for all to authenticated using (coalesce((select auth.jwt()->>'is_anonymous')::boolean, true) = false) with check (coalesce((select auth.jwt()->>'is_anonymous')::boolean, true) = false);
