@@ -4,6 +4,7 @@ import "./globals.css";
 import { AppProvider } from "@/lib/store";
 import { I18nProvider } from "@/lib/i18n";
 import { ChatProvider } from "@/lib/chats";
+import { TelegramBootstrap } from "@/components/TelegramBootstrap";
 
 export const metadata: Metadata = {
   title: "Mening Mahallam — yordam doimo yoningizda",
@@ -43,6 +44,7 @@ export default function RootLayout({
           src="https://telegram.org/js/telegram-web-app.js"
           strategy="beforeInteractive"
         />
+        <TelegramBootstrap />
         <I18nProvider>
           <AppProvider>
             <ChatProvider>{children}</ChatProvider>

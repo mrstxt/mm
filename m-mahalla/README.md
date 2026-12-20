@@ -30,3 +30,15 @@ Xaritada kategoriya va pandus filtri, bosiladigan nuqtalar, ro‘yxat va GeoJSON
 ## Jamoa
 
 Jamoa a’zolari va rollari loyiha egasi tomonidan to‘ldiriladi (maksimal 3 kishi). Hech qanday shaxsiy yoki maxfiy kalit repozitoriyga kiritilmasligi kerak.
+
+## Telegram Mini App
+
+Ilova oddiy HTTPS veb-sayt sifatida ham, Telegram WebView ichida ham ishlaydi. Telegram SDK yuklangach Mini App `ready()` va `expand()` bilan ishga tushadi; brauzerda Telegram talab qilinmaydi. Mahalliy demo ma’lumotlar brauzer yoki Telegram WebView xotirasida alohida saqlanishi mumkin va ular avtomatik sinxronlanmaydi. Telegram profilidan ko‘rsatiladigan ma’lumot tasdiqlanmagan; undan autentifikatsiya yoki ruxsat berish uchun foydalanmang.
+
+Bot menyusidan ochish uchun:
+
+1. Vercel’dagi production deployment **READY** ekanini va uning ommaviy HTTPS manzilini tekshiring.
+2. Telegram’da @BotFather → `/mybots` → kerakli bot → **Bot Settings → Menu Button → Configure menu button** orqali tugma nomini va aynan shu HTTPS manzilni belgilang. Shu tugma Mini App’ni ochadi. Istasangiz @BotFather’dagi Main Mini App sozlamalarida ham shu URL’ni belgilang.
+3. Bot chatidagi menyu tugmasi orqali Telegram mobil ilovasida, keyin shu HTTPS manzil orqali telefon brauzerida ochib tekshiring.
+
+Bot tokenini kodga, repozitoriyga yoki chatga yozmang. Oshkor bo‘lgan tokenni @BotFather orqali darhol bekor qilib, yangisini oling. Bu loyiha botga `/start` javobini yuboruvchi serverni sozlamaydi; menyu tugmasi uchun bunday server shart emas. Telegram Mini App foydalanuvchisini keyinchalik autentifikatsiya qilish kerak bo‘lsa, `initData` serverda Telegram talablariga muvofiq tekshirilishi lozim.
