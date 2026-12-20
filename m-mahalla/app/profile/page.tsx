@@ -23,13 +23,8 @@ export default function ProfilePage() {
   }, [router]);
   const name = profile.fullName || [user?.first_name, user?.last_name].filter(Boolean).join(" ") || (ru ? "Гость" : "Mehmon");
   const rows = [
+    {icon:"person", title:ru?"Личные данные":"Shaxsiy ma’lumotlar", sub:ru?"Контакты и личные данные":"Aloqa va shaxsiy ma’lumotlar", href:"/profile/details"},
     {icon:"receipt", title:ru?"Мои заявления и отзывы":"Arizalarim va sharhlarim", sub:ru?"История и статус заявлений":"Arizalar tarixi va holati", href:"/profile/section/requests"},
-    {icon:"health", title:ru?"Моё здоровье":"Mening salomatligim", sub:ru?"Сведения о здоровье":"Salomatlikka oid ma’lumotlar", href:"/profile/section/health"},
-    {icon:"family", title:ru?"Моя семья":"Mening oilam", sub:ru?"Состав семьи":"Oila tarkibi", href:"/profile/family"},
-    {icon:"house", title:ru?"Мой дом":"Mening uyim", sub:ru?"Адреса":"Manzillar", href:"/profile/section/addresses"},
-    {icon:"briefcase", title:ru?"Трудовая деятельность":"Mehnat faoliyati", sub:ru?"История работы":"Mehnat tarixi", href:"/profile/section/employment"},
-    {icon:"car", title:ru?"Мой транспорт":"Mening avtotransportim", sub:ru?"Транспорт и услуги":"Transport va xizmatlar", href:"/profile/section/vehicle"},
-    {icon:"wallet", title:ru?"Мои финансы":"Moliyam", sub:ru?"Пенсия, зарплата и накопления":"Pensiya, maosh va jamg‘arishlar", href:"/profile/section/finance"},
     {icon:"list", title:ru?"Сохранённые услуги":"Saqlangan xizmatlar", sub:ru?"Ваш план услуг":"Xizmatlar rejangiz", href:"/profile/section/plan"},
     {icon:"settings", title:ru?"Настройки":"Sozlamalar", sub:ru?"Махалля, язык и доступность":"Mahalla, til va qulaylik", href:"/profile/section/settings"},
     {icon:"info", title:ru?"Поддержка":"Yordam", sub:ru?"Помощь и кабинет":"Yordam va kabinet", href:"/profile/section/support"},
@@ -47,6 +42,6 @@ export default function ProfilePage() {
       const cls="flex min-h-[82px] w-full items-center gap-4 border-b border-[#eaf0ec] py-4 text-left last:border-0 hover:bg-[#f5faf7]";
       return <Link key={row.title} className={cls} href={row.href}>{content}</Link>;
     })}</nav>
-    <div className="px-4 pb-5"><Link href="/profile/details" className="text-sm font-semibold text-[#176b59]">{ru?"Личные данные →":"Shaxsiy ma’lumotlar →"}</Link></div>
+
   </div></Shell>;
 }

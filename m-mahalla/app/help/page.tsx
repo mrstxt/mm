@@ -25,7 +25,7 @@ function StepBar({ step }: { step: number }) {
           <span
             className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-extrabold ${
               i < step
-                ? "text-white"
+                ? "bg-[#16a34a] text-white"
                 : i === step
                   ? "bg-[#0f4c45] text-white ring-4 ring-[#0f4c45]/15"
                   : "bg-[rgba(118,118,128,.12)] text-[#3c3c43]/35"
@@ -33,7 +33,7 @@ function StepBar({ step }: { step: number }) {
           >
             {i < step ? <Icon name="check" size={14} strokeWidth={2.6} /> : i + 1}
           </span>
-          <span className="hidden text-[10px] font-semibold text-[#3c3c43]/45 sm:block">
+          <span className="text-[11px] font-semibold text-[#536a60]">
             {t(k)}
           </span>
         </li>
@@ -73,7 +73,7 @@ function HelpPageInner() {
 
   return (
     <Shell>
-      <BackLink />
+      {step === 0 && <BackLink />}
       <p className="mb-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{lang === "ru" ? "Демо: заявка никуда не отправляется, координатор не подключён." : "Demo: ariza yuborilmaydi, koordinator ulanmagan."}</p>
 
       <div className="mb-1 flex items-center justify-between gap-2 px-1">
@@ -101,16 +101,14 @@ function HelpPageInner() {
               <label className="mb-1.5 block text-[13px] font-semibold text-[#636366]">
                 {t("help.type")}
               </label>
-              <div className="grid grid-cols-2 gap-2">
-                {HELP_KINDS.map((k, i) => {
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {HELP_KINDS.map((k) => {
                   const col = HELP_KIND_COLOR[k.id] ?? { ink: "#0f4c45", soft: "rgba(15,76,69,.1)" };
                   const on = kind === k.id;
                   return (
                   <button
                     key={k.id}
-                    className={`flex min-h-[48px] items-center gap-2 rounded-xl border px-3 py-3 text-left text-sm font-semibold ${
-                      i === HELP_KINDS.length - 1 ? "col-span-2" : ""
-                    } ${on ? "" : "bg-white"}`}
+                    className={`flex min-h-[48px] items-center gap-2 rounded-xl border px-3 py-3 text-left text-sm font-semibold ${on ? "" : "bg-white"}`}
                     style={
                       on
                         ? { borderColor: col.ink, background: col.soft, color: col.ink }
@@ -134,7 +132,7 @@ function HelpPageInner() {
               ))}
             </ul>
             <p className="flex items-start gap-1.5 rounded-xl px-3 py-2 text-[13px] text-[#0f4c45]" style={{ background: "rgba(15,76,69,.08)" }}>
-              <span className="inline-flex items-center gap-1.5"><Icon name="lock" size={14} /> {t("help.details")} — {t("help.privacy")}</span>
+              <span className="inline-flex items-center gap-1.5"><Icon name="lock" size={14} /> {lang === "ru" ? "Демо: адрес и данные о здоровье не отправляются координатору." : "Demo: manzil va sog‘liq tafsilotlari yuborilmaydi, koordinator ulanmagan."}</span>
             </p>
           </div>
         )}
@@ -188,7 +186,7 @@ function HelpPageInner() {
               </div>
             </div>
             <p className="flex items-start gap-1.5 rounded-xl px-3 py-2 text-[13px] text-[#0f4c45]" style={{ background: "rgba(15,76,69,.08)" }}>
-              <span className="inline-flex items-center gap-1.5"><Icon name="lock" size={14} /> {t("help.details")} — {t("help.privacy")}</span>
+              <span className="inline-flex items-center gap-1.5"><Icon name="lock" size={14} /> {lang === "ru" ? "Демо: адрес и данные о здоровье не отправляются координатору." : "Demo: manzil va sog‘liq tafsilotlari yuborilmaydi, koordinator ulanmagan."}</span>
             </p>
           </div>
         )}
@@ -244,7 +242,7 @@ function HelpPageInner() {
             <p className="flex items-start gap-2 text-[13px] text-[#3c3c43]/55">
               <span className="mt-px shrink-0" aria-hidden><Icon name="lock" size={14} /></span>
               <span>
-                {t("help.transfer")} — {t("help.minDetails")}
+                {lang === "ru" ? "Демо: данные никуда не передаются." : "Demo: ma’lumotlar hech qayerga yuborilmaydi."}
               </span>
             </p>
             <button
@@ -297,9 +295,9 @@ function HelpPageInner() {
 
       {/* Navigatsiya */}
       <div className="mt-4 flex gap-2">
-        <button className="btn-ghost flex-1" onClick={back} disabled={step === 0}>
+        {step > 0 && <button className="btn-ghost flex-1" onClick={back}>
           ‹ {t("common.back")}
-        </button>
+        </button>}
         {step < STEPS.length - 1 ? (
           <button className="btn-primary flex-[2]" onClick={next}>
             {t("common.next")} ›

@@ -74,7 +74,7 @@ export function Onboarding() {
       {/* O'tkazib yuborish — doim yuqorida */}
       <div className="flex justify-end px-4 pt-4 safe-top">
         <button
-          className="rounded-full px-3 py-2 text-[15px] font-medium text-[#636366] transition active:opacity-60"
+          className="min-h-12 rounded-full px-3 py-2 text-[15px] font-medium text-[#636366] transition active:opacity-60"
           onClick={finish}
         >
           {t("ob.skip")}

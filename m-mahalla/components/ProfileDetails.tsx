@@ -40,7 +40,7 @@ export function ProfileDetails() {
     <div className="mb-5 flex flex-col items-center px-3 pt-2 text-center">
       <div className="grid h-28 w-28 place-items-center overflow-hidden rounded-full border-[5px] border-white bg-[#176b59] text-4xl font-bold text-white shadow-md">{user?.photo_url ? <img src={user.photo_url} alt="" className="h-full w-full object-cover"/> : name.charAt(0).toUpperCase()}</div>
       <h2 className="mt-3 text-[20px] font-bold leading-tight tracking-tight text-[#173e35]">{name}</h2>
-      <button type="button" onClick={() => { setDraft(profile); setEditing(!editing); }} className="mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#e1f0e7] px-4 text-[13px] font-semibold text-[#176b59]"><Icon name="pencil" size={14}/>{editing ? (ru ? "Отменить" : "Bekor qilish") : (ru ? "Редактировать" : "Tahrirlash")}</button>
+      <button type="button" onClick={() => { setDraft(profile); setEditing(!editing); }} className="mt-2 inline-flex min-h-12 items-center gap-1.5 rounded-full bg-[#e1f0e7] px-4 text-[13px] font-semibold text-[#176b59]"><Icon name="pencil" size={14}/>{editing ? (ru ? "Отменить" : "Bekor qilish") : (ru ? "Редактировать" : "Tahrirlash")}</button>
     </div>
     {editing ? <form className="card mb-3 space-y-3 p-4" onSubmit={e => {e.preventDefault(); setProfile({...draft, ...Object.fromEntries(Object.entries(draft).map(([k,v])=>[k,v.trim()]))}); setEditing(false);}}>
       <p className="rounded-xl bg-[#fff8e8] p-3 text-[13px] leading-relaxed text-[#795e2d]">{ru ? "Данные сохраняются только на этом устройстве и не подтверждаются. Не вводите паспортные данные." : "Ma’lumotlar faqat shu qurilmada saqlanadi va tasdiqlanmaydi. Pasport ma’lumotlarini kiritmang."}</p>

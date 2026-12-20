@@ -43,10 +43,10 @@ export function Header() {
         <div className="safe-top bg-[#f2f2f7]">
           <div className="mx-auto grid h-[68px] max-w-3xl grid-cols-[48px_1fr_48px] items-center gap-2 px-4 sm:px-6">
             <button type="button" onClick={() => setPanel("menu")} aria-label={ru ? "Открыть меню" : "Menyuni ochish"} aria-haspopup="dialog" aria-expanded={panel === "menu"}
-              className="grid h-11 w-11 place-items-center rounded-2xl border border-[#e1e5e3] bg-transparent text-[#244b3e] transition hover:bg-[#eef6f1] active:scale-95"><Icon name="menu" size={22}/></button>
+              className="grid h-12 w-12 place-items-center rounded-2xl border border-[#e1e5e3] bg-transparent text-[#244b3e] transition hover:bg-[#eef6f1] active:scale-95"><Icon name="menu" size={22}/></button>
             <Link href="/" className="mx-auto flex max-w-full items-center justify-center active:opacity-70" aria-label="Mening Mahallam"><LogoInline height={32}/></Link>
             <button type="button" onClick={() => setPanel("notifications")} aria-label={ru ? "Уведомления" : "Bildirishnomalar"} aria-haspopup="dialog" aria-expanded={panel === "notifications"}
-              className="grid h-11 w-11 place-items-center rounded-2xl border border-[#e1e5e3] bg-transparent text-[#244b3e] transition hover:bg-[#eef6f1] active:scale-95"><Icon name="bell" size={21}/></button>
+              className="grid h-12 w-12 place-items-center rounded-2xl border border-[#e1e5e3] bg-transparent text-[#244b3e] transition hover:bg-[#eef6f1] active:scale-95"><Icon name="bell" size={21}/></button>
           </div>
         </div>
       </header>

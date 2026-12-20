@@ -8,7 +8,7 @@ import { ChatProvider } from "@/lib/chats";
 export const metadata: Metadata = {
   title: "Mening Mahallam — yordam doimo yoningizda",
   description:
-    "Mahalla ijtimoiy platformasi: xizmatlar katalogi, chetlanadigan yo'llar, qo'shni yordami va mahalla xabarlari. Open Data Challenge 2026.",
+    "Mahalla ijtimoiy platformasi: xizmatlar katalogi, chetlanadigan yo‘llar, qo‘shni yordami va mahalla xabarlari. Open Data Challenge 2026.",
   manifest: "/manifest.webmanifest",
   applicationName: "Mening Mahallam",
   icons: {

@@ -224,7 +224,7 @@ export function ProfileSections({ section }: { section: ProfileSection }) {
       {section === "settings" && <>
       {/* ——— Sozlamalar ——— */}
       <div id="settings" className="scroll-mt-36">
-      <GroupTitle>{t("profile.settings")}</GroupTitle>
+
       <Group>
         <MahallaPicker />
         <label className="flex cursor-pointer items-center gap-3 border-b border-[#3c3c43]/10 px-4 py-3.5">
@@ -274,7 +274,7 @@ export function ProfileSections({ section }: { section: ProfileSection }) {
       </>}
       {section === "support" && <>
       {/* ——— Yordam ——— */}
-      <GroupTitle>{t("profile.support")}</GroupTitle>
+
 
       <Link
         href="/cabinet"
