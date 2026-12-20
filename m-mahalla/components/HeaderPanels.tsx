@@ -7,6 +7,7 @@ import { Icon } from "@/components/Icon";
 import { Mark } from "@/components/Logo";
 import { useI18n } from "@/lib/i18n";
 import { useTelegram } from "@/lib/telegram";
+import { useApp } from "@/lib/store";
 
 type Panel = "menu" | "notifications" | null;
 type Info = "payments" | "history" | "logout" | null;
@@ -15,9 +16,10 @@ export function HeaderPanels({ panel, onClose }: { panel: Panel; onClose: () => 
   const { lang } = useI18n();
   const ru = lang === "ru";
   const { user } = useTelegram();
+  const { profile } = useApp();
   const ref = useRef<HTMLDivElement>(null);
   const [info, setInfo] = useState<Info>(null);
-  const name = [user?.first_name, user?.last_name].filter(Boolean).join(" ") || (ru ? "Гость" : "Mehmon");
+  const name = profile.fullName || [user?.first_name, user?.last_name].filter(Boolean).join(" ") || (ru ? "Гость" : "Mehmon");
 
   useEffect(() => {
     if (!panel) return;
@@ -62,8 +64,8 @@ export function HeaderPanels({ panel, onClose }: { panel: Panel; onClose: () => 
           <div className="border-b border-[#e7eeeb] bg-white px-5 pb-5 pt-[max(20px,env(safe-area-inset-top))]">
             <div className="mb-6 flex items-center justify-between"><span className="flex items-center gap-2.5"><Mark size={28}/><span className="text-[15px] font-bold tracking-tight text-[#1d3b35]">Mening Mahallam</span></span><button data-panel-close onClick={onClose} className="grid h-10 w-10 place-items-center rounded-full bg-[#f2f5f3] text-[#486158]" aria-label={ru ? "Закрыть меню" : "Menyuni yopish"}><Icon name="close" size={20}/></button></div>
             <Link href="/profile" onClick={onClose} className="flex items-center gap-3 rounded-2xl bg-[#edf5f1] p-3.5 transition hover:bg-[#e5f1eb]">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#176b59] text-lg font-bold text-white">{name.charAt(0).toUpperCase()}</span>
-              <span className="min-w-0 flex-1"><strong className="block truncate text-[16px] text-[#163c33]">{name}</strong><span className="mt-0.5 block text-[13px] text-[#71847b]">{ru ? "Номер телефона не указан" : "Telefon raqami ko‘rsatilmagan"}</span></span><span className="text-xl text-[#83a095]" aria-hidden>›</span>
+              <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-full border-[3px] border-[#b8d7c7] bg-[#176b59] text-lg font-bold text-white">{user?.photo_url ? <img src={user.photo_url} alt="" className="h-full w-full object-cover" /> : name.charAt(0).toUpperCase()}</span>
+              <span className="min-w-0 flex-1"><strong className="block truncate text-[16px] text-[#163c33]">{name}</strong><span className="mt-0.5 block truncate text-[13px] text-[#71847b]">{profile.phone || (ru ? "Номер телефона не указан" : "Telefon raqami ko‘rsatilmagan")}</span></span><span className="text-xl text-[#83a095]" aria-hidden>›</span>
             </Link>
           </div>
           <div className="flex-1 px-4 py-5">
