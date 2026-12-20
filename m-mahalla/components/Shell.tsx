@@ -104,18 +104,18 @@ export function BottomNav() {
   );
 }
 
-export function Shell({ children }: { children: React.ReactNode }) {
+export function Shell({ children, showBottomNav = true }: { children: React.ReactNode; showBottomNav?: boolean }) {
   return (
     <div className="mx-auto flex min-h-dvh max-w-3xl flex-col">
       <Onboarding />
       <Header />
       <main
         className="min-w-0 flex-1 px-4 pt-5 sm:px-6"
-        style={{ paddingBottom: "calc(96px + env(safe-area-inset-bottom, 0px))" }}
+        style={{ paddingBottom: showBottomNav ? "calc(96px + env(safe-area-inset-bottom, 0px))" : "calc(24px + env(safe-area-inset-bottom, 0px))" }}
       >
         {children}
       </main>
-      <BottomNav />
+      {showBottomNav && <BottomNav />}
     </div>
   );
 }
