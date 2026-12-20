@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CHAT_IDS, useChats, type ChatId } from "@/lib/chats";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, bi } from "@/lib/i18n";
+import { useApp } from "@/lib/store";
+import { Icon } from "@/components/Icon";
 import { Shell } from "@/components/Shell";
 
 const ICON: Record<ChatId, { glyph: string; from: string; to: string }> = {
@@ -18,7 +20,8 @@ function formatTime(ts: number): string {
 }
 
 export default function ChatListPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const { mahalla } = useApp();
   const router = useRouter();
   const { chats, hydrated, getSession, unreadOf } = useChats();
   const [mounted, setMounted] = useState(false);
@@ -32,7 +35,11 @@ export default function ChatListPage() {
       </h1>
       <p className="mt-1.5 px-1 text-[14px] text-[#636366]">{t("chat.sub")}</p>
 
-      <div className="mt-4 flex flex-col gap-3">
+      <div className="mt-4 flex flex-col gap-2">
+        <Link href="/chat/group" className="card flex items-center gap-3 px-4 py-4 hover:bg-[#fafafa]">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#288ac8] text-white"><Icon name="group" size={25}/></span>
+          <span className="min-w-0 flex-1"><span className="block truncate text-[16px] font-semibold text-[#1c1c1e]">{bi(mahalla.name,lang)} · {lang === "ru" ? "группа махалли" : "mahalla guruhi"}</span><span className="mt-0.5 block text-[13px] text-[#6e6e73]">{lang === "ru" ? "Демо · сообщения только на устройстве" : "Demo · xabarlar faqat shu qurilmada"}</span></span><span aria-hidden>›</span>
+        </Link>
         {CHAT_IDS.map((id) => {
           const session = getSession(id);
           const msgs = session.messages;

@@ -20,8 +20,8 @@ export function useTelegram(): { tg: TG | null; user: any | null; isTG: boolean 
         try {
           t.ready();
           t.expand();
-          t.setHeaderColor?.("#ffffff");
-          t.setBackgroundColor?.("#f2f7fb");
+          t.setHeaderColor?.("#f2f2f7");
+          t.setBackgroundColor?.("#f2f2f7");
         } catch {}
         setTg(t);
       } else if (++tries < 20) {

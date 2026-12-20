@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { Shell } from "@/components/Shell";
 import { Icon } from "@/components/Icon";
@@ -29,11 +30,12 @@ export default function ServicesPage() {
       {loading && <p className="card p-4 text-sm text-slate-600" role="status">{ru ? "Загрузка…" : "Yuklanmoqda…"}</p>}
       {error && <p className="card p-4 text-sm text-red-700" role="alert">{ru ? "Не удалось загрузить данные." : "Ma’lumotlarni yuklab bo‘lmadi."}</p>}
       <div className="grid gap-3 sm:grid-cols-2">{items.map(s => (
-        <article className="card p-4" key={s.id}>
+        <Link href={`/services/neighbor/${encodeURIComponent(s.id)}`} className="card block p-4 transition hover:bg-[#f8fcfa] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#176b59]" key={s.id}>
           <div className="flex items-start gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#e5f2ec] text-sm font-bold text-[#246d59]">{s.name.split(" ").map(part=>part[0]).join("").slice(0,2)}</span><div className="min-w-0 flex-1"><h2 className="break-words font-bold text-[#173e35]">{s.name}</h2><p className="mt-0.5 text-[13px] text-[#687b72]">{roles[s.role] ? bi(roles[s.role],lang) : s.role} · {s.mahalla_id===mahalla.id ? bi(mahalla.name,lang) : (ru ? "другой район" : "boshqa mahalla")}</p></div><span className="shrink-0 rounded-full bg-[#fff5df] px-2.5 py-1 text-[11px] font-semibold text-[#89601d]">{ru ? "Демо" : "Demo"}</span></div>
           <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2 rounded-xl bg-[#f5f8f6] p-3 text-[13px] text-[#455b52]"><p><span className="text-[#c38827]">★</span> {s.rating} · {s.completed_jobs} {ru ? "заказов" : "ish"}</p><p>{s.distance_m} {ru ? "м" : "m"}</p><p>{ru ? "Ответ" : "Javob"}: ~{s.response_min} {ru ? "мин" : "daqiqa"}</p><p className="font-semibold text-[#173e35]">{ru ? "От" : "Dan"} {s.min_price_uzs.toLocaleString("ru-RU")} {ru ? "сум" : "so‘m"}</p></div>
           <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-[#28745d]"><span className="h-1.5 w-1.5 rounded-full bg-[#39a376]" />{bi(s.availability,lang)}</p>
-        </article>
+          <p className="mt-3 text-right text-xs font-semibold text-[#28745d]">{ru ? "Подробнее →" : "Batafsil →"}</p>
+        </Link>
       ))}</div>
       {!loading && !error && items.length===0 && <p className="card p-6 text-center text-sm text-slate-600">{ru ? "Ничего не найдено." : "Hech narsa topilmadi."}</p>}
     </Shell>
