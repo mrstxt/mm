@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Shell } from "@/components/Shell";
+import { MahallaPicker } from "@/components/MahallaPicker";
 import { Mark } from "@/components/Logo";
 import { useI18n, bi, type Lang } from "@/lib/i18n";
 import { useApp, type TrustLevel } from "@/lib/store";
@@ -291,6 +292,7 @@ export default function ProfilePage() {
       <div id="settings" className="scroll-mt-36">
       <GroupTitle>{t("profile.settings")}</GroupTitle>
       <Group>
+        <MahallaPicker />
         <label className="flex cursor-pointer items-center gap-3 border-b border-[#3c3c43]/10 px-4 py-3.5">
           <span className="flex w-[26px] justify-center text-[#1c1c1e]" aria-hidden>
             <Icon name="list" size={21} />
