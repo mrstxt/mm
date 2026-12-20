@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CHAT_IDS, useChats, type ChatId } from "@/lib/chats";
 import { useI18n, bi } from "@/lib/i18n";
@@ -22,7 +21,6 @@ function formatTime(ts: number): string {
 export default function ChatListPage() {
   const { t, lang } = useI18n();
   const { mahalla } = useApp();
-  const router = useRouter();
   const { chats, hydrated, getSession, unreadOf } = useChats();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -52,7 +50,6 @@ export default function ChatListPage() {
               href={`/chat/${id}`}
               aria-label={`chat-${id}`}
               className="card flex items-center gap-3 px-4 py-4 no-underline hover:bg-[#fafafa]"
-              onClick={() => router.push(`/chat/${id}`)}
             >
               <span
                 aria-hidden

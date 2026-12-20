@@ -73,7 +73,9 @@ function Row({
   );
 }
 
-export function ProfileSections() {
+export type ProfileSection = "plan" | "requests" | "addresses" | "settings" | "support";
+
+export function ProfileSections({ section }: { section: ProfileSection }) {
   const { t, lang, setLang } = useI18n();
   const { plan, requests, addresses, addAddress, bigText, setBigText } = useApp();
   const { tg } = useTelegram();
@@ -82,6 +84,7 @@ export function ProfileSections() {
 
   return (
     <>
+      {section === "plan" && <>
       {/* ——— Hisob ——— */}
       <GroupTitle>{t("profile.account")}</GroupTitle>
 
@@ -96,11 +99,11 @@ export function ProfileSections() {
             </span>
           </span>
           <Link
-            href="/request"
+            href="/services"
             className="text-[15px] font-semibold text-[#0f4c45] active:opacity-60"
             onClick={() => haptic(tg)}
           >
-            {t("common.add")}
+            {lang === "ru" ? "Услуги" : "Xizmatlar"}
           </Link>
         </div>
         {plan.length === 0 ? (
@@ -134,6 +137,8 @@ export function ProfileSections() {
         )}
       </Group>
 
+      </>}
+      {section === "requests" && <>
       {/* Arizalar */}
       <div id="requests" className="scroll-mt-36">
       <Group>
@@ -172,6 +177,8 @@ export function ProfileSections() {
 
       </div>
 
+      </>}
+      {section === "addresses" && <>
       {/* Manzillar */}
       <div id="addresses" className="scroll-mt-36"><Group>
         <div className="flex items-center gap-3 border-b border-[#3c3c43]/10 px-4 py-3.5">
@@ -203,15 +210,18 @@ export function ProfileSections() {
             value={addr}
             onChange={(e) => setAddr(e.target.value)}
             placeholder={t("profile.addAddress")}
+            aria-label={t("profile.addAddress")}
             className="ios-input flex-1"
           />
-          <button className="btn-primary px-4 py-2.5 text-[14px]">
+          <button className="btn-primary px-4 py-2.5 text-[14px]" aria-label={t("common.save")}>
             {saved ? <Icon name="check" size={16} strokeWidth={2.6} /> : t("common.save")}
           </button>
         </form>
       </Group>
 
       </div>
+      </>}
+      {section === "settings" && <>
       {/* ——— Sozlamalar ——— */}
       <div id="settings" className="scroll-mt-36">
       <GroupTitle>{t("profile.settings")}</GroupTitle>
@@ -255,13 +265,14 @@ export function ProfileSections() {
           <span className="flex-1 text-[16px] tracking-[-0.01em] text-[#1c1c1e]">
             {t("profile.voice")}
           </span>
-          <span className="text-[15px] text-[#3c3c43]/40">{t("common.optional")}</span>
-          <Chevron />
+          <span className="text-[13px] text-[#636366]">{lang === "ru" ? "Не подключено" : "Ulanmagan"}</span>
         </div>
       </Group>
 
       </div>
 
+      </>}
+      {section === "support" && <>
       {/* ——— Yordam ——— */}
       <GroupTitle>{t("profile.support")}</GroupTitle>
 
@@ -287,6 +298,7 @@ export function ProfileSections() {
       </Group>
 
       <p className="text-center text-[11px] text-[#3c3c43]/40">{t("common.demo")}</p>
+      </>}
     </>
   );
 }

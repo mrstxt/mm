@@ -45,7 +45,7 @@ export default function RequestPage() {
             {number}
           </p>
           <div className="mt-5 grid gap-2">
-            <Link href="/profile" className="btn-primary">
+            <Link href="/profile/section/requests" className="btn-primary">
               {t("profile.requests")}
             </Link>
             <button className="btn-ghost" onClick={() => setNumber(null)}>
