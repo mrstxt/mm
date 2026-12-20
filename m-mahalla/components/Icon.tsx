@@ -9,6 +9,7 @@ import React from "react";
 const PATHS: Record<string, string> = {
   /* — navigatsiya va umumiy — */
   apps: `<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>`,
+  image: `<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="8.5" cy="9" r="1.4"/><path d="m4.5 17 4.5-4 3.2 2.6 3.2-3.7 4.1 5.1"/>`,
   menu: `<path d="M4 7h16M4 12h16M4 17h16"/>`,
   close: `<path d="M6 6l12 12M18 6 6 18"/>`,
   wallet: `<rect x="3.5" y="6" width="17" height="13" rx="3"/><path d="M3.5 9h17M15.5 14h2"/>`,
