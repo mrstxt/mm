@@ -52,7 +52,7 @@ const dict = {
   ],
   "ob.2.title": ["Ijrochilarni solishtiring", "Сравните исполнителей"],
   "ob.2.sub": [
-    "Narx, masofa, reyting va javob tezligini yonma-yon ko‘ring.",
+    "Masofa, reyting va javob tezligini yonma-yon ko‘ring.",
     "Сравните цену, расстояние и время ответа",
   ],
   "ob.3.title": ["Ochiq va xavfsiz muhit", "Демонстрационные данные"],

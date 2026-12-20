@@ -1,6 +1,9 @@
 import { neon } from "@neondatabase/serverless";
-import { createHash } from "node:crypto";
-import { NextRequest, NextResponse } from "next/server";
+import { createHash, randomBytes } from "node:crypto";
+import { after, NextRequest, NextResponse } from "next/server";
+import * as webpush from "web-push";
+import { isSafePushEndpoint, isPushKey } from "@/lib/push-validation";
+import { validateMedia, MEDIA_LIMIT } from "@/lib/media-validation";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -40,6 +43,18 @@ async function context(req: NextRequest) {
         PRIMARY KEY (message_id, reader_id)
       )`;
       await sql`CREATE INDEX IF NOT EXISTS mm_community_reads_reader ON mm_community_reads (reader_id, message_id)`;
+      await sql`CREATE TABLE IF NOT EXISTS mm_push_subscriptions (
+        endpoint text PRIMARY KEY, user_id uuid NOT NULL, p256dh text NOT NULL, auth text NOT NULL, updated_at timestamptz NOT NULL DEFAULT now()
+      )`;
+      await sql`CREATE INDEX IF NOT EXISTS mm_push_user ON mm_push_subscriptions(user_id)`;
+      await sql`CREATE TABLE IF NOT EXISTS mm_telegram_links (user_id uuid PRIMARY KEY, chat_id text NOT NULL UNIQUE)`;
+      await sql`CREATE TABLE IF NOT EXISTS mm_telegram_pairings (token_hash text PRIMARY KEY, user_id uuid NOT NULL, expires_at timestamptz NOT NULL)`;
+      await sql`CREATE TABLE IF NOT EXISTS mm_community_media (
+        message_id bigint PRIMARY KEY REFERENCES mm_community_messages(id) ON DELETE CASCADE,
+        kind text NOT NULL CHECK (kind IN ('image', 'audio')),
+        mime text NOT NULL,
+        bytes bytea NOT NULL CHECK (octet_length(bytes) <= 524288)
+      )`;
     })().catch(error => { schemaReady = null; throw error; });
   }
   await schemaReady;
@@ -47,6 +62,40 @@ async function context(req: NextRequest) {
   await sql`UPDATE mm_pilot_registrations SET group_seen = 0, group_seen_mahalla = mahalla_id WHERE session_hash = ${hash} AND group_seen_mahalla <> mahalla_id`;
   const [me] = await sql`SELECT public_id::text AS id, full_name, mahalla_id, community_consent FROM mm_pilot_registrations WHERE session_hash = ${hash}`;
   return me ? { sql, me, hash } : null;
+}
+// Notification payloads intentionally omit names and message contents.
+async function notifyRecipients(ctx: NonNullable<Awaited<ReturnType<typeof context>>>, peer: string) {
+  const { sql, me } = ctx;
+  try {
+    const receivers = peer === "group"
+      ? await sql`SELECT public_id::text AS id FROM mm_pilot_registrations WHERE mahalla_id = ${me.mahalla_id} AND community_consent = true AND public_id <> ${me.id}::uuid`
+      : await sql`SELECT public_id::text AS id FROM mm_pilot_registrations WHERE mahalla_id = ${me.mahalla_id} AND community_consent = true AND public_id = ${peer}::uuid AND public_id <> ${me.id}::uuid`;
+    const vapidPublic = process.env.VAPID_PUBLIC_KEY, vapidPrivate = process.env.VAPID_PRIVATE_KEY;
+    const botToken = process.env.TELEGRAM_BOT_TOKEN;
+    if (vapidPublic && vapidPrivate) webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:admin@example.com", vapidPublic, vapidPrivate);
+    // Small pilot: do not fan out unbounded concurrent requests.
+    for (const receiver of receivers) {
+      const userId = receiver.id as string;
+      if (vapidPublic && vapidPrivate) {
+        const subs = await sql`SELECT endpoint, p256dh, auth FROM mm_push_subscriptions WHERE user_id = ${userId}::uuid`;
+        for (const sub of subs) {
+          if (!isSafePushEndpoint(sub.endpoint)) continue;
+          try {
+            await webpush.sendNotification({ endpoint: sub.endpoint as string, keys: { p256dh: sub.p256dh as string, auth: sub.auth as string } }, JSON.stringify({ title: "Mening Mahallam", body: peer === "group" ? "Mahalla guruhida yangi xabar" : "Sizga yangi xabar keldi", url: peer === "group" ? "/chat/community?open=group" : "/chat/community" }), { TTL: 3600, timeout: 5000 });
+          } catch (error) {
+            const status = (error as { statusCode?: number }).statusCode;
+            if (status === 404 || status === 410) await sql`DELETE FROM mm_push_subscriptions WHERE endpoint = ${sub.endpoint as string} AND user_id = ${userId}::uuid`;
+          }
+        }
+      }
+      if (botToken) {
+        const [link] = await sql`SELECT chat_id FROM mm_telegram_links WHERE user_id = ${userId}::uuid`;
+        if (link) {
+          try { await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: link.chat_id, text: peer === "group" ? "Mahalla guruhida yangi xabar bor. Ilovani ochib ko‘ring." : "Sizga yangi xabar keldi. Ilovani ochib ko‘ring." }), signal: AbortSignal.timeout(5000) }); } catch { /* A notification failure must not undo a sent message. */ }
+        }
+      }
+    }
+  } catch { /* A notification failure must not undo a sent message. */ }
 }
 const uuid = (value: string | null): value is string => !!value && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 
@@ -57,6 +106,11 @@ export async function GET(req: NextRequest) {
     const mode = req.nextUrl.searchParams.get("mode") || "profile";
     if (mode === "profile") return output({ id: me.id, name: me.full_name, joined: me.community_consent });
     if (!me.community_consent) return output({ error: "consent" }, 403);
+    if (mode === "notification_settings") {
+      const [link] = await sql`SELECT 1 AS linked FROM mm_telegram_links WHERE user_id = ${me.id}::uuid`;
+      const username = process.env.TELEGRAM_BOT_USERNAME || "";
+      return output({ vapidPublicKey: process.env.VAPID_PUBLIC_KEY || null, botUsername: /^[A-Za-z0-9_]{5,32}$/.test(username) ? username : null, telegramLinked: !!link });
+    }
     if (mode === "people") {
       const query = (req.nextUrl.searchParams.get("q") || "").trim();
       if (query.length > 80) return output({ error: "validation" }, 400);
@@ -70,6 +124,13 @@ export async function GET(req: NextRequest) {
       const [direct] = await sql`SELECT count(*)::int AS count FROM mm_community_messages m WHERE m.mahalla_id = ${me.mahalla_id} AND m.recipient_id = ${me.id}::uuid AND NOT EXISTS (SELECT 1 FROM mm_community_reads r WHERE r.message_id = m.id AND r.reader_id = ${me.id}::uuid)`;
       return output({ count: count.count + direct.count, group: count.count, direct: direct.count });
     }
+    if (mode === "media") {
+      const id = req.nextUrl.searchParams.get("id");
+      if (!id || !/^\d{1,18}$/.test(id)) return output({ error: "validation" }, 400);
+      const [media] = await sql`SELECT a.mime, encode(a.bytes, 'base64') AS bytes FROM mm_community_media a JOIN mm_community_messages m ON m.id = a.message_id WHERE m.id = ${id}::bigint AND m.mahalla_id = ${me.mahalla_id} AND (m.recipient_id IS NULL OR m.sender_id = ${me.id}::uuid OR m.recipient_id = ${me.id}::uuid)`;
+      if (!media) return output({ error: "not_found" }, 404);
+      return new NextResponse(new Uint8Array(Buffer.from(media.bytes as string, "base64")), { headers: { "Content-Type": media.mime as string, "Content-Disposition": "inline", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; sandbox" } });
+    }
     if (mode === "messages") {
       const peer = req.nextUrl.searchParams.get("peer");
       if (peer !== "group" && !uuid(peer)) return output({ error: "validation" }, 400);
@@ -78,12 +139,12 @@ export async function GET(req: NextRequest) {
         if (!person) return output({ error: "not_found" }, 404);
       }
       const messages = peer === "group"
-        ? await sql`SELECT m.id::text AS id, m.sender_id::text AS sender_id, p.full_name AS sender_name, m.body, m.created_at,
+        ? await sql`SELECT m.id::text AS id, m.sender_id::text AS sender_id, p.full_name AS sender_name, m.body, m.created_at, a.kind AS media_kind,
           CASE WHEN m.sender_id = ${me.id}::uuid THEN COALESCE((SELECT json_agg(json_build_object('id', r.reader_id::text, 'name', reader.full_name) ORDER BY r.read_at) FROM mm_community_reads r JOIN mm_pilot_registrations reader ON reader.public_id = r.reader_id AND reader.mahalla_id = m.mahalla_id AND reader.community_consent = true WHERE r.message_id = m.id), '[]'::json) ELSE '[]'::json END AS readers
-          FROM mm_community_messages m JOIN mm_pilot_registrations p ON p.public_id = m.sender_id WHERE m.mahalla_id = ${me.mahalla_id} AND m.recipient_id IS NULL ORDER BY m.id DESC LIMIT 100`
-        : await sql`SELECT m.id::text AS id, m.sender_id::text AS sender_id, p.full_name AS sender_name, m.body, m.created_at,
+          FROM mm_community_messages m JOIN mm_pilot_registrations p ON p.public_id = m.sender_id LEFT JOIN mm_community_media a ON a.message_id = m.id WHERE m.mahalla_id = ${me.mahalla_id} AND m.recipient_id IS NULL ORDER BY m.id DESC LIMIT 100`
+        : await sql`SELECT m.id::text AS id, m.sender_id::text AS sender_id, p.full_name AS sender_name, m.body, m.created_at, a.kind AS media_kind,
           CASE WHEN m.sender_id = ${me.id}::uuid THEN COALESCE((SELECT json_agg(json_build_object('id', r.reader_id::text, 'name', reader.full_name) ORDER BY r.read_at) FROM mm_community_reads r JOIN mm_pilot_registrations reader ON reader.public_id = r.reader_id AND reader.mahalla_id = m.mahalla_id AND reader.community_consent = true WHERE r.message_id = m.id), '[]'::json) ELSE '[]'::json END AS readers
-          FROM mm_community_messages m JOIN mm_pilot_registrations p ON p.public_id = m.sender_id WHERE m.mahalla_id = ${me.mahalla_id} AND ((m.sender_id = ${me.id}::uuid AND m.recipient_id = ${peer}::uuid) OR (m.sender_id = ${peer}::uuid AND m.recipient_id = ${me.id}::uuid)) ORDER BY m.id DESC LIMIT 100`;
+          FROM mm_community_messages m JOIN mm_pilot_registrations p ON p.public_id = m.sender_id LEFT JOIN mm_community_media a ON a.message_id = m.id WHERE m.mahalla_id = ${me.mahalla_id} AND ((m.sender_id = ${me.id}::uuid AND m.recipient_id = ${peer}::uuid) OR (m.sender_id = ${peer}::uuid AND m.recipient_id = ${me.id}::uuid)) ORDER BY m.id DESC LIMIT 100`;
       // A GET must not mark messages as read: opening a group explicitly does so below.
       return output({ messages: messages.reverse() });
     }
@@ -94,9 +155,10 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   if (!validOrigin(req)) return output({ error: "origin" }, 403);
   if (!req.headers.get("content-type")?.toLowerCase().startsWith("application/json")) return output({ error: "format" }, 415);
-  if (Number(req.headers.get("content-length") || 0) > 4096) return output({ error: "size" }, 413);
+  const maxBody = Math.ceil(MEDIA_LIMIT / 3) * 4 + 4096;
+  if (Number(req.headers.get("content-length") || 0) > maxBody) return output({ error: "size" }, 413);
   let body: Record<string, unknown>;
-  try { const text = await req.text(); if (text.length > 4096) return output({ error: "size" }, 413); body = JSON.parse(text); if (!body || typeof body !== "object") throw new Error(); } catch { return output({ error: "format" }, 400); }
+  try { const text = await req.text(); if (text.length > maxBody) return output({ error: "size" }, 413); body = JSON.parse(text); if (!body || typeof body !== "object") throw new Error(); } catch { return output({ error: "format" }, 400); }
   try {
     const ctx = await context(req); if (!ctx) return output({ error: "registration" }, 401);
     const { sql, me, hash } = ctx;
@@ -105,6 +167,30 @@ export async function POST(req: NextRequest) {
       return output({ ok: true });
     }
     if (!me.community_consent) return output({ error: "consent" }, 403);
+    if (body.action === "push_subscribe") {
+      const sub = body.subscription as { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } } | null;
+      if (!sub || !isSafePushEndpoint(sub.endpoint) || !isPushKey(sub.keys?.p256dh) || !isPushKey(sub.keys?.auth)) return output({ error: "validation" }, 400);
+      await sql`INSERT INTO mm_push_subscriptions (endpoint, user_id, p256dh, auth) VALUES (${sub.endpoint}, ${me.id}::uuid, ${sub.keys.p256dh}, ${sub.keys.auth}) ON CONFLICT (endpoint) DO UPDATE SET user_id = EXCLUDED.user_id, p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth, updated_at = now()`;
+      return output({ ok: true });
+    }
+    if (body.action === "push_unsubscribe" && isSafePushEndpoint(body.endpoint)) {
+      await sql`DELETE FROM mm_push_subscriptions WHERE endpoint = ${body.endpoint} AND user_id = ${me.id}::uuid`;
+      return output({ ok: true });
+    }
+    if (body.action === "telegram_pair") {
+      const username = process.env.TELEGRAM_BOT_USERNAME || "";
+      if (!/^[A-Za-z0-9_]{5,32}$/.test(username) || !process.env.TELEGRAM_BOT_TOKEN || !process.env.TELEGRAM_WEBHOOK_SECRET) return output({ error: "not_configured" }, 503);
+      const token = randomBytes(24).toString("base64url");
+      const tokenHash = createHash("sha256").update(token).digest("hex");
+      await sql`DELETE FROM mm_telegram_pairings WHERE user_id = ${me.id}::uuid OR expires_at < now()`;
+      await sql`INSERT INTO mm_telegram_pairings (token_hash, user_id, expires_at) VALUES (${tokenHash}, ${me.id}::uuid, now() + interval '10 minutes')`;
+      return output({ url: `https://t.me/${username}?start=${token}` });
+    }
+    if (body.action === "telegram_unlink") {
+      await sql`DELETE FROM mm_telegram_links WHERE user_id = ${me.id}::uuid`;
+      await sql`DELETE FROM mm_telegram_pairings WHERE user_id = ${me.id}::uuid`;
+      return output({ ok: true });
+    }
     if (body.action === "read_group") { body.action = "read"; body.peer = "group"; }
     if (body.action === "read" && typeof body.lastId === "string" && /^\d{1,18}$/.test(body.lastId) && typeof body.peer === "string") {
       const peer = body.peer;
@@ -124,6 +210,21 @@ export async function POST(req: NextRequest) {
       }
       return output({ ok: true });
     }
+    if (body.action === "send_media" && typeof body.peer === "string") {
+      const peer = body.peer;
+      const media = validateMedia(body.data, body.mime);
+      if (!media || (peer !== "group" && (!uuid(peer) || peer === me.id))) return output({ error: "validation" }, 400);
+      if (peer !== "group") {
+        const [person] = await sql`SELECT public_id FROM mm_pilot_registrations WHERE public_id = ${peer}::uuid AND mahalla_id = ${me.mahalla_id} AND community_consent = true`;
+        if (!person) return output({ error: "not_found" }, 404);
+      }
+      const recipient = peer === "group" ? null : peer;
+      const encoded = media.bytes.toString("base64");
+      await sql`WITH msg AS (INSERT INTO mm_community_messages (mahalla_id, sender_id, recipient_id, body) VALUES (${me.mahalla_id}, ${me.id}::uuid, ${recipient}::uuid, ${media.kind}) RETURNING id)
+        INSERT INTO mm_community_media (message_id, kind, mime, bytes) SELECT id, ${media.kind}, ${media.mime}, decode(${encoded}, 'base64') FROM msg`;
+      after(() => notifyRecipients(ctx, peer));
+      return output({ ok: true });
+    }
     if (body.action === "send" && typeof body.text === "string" && typeof body.peer === "string") {
       const text = body.text.trim(), peer = body.peer;
       if (!text || text.length > 2000 || (peer !== "group" && (!uuid(peer) || peer === me.id))) return output({ error: "validation" }, 400);
@@ -133,6 +234,7 @@ export async function POST(req: NextRequest) {
       }
       const recipient = peer === "group" ? null : peer;
       await sql`INSERT INTO mm_community_messages (mahalla_id, sender_id, recipient_id, body) VALUES (${me.mahalla_id}, ${me.id}::uuid, ${recipient}::uuid, ${text})`;
+      after(() => notifyRecipients(ctx, peer));
       return output({ ok: true });
     }
     return output({ error: "validation" }, 400);

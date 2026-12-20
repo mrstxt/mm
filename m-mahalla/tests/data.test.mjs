@@ -54,3 +54,22 @@ test('location catalogue has consistent unique hierarchy and validates exact mem
   assert.ok(validateRegistration(details));
   assert.equal(validateRegistration({ ...details, district: other.id }), null);
 });
+
+test('chat media rejects unsupported, malformed or oversized payloads', async () => {
+  const { validateMedia, MEDIA_LIMIT } = await import('../lib/media-validation.ts');
+  const image = Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a,0x00]).toString('base64');
+  assert.equal(validateMedia(image, 'image/png')?.kind, 'image');
+  assert.equal(validateMedia(image, 'image/svg+xml'), null);
+  assert.equal(validateMedia(image, 'audio/ogg'), null);
+  assert.equal(validateMedia('not base64!', 'image/png'), null);
+  assert.equal(validateMedia(Buffer.alloc(MEDIA_LIMIT + 1).toString('base64'), 'image/png'), null);
+});
+
+test('push subscription validation rejects non-gateway and malformed endpoints', async () => {
+  const { isSafePushEndpoint, isPushKey } = await import('../lib/push-validation.ts');
+  assert.equal(isSafePushEndpoint('https://fcm.googleapis.com/fcm/send/example'), true);
+  assert.equal(isSafePushEndpoint('https://updates.push.services.mozilla.com/wpush/v2/example'), true);
+  for (const url of ['http://fcm.googleapis.com/x', 'https://fcm.googleapis.com.evil.example/x', 'https://user@fcm.googleapis.com/x', 'https://127.0.0.1/x', 'https://fcm.googleapis.com:8443/x', 'https://fcm.googleapis.com/x#fragment']) assert.equal(isSafePushEndpoint(url), false);
+  assert.equal(isPushKey('abcdefghijklmnop'), true);
+  assert.equal(isPushKey('bad key'), false);
+});
