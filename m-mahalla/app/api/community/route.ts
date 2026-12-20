@@ -33,6 +33,13 @@ async function context(req: NextRequest) {
         created_at timestamptz NOT NULL DEFAULT now()
       )`;
       await sql`CREATE INDEX IF NOT EXISTS mm_community_room_time ON mm_community_messages (mahalla_id, id DESC)`;
+      await sql`CREATE TABLE IF NOT EXISTS mm_community_reads (
+        message_id bigint NOT NULL REFERENCES mm_community_messages(id) ON DELETE CASCADE,
+        reader_id uuid NOT NULL,
+        read_at timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY (message_id, reader_id)
+      )`;
+      await sql`CREATE INDEX IF NOT EXISTS mm_community_reads_reader ON mm_community_reads (reader_id, message_id)`;
     })().catch(error => { schemaReady = null; throw error; });
   }
   await schemaReady;
@@ -53,12 +60,15 @@ export async function GET(req: NextRequest) {
     if (mode === "people") {
       const query = (req.nextUrl.searchParams.get("q") || "").trim();
       if (query.length > 80) return output({ error: "validation" }, 400);
-      const people = await sql`SELECT public_id::text AS id, full_name AS name FROM mm_pilot_registrations WHERE mahalla_id = ${me.mahalla_id} AND community_consent = true AND public_id <> ${me.id}::uuid AND position(lower(${query}) in lower(full_name)) > 0 ORDER BY full_name, public_id LIMIT 50`;
+      const people = await sql`SELECT p.public_id::text AS id, p.full_name AS name,
+        (SELECT count(*)::int FROM mm_community_messages m WHERE m.mahalla_id = ${me.mahalla_id} AND m.sender_id = p.public_id AND m.recipient_id = ${me.id}::uuid AND NOT EXISTS (SELECT 1 FROM mm_community_reads r WHERE r.message_id = m.id AND r.reader_id = ${me.id}::uuid)) AS unread
+        FROM mm_pilot_registrations p WHERE p.mahalla_id = ${me.mahalla_id} AND p.community_consent = true AND p.public_id <> ${me.id}::uuid AND position(lower(${query}) in lower(p.full_name)) > 0 ORDER BY unread DESC, p.full_name, p.public_id LIMIT 50`;
       return output({ people });
     }
     if (mode === "unread") {
       const [count] = await sql`SELECT count(*)::int AS count FROM mm_community_messages m JOIN mm_pilot_registrations r ON r.public_id = ${me.id}::uuid WHERE m.mahalla_id = r.mahalla_id AND m.recipient_id IS NULL AND m.sender_id <> r.public_id AND m.id > r.group_seen`;
-      return output({ count: count.count });
+      const [direct] = await sql`SELECT count(*)::int AS count FROM mm_community_messages m WHERE m.mahalla_id = ${me.mahalla_id} AND m.recipient_id = ${me.id}::uuid AND NOT EXISTS (SELECT 1 FROM mm_community_reads r WHERE r.message_id = m.id AND r.reader_id = ${me.id}::uuid)`;
+      return output({ count: count.count + direct.count, group: count.count, direct: direct.count });
     }
     if (mode === "messages") {
       const peer = req.nextUrl.searchParams.get("peer");
@@ -68,8 +78,12 @@ export async function GET(req: NextRequest) {
         if (!person) return output({ error: "not_found" }, 404);
       }
       const messages = peer === "group"
-        ? await sql`SELECT m.id::text AS id, m.sender_id::text AS sender_id, p.full_name AS sender_name, m.body, m.created_at FROM mm_community_messages m JOIN mm_pilot_registrations p ON p.public_id = m.sender_id WHERE m.mahalla_id = ${me.mahalla_id} AND m.recipient_id IS NULL ORDER BY m.id DESC LIMIT 100`
-        : await sql`SELECT m.id::text AS id, m.sender_id::text AS sender_id, p.full_name AS sender_name, m.body, m.created_at FROM mm_community_messages m JOIN mm_pilot_registrations p ON p.public_id = m.sender_id WHERE m.mahalla_id = ${me.mahalla_id} AND ((m.sender_id = ${me.id}::uuid AND m.recipient_id = ${peer}::uuid) OR (m.sender_id = ${peer}::uuid AND m.recipient_id = ${me.id}::uuid)) ORDER BY m.id DESC LIMIT 100`;
+        ? await sql`SELECT m.id::text AS id, m.sender_id::text AS sender_id, p.full_name AS sender_name, m.body, m.created_at,
+          CASE WHEN m.sender_id = ${me.id}::uuid THEN COALESCE((SELECT json_agg(json_build_object('id', r.reader_id::text, 'name', reader.full_name) ORDER BY r.read_at) FROM mm_community_reads r JOIN mm_pilot_registrations reader ON reader.public_id = r.reader_id AND reader.mahalla_id = m.mahalla_id AND reader.community_consent = true WHERE r.message_id = m.id), '[]'::json) ELSE '[]'::json END AS readers
+          FROM mm_community_messages m JOIN mm_pilot_registrations p ON p.public_id = m.sender_id WHERE m.mahalla_id = ${me.mahalla_id} AND m.recipient_id IS NULL ORDER BY m.id DESC LIMIT 100`
+        : await sql`SELECT m.id::text AS id, m.sender_id::text AS sender_id, p.full_name AS sender_name, m.body, m.created_at,
+          CASE WHEN m.sender_id = ${me.id}::uuid THEN COALESCE((SELECT json_agg(json_build_object('id', r.reader_id::text, 'name', reader.full_name) ORDER BY r.read_at) FROM mm_community_reads r JOIN mm_pilot_registrations reader ON reader.public_id = r.reader_id AND reader.mahalla_id = m.mahalla_id AND reader.community_consent = true WHERE r.message_id = m.id), '[]'::json) ELSE '[]'::json END AS readers
+          FROM mm_community_messages m JOIN mm_pilot_registrations p ON p.public_id = m.sender_id WHERE m.mahalla_id = ${me.mahalla_id} AND ((m.sender_id = ${me.id}::uuid AND m.recipient_id = ${peer}::uuid) OR (m.sender_id = ${peer}::uuid AND m.recipient_id = ${me.id}::uuid)) ORDER BY m.id DESC LIMIT 100`;
       // A GET must not mark messages as read: opening a group explicitly does so below.
       return output({ messages: messages.reverse() });
     }
@@ -91,9 +105,23 @@ export async function POST(req: NextRequest) {
       return output({ ok: true });
     }
     if (!me.community_consent) return output({ error: "consent" }, 403);
-    if (body.action === "read_group" && typeof body.lastId === "string" && /^\d{1,18}$/.test(body.lastId)) {
-      // Never allow a client to mark future messages as seen.
-      await sql`UPDATE mm_pilot_registrations SET group_seen = GREATEST(group_seen, COALESCE((SELECT max(id) FROM mm_community_messages WHERE mahalla_id = ${me.mahalla_id} AND recipient_id IS NULL AND id <= ${body.lastId}::bigint), 0)) WHERE session_hash = ${hash}`;
+    if (body.action === "read_group") { body.action = "read"; body.peer = "group"; }
+    if (body.action === "read" && typeof body.lastId === "string" && /^\d{1,18}$/.test(body.lastId) && typeof body.peer === "string") {
+      const peer = body.peer;
+      if (peer !== "group" && (!uuid(peer) || peer === me.id)) return output({ error: "validation" }, 400);
+      if (peer !== "group") {
+        const [person] = await sql`SELECT public_id FROM mm_pilot_registrations WHERE public_id = ${peer}::uuid AND mahalla_id = ${me.mahalla_id} AND community_consent = true`;
+        if (!person) return output({ error: "not_found" }, 404);
+      }
+      // Only mark the last 100 messages of this authorised conversation, never future messages.
+      if (peer === "group") {
+        await sql`INSERT INTO mm_community_reads (message_id, reader_id)
+          SELECT id, ${me.id}::uuid FROM (SELECT id FROM mm_community_messages WHERE mahalla_id = ${me.mahalla_id} AND recipient_id IS NULL AND sender_id <> ${me.id}::uuid AND id <= ${body.lastId}::bigint ORDER BY id DESC LIMIT 100) AS relevant ON CONFLICT DO NOTHING`;
+        await sql`UPDATE mm_pilot_registrations SET group_seen = GREATEST(group_seen, COALESCE((SELECT max(id) FROM mm_community_messages WHERE mahalla_id = ${me.mahalla_id} AND recipient_id IS NULL AND id <= ${body.lastId}::bigint), 0)) WHERE session_hash = ${hash}`;
+      } else {
+        await sql`INSERT INTO mm_community_reads (message_id, reader_id)
+          SELECT id, ${me.id}::uuid FROM (SELECT id FROM mm_community_messages WHERE mahalla_id = ${me.mahalla_id} AND sender_id = ${peer}::uuid AND recipient_id = ${me.id}::uuid AND id <= ${body.lastId}::bigint ORDER BY id DESC LIMIT 100) AS relevant ON CONFLICT DO NOTHING`;
+      }
       return output({ ok: true });
     }
     if (body.action === "send" && typeof body.text === "string" && typeof body.peer === "string") {

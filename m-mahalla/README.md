@@ -45,7 +45,9 @@ Bot tokenini kodga, repozitoriyga yoki chatga yozmang. Oshkor bo‘lgan tokenni 
 
 ## Mahalladoshlar chati — Neon pilot
 
-`/chat/community` shu brauzerdagi profil sessiyasidan foydalanadi. Ismni mahalladoshlarga ko‘rsatish uchun chatga kirishda alohida rozilik olinadi; telefon qidiruvda ko‘rinmaydi. Guruh hamda shaxsiy xabarlar Neon’ga server orqali yoziladi, qidiruv va yozishmalar tanlangan mahalla identifikatori bilan cheklanadi. So‘nggi 100 ta xabar ko‘rsatiladi, ochiq chat 5 soniyada yangilanadi. Guruh bildirishnomasi faqat ilova ochiq bo‘lganda belgi sifatida ko‘rinadi (taxminan 15 soniyada yangilanadi); **telefon push yoki Telegram bildirishnomasi yo‘q**.
+`/chat/community` shu brauzerdagi profil sessiyasidan foydalanadi. Ismni mahalladoshlarga ko‘rsatish uchun chatga kirishda alohida rozilik olinadi; telefon qidiruvda ko‘rinmaydi. Guruh hamda shaxsiy xabarlar Neon’ga server orqali yoziladi, qidiruv va yozishmalar tanlangan mahalla identifikatori bilan cheklanadi. So‘nggi 100 ta xabar ko‘rsatiladi, ochiq chat 5 soniyada yangilanadi. Guruh va shaxsiy xabarlar bildirishnomasi faqat ilova ochiq bo‘lganda belgi sifatida ko‘rinadi (taxminan 15 soniyada yangilanadi); **telefon push yoki Telegram bildirishnomasi yo‘q**.
+
+Ko‘rildi holati suhbat ko‘rinib turganda oxirgi yuklangan xabarlar uchun qayd etiladi; bu inson xabarni haqiqatan o‘qiganini kafolatlamaydi. Faqat yuboruvchi o‘z xabarini ochganlar ismlarini ko‘radi. Rasm va audio yuborish hali ulanmagan.
 
 Telefon va mahallaga mansublik tasdiqlanmaydi, shu sabab har kim istalgan mahallani tanlay oladi. SMSsiz sessiya brauzer cookie’siga bog‘liq va tiklanmaydi; xabarlar uchdan-uchgacha shifrlanmagan. Bloklash, shikoyat, moderatsiya, hisob/ma’lumotlarni o‘chirish, doimiy rate limit va spam himoyasi hali yo‘q. Shaxsiy ma’lumotlar xavfsizligi va ikki qurilmada yuborish/ko‘rish haqiqiy bazada tekshirilmasdan ommaga chiqarmang.
 
@@ -54,5 +56,7 @@ Hududlar `public/data/locations.json` manba ma’lumotnomasidan olingan: 14 hudu
 ## SMSsiz profil ro‘yxati (pilot)
 
 `/profile/register` ma’lumotlarni serverdagi `/api/profile/register` orqali Neon PostgreSQL’ga yozadi. Vercel production muhitida faqat server uchun `DATABASE_URL` sozlanishi kerak (`NEXT_PUBLIC_` ishlatmang). Birinchi muvaffaqiyatli so‘rovda ilova `mm_pilot_registrations` jadvalini yaratadi; ma’lumotlar bazasi foydalanuvchisiga tegishli ruxsatlar kerak. Server cookie orqali takroriy saqlashda shu yozuvni yangilaydi; tokenning o‘zi bazada saqlanmaydi.
+
+Ko‘rildi holati suhbat ko‘rinib turganda oxirgi yuklangan xabarlar uchun qayd etiladi; bu inson xabarni haqiqatan o‘qiganini kafolatlamaydi. Faqat yuboruvchi o‘z xabarini ochganlar ismlarini ko‘radi. Rasm va audio yuborish hali ulanmagan.
 
 Telefon va mahallaga mansublik tasdiqlanmaydi; brauzer cookie’si o‘chirilsa yozuvga kirish tiklanmaydi. Cheklangan mahalla ro‘yxati demo; eski Supabase yozuvlari avtomatik ko‘chirilmaydi. Eski Supabase chat yozishmalari Neon’ga ko‘chirilmagan. Shaxsiy ma’lumotlar sababli umumiy ishga tushirishdan oldin CAPTCHA, doimiy server-side rate limiting, ma’lumotlarni o‘chirish/tiklash va mustaqil xavfsizlik tekshiruvi talab qilinadi. Hech qachon database ulanish satrini Git yoki mijoz kodiga kiritmang.
