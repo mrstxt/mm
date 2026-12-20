@@ -70,6 +70,10 @@ export default function ChatListPage() {
         </div>
 
         <div className="mt-8 flex items-center justify-between"><h2 className="text-[19px] font-bold tracking-[-0.02em] text-[#1c1c1e]">{ru ? "Сообщения" : "Suhbatlar"}</h2><span className="text-xs font-medium text-[#829198]">Demo</span></div>
+        <Link href="/chat/community" className="mt-4 flex min-h-[76px] items-center gap-3 rounded-2xl bg-[#eaf5fa] px-4 py-3 text-[#17475f] transition hover:bg-[#dcf0f8]">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#0071bc] text-white"><Icon name="group" size={24}/></span>
+          <span className="min-w-0 flex-1"><strong className="block text-[15px]">{ru ? "Соседи и общий чат" : "Mahalladoshlar va guruh"}</strong><span className="text-xs">{ru ? "Вход по SMS · поиск по имени" : "SMS orqali kirish · ism bilan qidirish"}</span></span><span aria-hidden>›</span>
+        </Link>
         <div className="mt-3">
           {visibleItems.map((item) => <Link key={item.id} href={item.href} className="flex min-h-[82px] items-center gap-3 rounded-2xl px-1 py-3 transition hover:bg-[#f4f9fb] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0071bc]">
             <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-xs font-bold ${item.id === "group" ? "text-[#0071bc]" : "text-white"}`} style={{ backgroundColor: item.color }} aria-hidden>{item.id === "group" ? <Icon name="group" size={23}/> : item.glyph}</span>
