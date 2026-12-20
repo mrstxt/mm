@@ -211,6 +211,7 @@ export default function ProfilePage() {
       </Group>
 
       {/* Arizalar */}
+      <div id="requests" className="scroll-mt-36">
       <Group>
         <div className="border-b border-[#3c3c43]/10 px-4 py-3">
           <span className="flex items-center gap-3">
@@ -244,6 +245,8 @@ export default function ProfilePage() {
           ))
         )}
       </Group>
+
+      </div>
 
       {/* Manzillar */}
       <Group>
@@ -285,6 +288,7 @@ export default function ProfilePage() {
       </Group>
 
       {/* ——— Sozlamalar ——— */}
+      <div id="settings" className="scroll-mt-36">
       <GroupTitle>{t("profile.settings")}</GroupTitle>
       <Group>
         <label className="flex cursor-pointer items-center gap-3 border-b border-[#3c3c43]/10 px-4 py-3.5">
@@ -329,6 +333,8 @@ export default function ProfilePage() {
           <Chevron />
         </div>
       </Group>
+
+      </div>
 
       {/* ——— Yordam ——— */}
       <GroupTitle>{t("profile.support")}</GroupTitle>

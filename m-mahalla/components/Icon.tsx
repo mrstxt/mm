@@ -8,6 +8,12 @@ import React from "react";
 
 const PATHS: Record<string, string> = {
   /* — navigatsiya va umumiy — */
+  menu: `<path d="M4 7h16M4 12h16M4 17h16"/>`,
+  close: `<path d="M6 6l12 12M18 6 6 18"/>`,
+  wallet: `<rect x="3.5" y="6" width="17" height="13" rx="3"/><path d="M3.5 9h17M15.5 14h2"/>`,
+  receipt: `<path d="M6 3.5h12v17l-3-1.5-3 1.5L9 19l-3 1.5v-17ZM9 8h6M9 12h6M9 16h4"/>`,
+  settings: `<circle cx="12" cy="12" r="3"/><path d="m19 13 .9 1.1-1.3 2.3-1.4-.2-1.1 1.1.2 1.4-2.3 1.3L13 19h-2l-1.1.9-2.3-1.3.2-1.4-1.1-1.1-1.4.2L4 14.1l.9-1.1v-2L4 9.9l1.3-2.3 1.4.2 1.1-1.1-.2-1.4L9.9 4l1.1.9h2l1.1-.9 2.3 1.3-.2 1.4 1.1 1.1 1.4-.2L20 9.9 19 11v2Z"/>`,
+  logout: `<path d="M10 4.5H6.5A1.5 1.5 0 0 0 5 6v12a1.5 1.5 0 0 0 1.5 1.5H10M14 8l4 4-4 4M18 12H9"/>`,
   home: `<path d="M4 10.8 12 4l8 6.8V19a1.5 1.5 0 0 1-1.5 1.5h-4.2V15h-4.6v5.5H5.5A1.5 1.5 0 0 1 4 19v-8.2Z"/>`,
   compass: `<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2.2 5-5 2.2 2.2-5 5-2.2Z"/>`,
   pin: `<path d="M12 21s6.5-5.5 6.5-11a6.5 6.5 0 1 0-13 0C5.5 15.5 12 21 12 21Z"/><circle cx="12" cy="10" r="2.4"/>`,
