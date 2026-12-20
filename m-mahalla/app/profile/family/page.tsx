@@ -70,6 +70,7 @@ export default function FamilyPage() {
         <h1 className="mb-0">{t("family.title")}</h1>
       </div>
 
+      <p className="mx-4 mt-4 rounded-2xl border border-[#eadfc7] bg-[#fffaf0] p-3 text-sm leading-relaxed text-[#705a35]">{lang === "ru" ? "Демо: члены семьи вымышлены, настоящие данные не подключены." : "Demo: oila a’zolari namunaviy, haqiqiy ma’lumotlar ulanmagan."}</p>
       {/* ——— «Mahallam» uslubidagi hero ——— */}
       <section className="mt-3 px-4">
         <div
@@ -168,15 +169,15 @@ export default function FamilyPage() {
                   {m.relation[lang]} · {m.age} {t("family.yosh")}
                 </span>
               </span>
-              <span className="text-[20px] leading-none text-[#c7c7cc]">›</span>
+
             </div>
           ))}
         </div>
 
         <div className="mt-3 px-1 text-[12px] text-[#8e8e93]">
           {lang === "uz"
-            ? "Ma'lumotlar demo rejimida saqlanadi."
-            : "Данные хранятся в демо-режиме."}
+            ? "Bu ma’lumotlar namunaviy va tahrirlanmaydi."
+            : "Это пример данных; редактирование недоступно."}
         </div>
 
         <button

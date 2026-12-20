@@ -44,11 +44,11 @@ export function HeaderPanels({ panel, onClose }: { panel: Panel; onClose: () => 
   if (!panel || typeof document === "undefined") return null;
 
   const entries = [
-    { icon: "receipt", label: ru ? "Заявки" : "Arizalar", href: "/profile#requests" },
+    { icon: "receipt", label: ru ? "Заявки" : "Arizalar", href: "/profile/section/requests" },
     { icon: "wallet", label: ru ? "Платежи" : "To‘lovlar", action: "payments" as const },
     { icon: "clock", label: ru ? "История платежей" : "To‘lovlar tarixi", action: "history" as const },
     { icon: "family", label: ru ? "Моя семья" : "Mening oilam", href: "/profile/family" },
-    { icon: "settings", label: ru ? "Настройки" : "Sozlamalar", href: "/profile#settings" },
+    { icon: "settings", label: ru ? "Настройки" : "Sozlamalar", href: "/profile/section/settings" },
   ];
   const infoText = info === "logout"
     ? (ru ? "В этом демо нет входа в аккаунт, поэтому выйти пока нельзя. Данные на устройстве не удаляются." : "Bu demoda hisobga kirish mavjud emas, shuning uchun chiqish hozircha ishlamaydi. Qurilmadagi ma’lumotlar o‘chirilmaydi.")
