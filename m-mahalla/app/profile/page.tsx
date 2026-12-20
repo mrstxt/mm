@@ -22,20 +22,20 @@ export default function ProfilePage() {
     {icon:"car", title:ru?"Мой транспорт":"Mening avtotransportim", sub:ru?"Транспорт и услуги":"Transport va xizmatlar"},
     {icon:"wallet", title:ru?"Мои финансы":"Moliyam", sub:ru?"Пенсия, зарплата и накопления":"Pensiya, maosh va jamg‘arishlar"},
   ];
-  return <Shell><div className="overflow-hidden rounded-[26px] bg-[#111] text-white">
-    <div className="flex items-center gap-3 rounded-b-[24px] bg-[#252525] p-4 sm:p-5">
-      <Link href="/profile/details" className="flex min-w-0 flex-1 items-center gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" aria-label={ru ? "Личные данные" : "Shaxsiy ma’lumotlar"}>
-        <span className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-[#426356] bg-[#176b59] text-xl font-bold">{user?.photo_url ? <img src={user.photo_url} alt="" className="h-full w-full object-cover"/> : name.charAt(0).toUpperCase()}</span>
-        <span className="min-w-0"><strong className="block truncate text-[17px]">{name}</strong><span className="block truncate text-[13px] text-white/70">{profile.phone || (ru ? "Телефон не указан" : "Telefon ko‘rsatilmagan")}</span></span>
+  return <Shell><div className="overflow-hidden rounded-[26px] border border-[#dfeae4] bg-white text-[#183e34] shadow-sm">
+    <div className="flex items-center gap-3 rounded-b-[24px] bg-[#edf6f1] p-4 sm:p-5">
+      <Link href="/profile/details" className="flex min-w-0 flex-1 items-center gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#176b59]" aria-label={ru ? "Личные данные" : "Shaxsiy ma’lumotlar"}>
+        <span className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-white bg-[#176b59] text-xl font-bold text-white">{user?.photo_url ? <img src={user.photo_url} alt="" className="h-full w-full object-cover"/> : name.charAt(0).toUpperCase()}</span>
+        <span className="min-w-0"><strong className="block truncate text-[17px]">{name}</strong><span className="block truncate text-[13px] text-[#637970]">{profile.phone || (ru ? "Телефон не указан" : "Telefon ko‘rsatilmagan")}</span></span>
       </Link>
-      <Link href="/profile#settings" className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-white/10" aria-label={ru?"Настройки":"Sozlamalar"}><Icon name="settings" size={25}/></Link>
+      <Link href="/profile#settings" className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[#276b57] hover:bg-[#dcece3]" aria-label={ru?"Настройки":"Sozlamalar"}><Icon name="settings" size={25}/></Link>
     </div>
     <nav aria-label={ru?"Разделы профиля":"Profil bo‘limlari"} className="px-4 py-4 sm:px-6">{rows.map(row=>{
-      const content = <><Icon name={row.icon} size={28}/><span className="min-w-0 flex-1"><span className="block text-[16px] font-semibold">{row.title}</span><span className="mt-1 block text-[13px] text-white/55">{row.sub}</span></span><span aria-hidden className="text-2xl text-white/80">›</span></>;
-      const cls="flex min-h-[82px] w-full items-center gap-4 border-b border-white/[.07] py-4 text-left last:border-0 hover:bg-white/[.04]";
+      const content = <><span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#eaf4ee] text-[#2c7960]"><Icon name={row.icon} size={23}/></span><span className="min-w-0 flex-1"><span className="block text-[16px] font-semibold">{row.title}</span><span className="mt-1 block text-[13px] text-[#6b8075]">{row.sub}</span></span><span aria-hidden className="text-2xl text-[#829a8d]">›</span></>;
+      const cls="flex min-h-[82px] w-full items-center gap-4 border-b border-[#eaf0ec] py-4 text-left last:border-0 hover:bg-[#f5faf7]";
       return row.href ? <Link key={row.title} className={cls} href={row.href}>{content}</Link> : <button key={row.title} className={cls} onClick={()=>setInfo(row.title)} type="button">{content}</button>;
     })}</nav>
-    {info && <div role="status" className="mx-4 mb-5 rounded-xl bg-[#292929] p-4 text-sm leading-relaxed text-white/80"><strong>{info}</strong><p className="mt-1">{ru?"Этот раздел пока не подключён; реальные данные недоступны.":"Bu bo‘lim hozircha ulanmagan, haqiqiy ma’lumotlar mavjud emas."}</p><button className="mt-2 text-[#9bc8f3]" onClick={()=>setInfo("")}>{ru?"Закрыть":"Yopish"}</button></div>}
-    <div className="px-4 pb-5"><Link href="/profile/details" className="text-sm font-semibold text-[#a9d6c5]">{ru?"Личные данные →":"Shaxsiy ma’lumotlar →"}</Link></div>
+    {info && <div role="status" className="mx-4 mb-5 rounded-xl bg-[#edf6f1] p-4 text-sm leading-relaxed text-[#365b4b]"><strong>{info}</strong><p className="mt-1">{ru?"Этот раздел пока не подключён; реальные данные недоступны.":"Bu bo‘lim hozircha ulanmagan, haqiqiy ma’lumotlar mavjud emas."}</p><button className="mt-2 text-[#176b59]" onClick={()=>setInfo("")}>{ru?"Закрыть":"Yopish"}</button></div>}
+    <div className="px-4 pb-5"><Link href="/profile/details" className="text-sm font-semibold text-[#176b59]">{ru?"Личные данные →":"Shaxsiy ma’lumotlar →"}</Link></div>
   </div><div className="mt-6"><ProfileSections /></div></Shell>;
 }

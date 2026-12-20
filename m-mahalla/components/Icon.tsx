@@ -8,6 +8,7 @@ import React from "react";
 
 const PATHS: Record<string, string> = {
   /* — navigatsiya va umumiy — */
+  apps: `<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>`,
   menu: `<path d="M4 7h16M4 12h16M4 17h16"/>`,
   close: `<path d="M6 6l12 12M18 6 6 18"/>`,
   wallet: `<rect x="3.5" y="6" width="17" height="13" rx="3"/><path d="M3.5 9h17M15.5 14h2"/>`,
@@ -91,7 +92,7 @@ export function Icon({
   strokeWidth?: number;
   style?: React.CSSProperties;
 }) {
-  const markup = PATHS[name] ?? "";
+  const markup = PATHS[name] ?? PATHS.info;
   return (
     <svg
       width={size}
@@ -112,6 +113,6 @@ export function Icon({
 
 /* Leaflet divIcon uchun xom SVG satr */
 export function iconSvg(name: IconName, size = 18, color = "#0f4c45"): string {
-  const markup = PATHS[name] ?? "";
+  const markup = PATHS[name] ?? PATHS.info;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${markup}</svg>`;
 }

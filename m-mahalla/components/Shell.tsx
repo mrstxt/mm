@@ -55,37 +55,7 @@ export function Header() {
   );
 }
 
-/* SF Symbols uslubidagi chiziqli ikonkalar */
-const ICONS = {
-  home: (
-    <path d="M4 10.8 12 4l8 6.8V19a1.5 1.5 0 0 1-1.5 1.5h-4.2V15h-4.6v5.5H5.5A1.5 1.5 0 0 1 4 19v-8.2Z" />
-  ),
-  services: (
-    <>
-      <rect x="4" y="4.5" width="7" height="7" rx="2" />
-      <rect x="13" y="4.5" width="7" height="7" rx="2" />
-      <rect x="4" y="13.5" width="7" height="7" rx="2" />
-      <rect x="13" y="13.5" width="7" height="7" rx="2" />
-    </>
-  ),
-  map: (
-    <>
-      <path d="M9 5 3.8 7v12L9 17l6 2 5.2-2V5L15 7 9 5Z" />
-      <path d="M9 5v12M15 7v12" />
-    </>
-  ),
-  chat: (
-    <path d="M20 11.8c0 3.9-3.6 7-8 7a9.6 9.6 0 0 1-2.8-.4L5 20l1.3-3A6.7 6.7 0 0 1 4 11.8c0-3.9 3.6-7 8-7s8 3.1 8 7Z" />
-  ),
-  profile: (
-    <>
-      <circle cx="12" cy="8.5" r="3.7" />
-      <path d="M5 19.5c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8" />
-    </>
-  ),
-} as const;
-
-type TabKey = keyof typeof ICONS;
+type TabKey = "home" | "apps" | "map" | "chat" | "person";
 
 const TABS: {
   href: string;
@@ -94,10 +64,10 @@ const TABS: {
   match: string[];
 }[] = [
   { href: "/", key: "nav.home", icon: "home", match: ["/", "/help", "/request"] },
-  { href: "/services", key: "nav.services", icon: "services", match: ["/services"] },
+  { href: "/services", key: "nav.services", icon: "apps", match: ["/services"] },
   { href: "/map", key: "nav.map", icon: "map", match: ["/map"] },
   { href: "/chat", key: "nav.chat", icon: "chat", match: ["/chat"] },
-  { href: "/profile", key: "nav.profile", icon: "profile", match: ["/profile", "/cabinet"] },
+  { href: "/profile", key: "nav.profile", icon: "person", match: ["/profile", "/cabinet"] },
 ];
 
 export function BottomNav() {
@@ -116,23 +86,13 @@ export function BottomNav() {
                 <Link
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-[58px] flex-col items-center justify-center gap-[3px] px-1 pb-1.5 pt-1.5 text-[11px] font-medium transition active:opacity-70 ${
+                  className={`flex min-h-[58px] flex-col items-center justify-center gap-[1px] px-1 pb-1.5 pt-1.5 text-[11px] font-medium transition active:opacity-70 ${
                     active ? "text-brand-600" : "text-[#8e8e93]"
                   }`}
                 >
-                  <svg
-                    width="26"
-                    height="26"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={active ? 2.4 : 1.6}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden
-                  >
-                    {ICONS[tab.icon]}
-                  </svg>
+                  <span className={`grid h-[30px] w-[46px] place-items-center rounded-full transition ${active ? "bg-[#deeee5]" : ""}`}>
+                    <Icon name={tab.icon} size={23} strokeWidth={active ? 2.2 : 1.8} />
+                  </span>
                   {t(tab.key)}
                 </Link>
               </li>

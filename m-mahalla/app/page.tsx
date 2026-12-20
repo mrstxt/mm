@@ -18,15 +18,15 @@ export default function HomePage() {
 
   return (
     <Shell>
-      <section className="relative overflow-hidden rounded-[24px] bg-[#103f37] p-5 text-white sm:p-7">
-        <div aria-hidden className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full border border-white/10" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-20 right-4 h-48 w-48 rounded-full border border-white/10" />
-        <p className="relative inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-white/85">
+      <section className="relative overflow-hidden rounded-[24px] border border-[#d8eade] bg-[#e8f4ed] p-5 text-[#173e35] sm:p-7">
+        <div aria-hidden className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full border border-[#a4cbb6]/40" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-20 right-4 h-48 w-48 rounded-full border border-[#a4cbb6]/40" />
+        <p className="relative inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 text-xs font-medium text-[#326d57]">
           <Icon name="pin" size={14} /> <span className="truncate">{bi(mahalla.name, lang)} · {bi(mahalla.district, lang)}</span>
         </p>
         <h1 className="relative mt-5 max-w-sm text-[30px] font-bold leading-[1.12] tracking-[-0.035em] sm:text-[36px]">{ru ? "Соседи рядом" : "Qo‘shnilar yoningizda"}</h1>
-        <p className="relative mt-3 max-w-md text-[15px] leading-relaxed text-white/75">{ru ? "Услуги соседей и полезные точки района — в одном месте." : "Qo‘shni xizmatlari va mahalladagi foydali nuqtalar — bir joyda."}</p>
-        <Link href="/map" className="relative mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#103f37] transition hover:bg-emerald-50 active:scale-[.98]">
+        <p className="relative mt-3 max-w-md text-[15px] leading-relaxed text-[#597568]">{ru ? "Услуги соседей и полезные точки района — в одном месте." : "Qo‘shni xizmatlari va mahalladagi foydali nuqtalar — bir joyda."}</p>
+        <Link href="/map" className="relative mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#176b59] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#125849] active:scale-[.98]">
           <Icon name="map" size={17} /> {ru ? "Открыть карту" : "Xaritani ochish"} <span aria-hidden>↗</span>
         </Link>
       </section>

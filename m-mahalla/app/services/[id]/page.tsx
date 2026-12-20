@@ -57,15 +57,15 @@ export default function ServiceDetailPage() {
 
       {/* Sarlavha */}
       <div className="card mb-3 overflow-hidden">
-        <div className="flex items-start gap-3 px-4 py-4" style={{ background: `linear-gradient(135deg, ${catCol.ink} 0%, ${catCol.solid} 160%)` }}>
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 backdrop-blur">
+        <div className="flex items-start gap-3 px-4 py-4" style={{ background: catCol.soft }}>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white">
             <Mark size={26} />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-white/70">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5a7868]">
               {CATEGORIES_LABEL(t, s.cat)}
             </p>
-            <h1 className="mt-0.5 text-[18px] font-bold leading-snug tracking-[-0.02em] text-white">
+            <h1 className="mt-0.5 text-[18px] font-bold leading-snug tracking-[-0.02em] text-[#173e35]">
               {bi(s.name, lang)}
             </h1>
           </div>
