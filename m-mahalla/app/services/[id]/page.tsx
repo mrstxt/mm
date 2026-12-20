@@ -139,7 +139,7 @@ export default function ServiceDetailPage() {
                   </span>
                 </div>
 
-                <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl px-1 py-2" style={{ background: "rgba(118,118,128,.08)" }}>
+                <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl px-1 py-2" style={{ background: "rgba(118,118,128,.08)" }}>
                   <div className="text-center">
                     <p className="text-[15px] font-bold text-[#1c1c1e]">{e.jobs}</p>
                     <p className="text-[11px] text-[#636366]">{t("exec.jobs")}</p>
@@ -147,14 +147,6 @@ export default function ServiceDetailPage() {
                   <div className="text-center" style={{ borderLeft: "0.5px solid rgba(60,60,67,.14)", borderRight: "0.5px solid rgba(60,60,67,.14)" }}>
                     <p className="text-[15px] font-bold text-[#1c1c1e]">{bi(e.resp, lang)}</p>
                     <p className="text-[11px] text-[#636366]">{t("exec.respond")}</p>
-                  </div>
-                  <div className="text-center">
-                    <p className="text-[15px] font-bold" style={{ color: "#0f4c45" }}>
-                      {e.priceFrom === 0 ? t("exec.free") : e.priceFrom.toLocaleString("ru-RU")}
-                    </p>
-                    <p className="text-[11px] text-[#636366]">
-                      {e.priceFrom === 0 ? "" : t("exec.from")}
-                    </p>
                   </div>
                 </div>
 
@@ -187,7 +179,6 @@ export default function ServiceDetailPage() {
           </Field>
           <Field label={t("svc.hours")}>{bi(s.hours, lang)}</Field>
           <Field label={t("svc.docs")}>{bi(s.docs, lang)}</Field>
-          <Field label={t("svc.cost")}>{bi(s.cost, lang)}</Field>
           <Field label={t("svc.source")}>
             {!s.sourceUrl.includes("lex.uz") && <a
               href={s.sourceUrl}
