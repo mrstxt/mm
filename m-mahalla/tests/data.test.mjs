@@ -32,10 +32,25 @@ test('service labels use consistent prices, locations and honest status', async 
 
 test('profile registration validates consent, phone and pilot location', async () => {
   const { validateRegistration } = await import('../lib/registration-validation.ts');
-  const good = { fullName: 'Test User', phone: '+998 90 123 45 67', region: 'tashkent-city', district: 'yashnobod', mahallaId: 'dostlik', consent: true };
+  const good = { fullName: 'Test User', phone: '+998 90 123 45 67', region: '1703', district: '1703202', mahallaId: '306001', consent: true };
   assert.equal(validateRegistration(good)?.phone, '+998901234567');
   assert.equal(validateRegistration({ ...good, consent: false }), null);
   assert.equal(validateRegistration({ ...good, phone: '123' }), null);
   assert.equal(validateRegistration({ ...good, mahallaId: 'other' }), null);
   assert.equal(validateRegistration({ ...good, fullName: ' ' }), null);
+});
+
+test('location catalogue has consistent unique hierarchy and validates exact membership', async () => {
+  const locations = read('locations.json');
+  assert.equal(locations.length, 14);
+  const districts = locations.flatMap(r => r.districts);
+  const mahallas = districts.flatMap(d => d.mahallas);
+  assert.equal(districts.length, 205);
+  assert.equal(mahallas.length, 9471);
+  assert.equal(new Set(mahallas.map(m => m.id)).size, mahallas.length);
+  const { validateRegistration } = await import('../lib/registration-validation.ts');
+  const first = locations[0], district = first.districts[0], other = first.districts[1];
+  const details = { fullName: 'Test User', phone: '+998901234567', region: first.id, district: district.id, mahallaId: district.mahallas[0].id, consent: true };
+  assert.ok(validateRegistration(details));
+  assert.equal(validateRegistration({ ...details, district: other.id }), null);
 });

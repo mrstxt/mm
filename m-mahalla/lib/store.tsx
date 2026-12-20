@@ -74,7 +74,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    fetch("/data/mahallas.json").then(r => { if (!r.ok) throw new Error("data"); return r.json(); }).then((items: Mahalla[]) => { const id = load<string>("mm.mahalla", ""); const found = items.find(x => x.id === id) || items[0]; if (found) setMahallaState(found); }).catch(() => {});
+    fetch("/data/mahallas.json").then(r => { if (!r.ok) throw new Error("data"); return r.json(); }).then((items: Mahalla[]) => { const id = load<string>("mm.mahalla", ""); const saved = load<Mahalla | null>("mm.mahalla.selected", null); const found = items.find(x => x.id === id) || (saved && saved.id === id ? saved : null) || items[0]; if (found) setMahallaState(found); }).catch(() => {});
     setProfileState({ ...EMPTY_PROFILE, ...load<Partial<ProfileInfo>>("mm.profile", {}) });
     setPlan(load<string[]>("mm.plan", []));
     setRequests(load<RequestItem[]>("mm.requests", []));
@@ -98,6 +98,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const setMahalla = useCallback((m: Mahalla) => {
     setMahallaState(m);
     save("mm.mahalla", m.id);
+    save("mm.mahalla.selected", m);
   }, []);
 
   const togglePlan = useCallback((id: string) => {

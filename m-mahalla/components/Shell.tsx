@@ -8,6 +8,7 @@ import { LogoInline } from "./Logo";
 import { Onboarding } from "./Onboarding";
 import { Icon } from "./Icon";
 import { HeaderPanels } from "./HeaderPanels";
+import { useCommunityUnread } from "@/lib/community-notifications";
 
 /* iOS uslubidagi «Orqaga» havolasi — ichki sahifalar uchun */
 export function BackLink({ href = "/", label }: { href?: string; label?: string }) {
@@ -36,6 +37,7 @@ export function Header() {
   const { lang } = useI18n();
   const ru = lang === "ru";
   const [panel, setPanel] = useState<"menu" | "notifications" | null>(null);
+  const unread = useCommunityUnread();
   const closePanel = useCallback(() => setPanel(null), []);
   return (
     <>
@@ -46,11 +48,11 @@ export function Header() {
               className="grid h-12 w-12 place-items-center rounded-2xl border border-[#e1e5e3] bg-transparent text-[#244b3e] transition hover:bg-[#eef6f1] active:scale-95"><Icon name="menu" size={22}/></button>
             <Link href="/" className="mx-auto flex max-w-full items-center justify-center active:opacity-70" aria-label="Mening Mahallam"><LogoInline height={32}/></Link>
             <button type="button" onClick={() => setPanel("notifications")} aria-label={ru ? "Уведомления" : "Bildirishnomalar"} aria-haspopup="dialog" aria-expanded={panel === "notifications"}
-              className="grid h-12 w-12 place-items-center rounded-2xl border border-[#e1e5e3] bg-transparent text-[#244b3e] transition hover:bg-[#eef6f1] active:scale-95"><Icon name="bell" size={21}/></button>
+              className="relative grid h-12 w-12 place-items-center rounded-2xl border border-[#e1e5e3] bg-transparent text-[#244b3e] transition hover:bg-[#eef6f1] active:scale-95"><Icon name="bell" size={21}/>{unread > 0 && <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-[#0071bc]" aria-label={ru ? `Непрочитанных: ${unread}` : `O‘qilmagan: ${unread}`}/>}</button>
           </div>
         </div>
       </header>
-      <HeaderPanels panel={panel} onClose={closePanel}/>
+      <HeaderPanels panel={panel} onClose={closePanel} unread={unread}/>
     </>
   );
 }
@@ -73,6 +75,7 @@ const TABS: {
 export function BottomNav() {
   const { t } = useI18n();
   const pathname = usePathname();
+  const unread = useCommunityUnread();
   return (
     <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[600px] px-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))] sm:px-5" aria-label="Asosiy navigatsiya">
       <div className="pointer-events-auto rounded-full border border-white/90 bg-[#e8f2f7]/90 p-1.5 shadow-[0_8px_30px_rgba(0,71,112,0.15),inset_0_1px_1px_rgba(255,255,255,0.9)] backdrop-blur-xl">
@@ -96,7 +99,7 @@ export function BottomNav() {
                         : "text-[#31596d] hover:bg-white/55 hover:text-[#0071bc]"
                   }`}
                 >
-                  <Icon name={tab.icon} size={featured ? 26 : 23} strokeWidth={active ? 2.2 : 1.8} />
+                  <span className="relative"><Icon name={tab.icon} size={featured ? 26 : 23} strokeWidth={active ? 2.2 : 1.8} />{tab.href === "/chat" && unread > 0 && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#0071bc] ring-2 ring-white" />}</span>
                   <span>{t(tab.key)}</span>
                 </Link>
               </li>
