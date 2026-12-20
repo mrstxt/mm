@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useI18n, bi, type Lang } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
 import type { Mahalla } from "@/lib/data";
 import { useData } from "@/lib/open-data";
-import { useTelegram } from "@/lib/telegram";
 import { LogoInline } from "./Logo";
 import { Onboarding } from "./Onboarding";
 import { Icon } from "./Icon";
+import { HeaderPanels } from "./HeaderPanels";
 
 function MahallaPicker() {
   const { t, lang } = useI18n();
@@ -145,28 +145,26 @@ export function BackLink({ href = "/", label }: { href?: string; label?: string 
 }
 
 export function Header() {
-  const { user } = useTelegram();
+  const { lang } = useI18n();
+  const ru = lang === "ru";
+  const [panel, setPanel] = useState<"menu" | "notifications" | null>(null);
+  const closePanel = useCallback(() => setPanel(null), []);
   return (
-    <header className="sticky top-0 z-40">
-      <div className="frosted safe-top border-b-[0.5px] border-[#3c3c43]/13">
-        <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-2">
-          <Link href="/" className="flex items-center active:opacity-70" aria-label="Mening Mahallam">
-            <LogoInline height={26} />
-          </Link>
-          <div className="ml-auto flex items-center gap-2.5">
-            <LangSwitch />
-            {user?.first_name && (
-              <span className="hidden text-[13px] text-[#3c3c43]/60 sm:block">
-                {user.first_name}
-              </span>
-            )}
+    <>
+      <header className="sticky top-0 z-40">
+        <div className="frosted safe-top border-b border-[#e5ebe8] shadow-[0_4px_16px_rgba(24,62,49,0.035)]">
+          <div className="mx-auto grid h-[68px] max-w-3xl grid-cols-[48px_1fr_48px] items-center gap-2 px-4 sm:px-6">
+            <button type="button" onClick={() => setPanel("menu")} aria-label={ru ? "Открыть меню" : "Menyuni ochish"} aria-haspopup="dialog" aria-expanded={panel === "menu"}
+              className="grid h-11 w-11 place-items-center rounded-2xl border border-[#e5ede9] bg-white text-[#244b3e] transition hover:bg-[#eef6f1] active:scale-95"><Icon name="menu" size={22}/></button>
+            <Link href="/" className="mx-auto flex max-w-full items-center justify-center active:opacity-70" aria-label="Mening Mahallam"><LogoInline height={32}/></Link>
+            <button type="button" onClick={() => setPanel("notifications")} aria-label={ru ? "Уведомления" : "Bildirishnomalar"} aria-haspopup="dialog" aria-expanded={panel === "notifications"}
+              className="grid h-11 w-11 place-items-center rounded-2xl border border-[#e5ede9] bg-white text-[#244b3e] transition hover:bg-[#eef6f1] active:scale-95"><Icon name="bell" size={21}/></button>
           </div>
+          <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 pb-2.5 sm:px-6"><MahallaPicker /><LangSwitch /></div>
         </div>
-        <div className="mx-auto flex max-w-3xl items-center px-4 pb-2">
-          <MahallaPicker />
-        </div>
-      </div>
-    </header>
+      </header>
+      <HeaderPanels panel={panel} onClose={closePanel}/>
+    </>
   );
 }
 
