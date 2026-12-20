@@ -1,0 +1,22 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { haversineMetres } from '../lib/distance.ts';
+const read = name => JSON.parse(readFileSync(new URL(`../public/data/${name}`, import.meta.url)));
+test('Haversine is zero for identical points and approximately 111.2 km per degree on equator', () => {
+ assert.equal(haversineMetres([0, 0], [0, 0]), 0);
+ assert.ok(Math.abs(haversineMetres([0, 0], [0, 1]) - 111195) < 10);
+ assert.ok(Math.abs(haversineMetres([41, 69], [42, 70]) - haversineMetres([42, 70], [41, 69])) < 1e-6);
+});
+test('GeoJSON is internally consistent and honestly labelled', () => {
+ const { type, features } = read('points.geojson'); assert.equal(type, 'FeatureCollection'); assert.ok(features.length);
+ const ids=new Set(); const categories=new Set();
+ for(const f of features){const p=f.properties; assert.equal(f.type,'Feature'); assert.equal(f.geometry.type,'Point'); assert.deepEqual(f.geometry.coordinates,[p.lng,p.lat]); assert.ok(!ids.has(p.id)); ids.add(p.id); categories.add(p.category); assert.equal(typeof p.has_ramp,'boolean'); assert.equal(p.verified,false); assert.equal(p.source,'Pilot field demo'); for(const k of ['name_uz','name_ru','working_hours','address']) assert.ok(p[k]);}
+ assert.deepEqual([...categories].sort(),['charity','clinic','eco','kindergarten','pharmacy']);
+});
+test('service and request references exist; detour is derived from times',()=>{
+ const mahallas=new Set(read('mahallas.json').map(x=>x.id)); const points=new Set(read('points.geojson').features.map(x=>x.properties.id));
+ for(const s of read('services.json')){assert.ok(mahallas.has(s.mahalla_id)); assert.equal(s.is_demo,true); assert.equal(typeof s.distance_m,'number');}
+ const requests=read('requests.json'); for(const r of requests) assert.ok(points.has(r.point_id));
+ const clothes=requests.find(r=>r.help_kind==='clothes'); assert.equal(clothes.viaMin-clothes.baseMin,3);
+});

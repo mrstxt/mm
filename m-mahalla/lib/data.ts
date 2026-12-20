@@ -39,7 +39,8 @@ export type NeighborRequest = {
   zone: Bi;
   time: Bi;
   author: string;
-  coords: [number, number];
+  help_kind: string;
+  point_id: string;
   detourMin?: number;
   baseMin?: number;
   viaMin?: number;
@@ -194,7 +195,7 @@ export const SERVICES: Service[] = [
     name: { uz: "Hamrohlik — markazgacha kuzatib borish", ru: "Сопровождение — подвезти до центра" },
     forWhom: { uz: "Nogironligi bor, mustaqil yura olmaydiganlar", ru: "Люди с инвалидностью, неспособные передвигаться самостоятельно" },
     conditions: { uz: "Volonter yoki koordinator bilan kelishiladi", ru: "Согласуется с волонтёром или координатором" },
-    where: { uz: "«Yo'l-yo'lakay» bo'limi orqali", ru: "Через раздел «Yo'l-yo'lakay»" },
+    where: { uz: "«Yo'l-yo'lakay» bo'limi orqali", ru: "Через раздел «Помощь по пути»" },
     hours: { uz: "So'rov vaqtiga qarab", ru: "По времени запроса" },
     docs: { uz: "Hujjat talab qilinmaydi", ru: "Документы не требуются" },
     cost: { uz: "Bepul, ko'ngilli", ru: "Бесплатно, добровольно" },
@@ -222,7 +223,7 @@ export const SERVICES: Service[] = [
     name: { uz: "Qariga yordam — yo'l-yo'lakay so'rov", ru: "Помощь пожилому — просьба по пути" },
     forWhom: { uz: "Yordam so'raydigan qarilar va ularning qo'shnilari", ru: "Пожилые, просящие помощи, и их соседи" },
     conditions: { uz: "Koordinator xavfli vazifalarni rad etadi", ru: "Координатор отклоняет опасные задания" },
-    where: { uz: "«Yo'l-yo'lakay» bo'limi", ru: "Раздел «Yo'l-yo'lakay»" },
+    where: { uz: "«Yo'l-yo'lakay» bo'limi", ru: "Раздел «Помощь по пути»" },
     hours: { uz: "So'rov vaqtiga qarab", ru: "По времени запроса" },
     docs: { uz: "Hujjat talab qilinmaydi", ru: "Документы не требуются" },
     cost: { uz: "Bepul", ru: "Бесплатно" },
@@ -288,42 +289,6 @@ export const SERVICES: Service[] = [
   },
 ];
 
-export const NEIGHBOR_REQUESTS: NeighborRequest[] = [
-  {
-    id: "r-pharmacy",
-    author: "Dilshod Rahimov",
-    kind: { uz: "Dorixonadan buyurtma olib kelish", ru: "Забрать заказ из аптеки" },
-    zone: { uz: "Yangi shahar markazi", ru: "Центр Янги шахара" },
-    time: { uz: "Bugun 18:00–20:00", ru: "Сегодня 18:00–20:00" },
-    coords: [41.3155, 69.2765],
-    baseMin: 18,
-    viaMin: 22,
-    detourMin: 4,
-  },
-  {
-    id: "r-clothes",
-    author: "Malika Yusupova",
-    kind: { uz: "Bolalar kiyimini topshirish (yig'ish punkti)", ru: "Передать детскую одежду (пункт сбора)" },
-    zone: { uz: "Bunyodkor", ru: "Бунёдкор" },
-    time: { uz: "Ertaga 10:00–13:00", ru: "Завтра 10:00–13:00" },
-    coords: [41.323, 69.279],
-    baseMin: 12,
-    viaMin: 15,
-    detourMin: 3,
-  },
-  {
-    id: "r-escort",
-    author: "Aziz Karimov",
-    kind: { uz: "«Inson» markazigacha hamrohlik", ru: "Сопровождение до центра «Инсон»" },
-    zone: { uz: "Salar", ru: "Салар" },
-    time: { uz: "Bugun 14:00–16:00", ru: "Сегодня 14:00–16:00" },
-    coords: [41.3275, 69.285],
-    baseMin: 20,
-    viaMin: 24,
-    detourMin: 4,
-  },
-];
-
 export const ANNOUNCEMENTS: { id: string; title: Bi; text: Bi; date: string }[] = [
   {
     id: "a1",
@@ -350,8 +315,6 @@ export const HELP_KINDS: { id: string; label: Bi; icon: string }[] = [
   { id: "pharmacy", label: { uz: "Dorixonadan buyurtma", ru: "Заказ из аптеки" }, icon: "pill" },
   { id: "clothes", label: { uz: "Kiyim topshirish", ru: "Передать одежду" }, icon: "shirt" },
   { id: "companion", label: { uz: "Hamrohlik", ru: "Сопровождение" }, icon: "walk" },
-  { id: "groceries", label: { uz: "Xarajat tashish", ru: "Донести покупки" }, icon: "cart" },
-  { id: "visit", label: { uz: "Markazga tashrif", ru: "Визит в центр" }, icon: "landmark" },
 ];
 
 export const TRANSPORTS: { id: string; label: Bi }[] = [

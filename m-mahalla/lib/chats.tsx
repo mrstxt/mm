@@ -63,17 +63,17 @@ const SEED: Record<ChatId, Record<Lang, { text: string; read: boolean }[]>> = {
   },
   coordinator: {
     uz: [
-      { text: "Salom! Volonter koordinatori bilan suhbat.", read: true },
-      { text: "Bugun hududda 3 ta yangi yordam so'rovi bor — ko'rib chiqing.", read: false },
+      { text: "Demo suhbat: koordinatorga xabar yuborilmaydi.", read: true },
+      { text: "Bu xabar namuna, haqiqiy so‘rov emas.", read: false },
     ],
     ru: [
-      { text: "Здравствуйте! Это чат координатора волонтёров.", read: true },
-      { text: "Сегодня в районе 3 новых просьбы о помощи — посмотрите.", read: false },
+      { text: "Демо-чат: сообщения координатору не отправляются.", read: true },
+      { text: "Это пример сообщения, не настоящая просьба.", read: false },
     ],
   },
   employee: {
-    uz: [{ text: "Salom! Mahalla xodimi siz bilan.", read: true }],
-    ru: [{ text: "Здравствуйте! С вами сотрудник махалли.", read: true }],
+    uz: [{ text: "Demo suhbat: mahalla xodimiga xabar yuborilmaydi.", read: true }],
+    ru: [{ text: "Демо-чат: сообщения сотруднику махалли не отправляются.", read: true }],
   },
 };
 
