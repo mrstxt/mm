@@ -29,3 +29,13 @@ test('service labels use consistent prices, locations and honest status', async 
  assert.equal(serviceBadge(item, 'uz'), 'Demo');
  assert.equal(serviceBadge({...item, is_demo: false, is_verified: false}, 'uz'), 'Tasdiqlanmagan');
 });
+
+test('profile registration validates consent, phone and pilot location', async () => {
+  const { validateRegistration } = await import('../lib/registration-validation.ts');
+  const good = { fullName: 'Test User', phone: '+998 90 123 45 67', region: 'tashkent-city', district: 'yashnobod', mahallaId: 'dostlik', consent: true };
+  assert.equal(validateRegistration(good)?.phone, '+998901234567');
+  assert.equal(validateRegistration({ ...good, consent: false }), null);
+  assert.equal(validateRegistration({ ...good, phone: '123' }), null);
+  assert.equal(validateRegistration({ ...good, mahallaId: 'other' }), null);
+  assert.equal(validateRegistration({ ...good, fullName: ' ' }), null);
+});

@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { BackLink, Shell } from "@/components/Shell";
 import { useApp } from "@/lib/store";
 import { useI18n, bi } from "@/lib/i18n";
-import { getSupabase } from "@/lib/supabase-browser";
 import type { Mahalla } from "@/lib/data";
 
 export default function RegisterPage() {
@@ -17,22 +16,19 @@ export default function RegisterPage() {
   useEffect(() => { let active = true; fetch("/data/mahallas.json").then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(data => { if (active && Array.isArray(data)) setMahallas(data); }).catch(() => { if (active) setError(ru ? "Не удалось загрузить список махаллей." : "Mahallalar ro‘yxatini yuklab bo‘lmadi."); }); return () => { active = false; }; }, [ru]);
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setError(""); setSaved(false);
-    const db = getSupabase(); const cleanName = name.trim(); const cleanPhone = phone.replace(/[\s()-]/g, "");
+    const cleanName = name.trim(); const cleanPhone = phone.replace(/[\s()-]/g, "");
     const chosen = mahallas.find(m => m.id === mahallaId);
-    if (!db) { setError(ru ? "База данных ещё не настроена." : "Ma’lumotlar bazasi hali sozlanmagan."); return; }
     if (cleanName.length < 2 || cleanName.length > 100 || !/^\+[1-9]\d{7,14}$/.test(cleanPhone) || region !== "tashkent-city" || district !== "yashnobod" || !chosen || !consent) { setError(ru ? "Проверьте имя, номер и выбранный адрес." : "Ism, telefon raqami va tanlangan hududni tekshiring."); return; }
     setBusy(true);
     try {
-      const session = await db.auth.getSession();
-      if (session.error) throw session.error;
-      let user = session.data.session?.user;
-      if (!user) { const auth = await db.auth.signInAnonymously(); if (auth.error) throw auth.error; user = auth.data.user ?? undefined; }
-      if (!user) throw new Error("session");
-      const { error: dbError } = await db.from("resident_registrations").upsert({ user_id: user.id, full_name: cleanName, phone: cleanPhone, region, district, mahalla_id: chosen.id, updated_at: new Date().toISOString() });
-      if (dbError) throw dbError;
+      const response = await fetch("/api/profile/register", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fullName: cleanName, phone: cleanPhone, region, district, mahallaId: chosen.id, consent }),
+      });
+      if (!response.ok) throw new Error("save failed");
       setProfile({ ...profile, fullName: cleanName, phone: cleanPhone, region: ru ? "Ташкент" : "Toshkent shahri", district: bi(chosen.district, lang), neighborhood: bi(chosen.name, lang) });
       setMahalla(chosen); setSaved(true);
-    } catch { setError(ru ? "Не удалось сохранить. Проверьте настройку базы данных и анонимного входа и повторите попытку." : "Saqlab bo‘lmadi. Baza va anonim kirish sozlanganini tekshirib, qayta urinib ko‘ring."); }
+    } catch { setError(ru ? "Не удалось сохранить данные. Повторите попытку позже." : "Ma’lumotlarni saqlab bo‘lmadi. Birozdan keyin qayta urinib ko‘ring."); }
     finally { setBusy(false); }
   }
   const input = "ios-input mt-1 w-full";
