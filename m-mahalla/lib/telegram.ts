@@ -32,7 +32,7 @@ export function useTelegram(): { tg: TG | null; user: TelegramUser | null; isTG:
       if (app?.initData) {
         if (initialized !== app) {
           try { app.ready(); app.expand(); } catch { /* Older clients may not support every method. */ }
-          try { app.setHeaderColor?.("#f2f2f7"); app.setBackgroundColor?.("#f2f2f7"); } catch { /* Colors are optional. */ }
+          try { app.setHeaderColor?.("#ffffff"); app.setBackgroundColor?.("#ffffff"); } catch { /* Colors are optional. */ }
           initialized = app;
         }
         setTg(app);

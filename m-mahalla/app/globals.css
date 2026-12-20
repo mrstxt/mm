@@ -5,7 +5,7 @@
 /* ===== MASTER TASK — Global design tokens ===== */
 :root {
   /* Ranglar */
-  --bg-app: #f2f2f7; /* iOS systemGroupedBackground */
+  --bg-app: #ffffff; /* white page background */
   --bg-card: #ffffff;
   --text-primary: #1c1c1e;
   --text-secondary: #636366;
@@ -30,7 +30,7 @@
   --radius-segmented: 8px;
 
   /* Eski nomlar (mavjud kod uchun) */
-  --mm-bg: #f2f2f7;
+  --mm-bg: #ffffff;
   --mm-surface: #ffffff;
   --mm-text: #1c1c1e;
   --mm-separator: rgba(60, 60, 67, 0.16);

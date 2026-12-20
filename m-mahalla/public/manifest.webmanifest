@@ -4,7 +4,7 @@
   "description": "Yordam doimo yoningizda — mahalla ijtimoiy platformasi",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f2f2f7",
+  "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "lang": "uz",
   "icons": [
