@@ -40,7 +40,7 @@ function MahallaPicker() {
       aria-label={t("home.chooseMahalla")}
     >
           <div
-            className="w-full max-w-lg bg-[#f2f2f7] px-4 pb-8 pt-2.5 safe-bottom shadow-2xl"
+            className="max-h-[85dvh] w-full max-w-lg overflow-y-auto bg-[#f2f2f7] px-4 pb-8 pt-2.5 safe-bottom shadow-2xl"
             style={{ borderTopLeftRadius: 20, borderTopRightRadius: 20 }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -92,6 +92,8 @@ function MahallaPicker() {
         className="flex min-h-[44px] items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#1c1c1e] transition active:opacity-60"
         style={{ background: "rgba(118,118,128,.12)" }}
         aria-label={t("home.chooseMahalla")}
+        aria-expanded={open}
+        aria-haspopup="dialog"
       >
         <span aria-hidden className="text-[13px]" style={{ color: "#d97706" }}><Icon name="mosque" size={15} /></span>
         <span className="max-w-[7.5rem] truncate">{bi(mahalla.name, lang)}</span>
@@ -229,7 +231,7 @@ export function BottomNav() {
                 <Link
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex flex-col items-center gap-[3px] px-1 pb-1.5 pt-1.5 text-[11px] font-medium transition active:opacity-70 ${
+                  className={`flex min-h-[58px] flex-col items-center justify-center gap-[3px] px-1 pb-1.5 pt-1.5 text-[11px] font-medium transition active:opacity-70 ${
                     active ? "text-brand-600" : "text-[#8e8e93]"
                   }`}
                 >
@@ -263,7 +265,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <Onboarding />
       <Header />
       <main
-        className="flex-1 px-4 pt-4"
+        className="min-w-0 flex-1 px-4 pt-5 sm:px-6"
         style={{ paddingBottom: "calc(96px + env(safe-area-inset-bottom, 0px))" }}
       >
         {children}

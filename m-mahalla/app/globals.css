@@ -215,3 +215,17 @@ body {
 .ios-switch[data-on="true"]::after {
   transform: translateX(20px);
 }
+
+/* Keyboard navigation and narrow-screen controls */
+:where(a, button, select, input, textarea):focus-visible {
+  outline: 3px solid #3b967e;
+  outline-offset: 3px;
+}
+select.ios-input {
+  min-width: 0;
+  padding-right: 2rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

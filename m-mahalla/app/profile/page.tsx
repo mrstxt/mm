@@ -89,7 +89,7 @@ export default function ProfilePage() {
   return (
     <Shell>
       {/* 5-rasm: markazdagi sahifa sarlavhasi */}
-      <h1 className="mb-4 text-center text-[17px] font-semibold tracking-[-0.01em] text-[#1c1c1e]">
+      <h1 className="mb-4 px-1 text-[28px] font-bold leading-tight tracking-[-0.02em] text-[#1c1c1e]">
         {t("nav.profile")}
       </h1>
 
