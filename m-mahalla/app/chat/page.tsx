@@ -43,11 +43,11 @@ export default function ChatListPage() {
   const groupName = `${bi(mahalla.name, lang)} · ${ru ? "группа махалли" : "mahalla guruhi"}`;
   const groupPreview = groupLast?.text || (ru ? "Сообщения только на устройстве" : "Xabarlar faqat shu qurilmada");
   const items = [
-    { id: "group", href: "/chat/group", name: groupName, preview: groupPreview, time: groupLast?.time, unread: 0, glyph: "", color: "#e3f2f8" },
+    { id: "group", href: "/chat/group", name: `${groupName} · Demo`, preview: groupPreview, time: groupLast?.time, unread: 0, glyph: "", color: "#e3f2f8" },
     ...CHAT_IDS.map((id) => {
       const session = getSession(id);
       const last = session.messages[session.messages.length - 1];
-      return { id, href: `/chat/${id}`, name: t(`chat.${id}`), preview: last ? `${last.from === "me" ? "✓✓ " : ""}${last.text}` : t("chat.empty"), time: mounted && hydrated ? last?.ts : undefined, unread: mounted && hydrated ? unreadOf(id) : 0, ...AVATARS[id] };
+      return { id, href: `/chat/${id}`, name: t(`chat.${id}`), preview: last ? `${last.from === "me" ? "↗ " : ""}${last.text}` : t("chat.empty"), time: mounted && hydrated ? last?.ts : undefined, unread: mounted && hydrated ? unreadOf(id) : 0, ...AVATARS[id] };
     }),
   ];
   const normalizedQuery = query.trim().toLocaleLowerCase();
@@ -65,7 +65,7 @@ export default function ChatListPage() {
         <div className="-mx-4 mt-6 flex gap-4 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6" aria-label={ru ? "Быстрый переход к чатам" : "Suhbatlarga tez o‘tish"}>
           {items.map((item) => <Link key={item.id} href={item.href} className="flex w-[72px] shrink-0 flex-col items-center gap-2 rounded-xl text-center text-[11px] font-medium leading-tight text-[#3d4b51] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0071bc]" aria-label={item.name}>
             <span className={`grid h-16 w-16 place-items-center rounded-full text-sm font-bold ${item.id === "group" ? "border border-dashed border-[#96becf] text-[#0071bc]" : "text-white"}`} style={{ backgroundColor: item.color }} aria-hidden>{item.id === "group" ? <Icon name="group" size={25}/> : item.glyph}</span>
-            <span className="line-clamp-2 w-full">{item.id === "group" ? (ru ? "Махалля" : "Mahalla") : item.name}</span>
+            <span className="line-clamp-2 w-full">{item.id === "group" ? (ru ? "Махалля" : "Mahalla · Demo") : item.name}</span>
           </Link>)}
         </div>
 
