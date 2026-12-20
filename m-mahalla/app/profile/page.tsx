@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Shell } from "@/components/Shell";
 import { MahallaPicker } from "@/components/MahallaPicker";
+import { ProfileDetails } from "@/components/ProfileDetails";
 import { Mark } from "@/components/Logo";
 import { useI18n, bi, type Lang } from "@/lib/i18n";
 import { useApp, type TrustLevel } from "@/lib/store";
@@ -94,46 +95,7 @@ export default function ProfilePage() {
         {t("nav.profile")}
       </h1>
 
-      {/* Foydalanuvchi kartochkasi */}
-      <div className="card mb-6 flex items-center gap-4 p-4">
-        <div
-          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-white"
-          style={{ background: "linear-gradient(135deg,#0f4c45,#29abe2)" }}
-        >
-          {user?.photo_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={user.photo_url} alt="" className="h-16 w-16 rounded-full" />
-          ) : (
-            <Mark size={38} />
-          )}
-        </div>
-        <div className="min-w-0">
-          <p className="truncate text-[18px] font-bold tracking-[-0.02em] text-[#1c1c1e]">
-            {user?.first_name ?? t("profile.guest")}
-          </p>
-          <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[14px] text-[#636366]">
-            {bi(mahalla.name, lang)} · {isTG ? t("profile.telegramUser") : "Demo rejim"}
-            <span
-              className="badge"
-              style={
-                trust === "guest"
-                  ? { background: "rgba(60,60,67,.1)", color: "#636366" }
-                  : trust === "resident"
-                    ? { background: "rgba(15,76,69,.1)", color: "#0f4c45" }
-                    : { background: "rgba(217,119,6,.14)", color: "#b45309" }
-              }
-            >
-              {trust === "guest"
-                ? t("trust.guest")
-                : trust === "resident"
-                  ? t("trust.resident")
-                  : trust === "executor_pending"
-                    ? t("trust.checking")
-                    : t("trust.verified")}
-            </span>
-          </p>
-        </div>
-      </div>
+      <ProfileDetails />
 
       {/* ——— Mening oilam — profilda eng tepada, tez kirish ——— */}
       <Link

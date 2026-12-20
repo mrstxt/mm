@@ -20,9 +20,14 @@ type RequestItem = {
 
 type AddressItem = { id: string; label: string };
 
+export type ProfileInfo = { fullName: string; phone: string; telegram: string; region: string; district: string; neighborhood: string; age: string; gender: string; citizenship: string };
+const EMPTY_PROFILE: ProfileInfo = { fullName: "", phone: "", telegram: "", region: "", district: "", neighborhood: "", age: "", gender: "", citizenship: "" };
+
 export type TrustLevel = "guest" | "resident" | "executor_pending" | "executor";
 
 type State = {
+  profile: ProfileInfo;
+  setProfile: (value: ProfileInfo) => void;
   mahalla: Mahalla;
   setMahalla: (m: Mahalla) => void;
   plan: string[]; // saqlangan xizmat id'lari
@@ -58,6 +63,7 @@ function save(key: string, value: unknown) {
 }
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
+  const [profile, setProfileState] = useState<ProfileInfo>(EMPTY_PROFILE);
   const [mahalla, setMahallaState] = useState<Mahalla>({ id: "", name: {uz:"Mahalla",ru:"Махалля"}, district: {uz:"",ru:""} });
   const [plan, setPlan] = useState<string[]>([]);
   const [requests, setRequests] = useState<RequestItem[]>([]);
@@ -69,6 +75,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     fetch("/data/mahallas.json").then(r => { if (!r.ok) throw new Error("data"); return r.json(); }).then((items: Mahalla[]) => { const id = load<string>("mm.mahalla", ""); const found = items.find(x => x.id === id) || items[0]; if (found) setMahallaState(found); }).catch(() => {});
+    setProfileState({ ...EMPTY_PROFILE, ...load<Partial<ProfileInfo>>("mm.profile", {}) });
     setPlan(load<string[]>("mm.plan", []));
     setRequests(load<RequestItem[]>("mm.requests", []));
     setAddresses(load<AddressItem[]>("mm.addresses", [{ id: "a1", label: "Uy" }]));
@@ -82,6 +89,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (!hydrated) return;
     document.documentElement.classList.toggle("big-text", bigText);
   }, [bigText, hydrated]);
+
+  const setProfile = useCallback((value: ProfileInfo) => {
+    setProfileState(value);
+    save("mm.profile", value);
+  }, []);
 
   const setMahalla = useCallback((m: Mahalla) => {
     setMahallaState(m);
@@ -141,6 +153,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo(
     () => ({
+      profile,
+      setProfile,
       mahalla,
       setMahalla,
       plan,
@@ -156,7 +170,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       pro,
       setPro,
     }),
-    [mahalla, setMahalla, plan, togglePlan, requests, addRequest, addresses, addAddress, bigText, setBigText, trust, setTrust, pro, setPro],
+    [profile, setProfile, mahalla, setMahalla, plan, togglePlan, requests, addRequest, addresses, addAddress, bigText, setBigText, trust, setTrust, pro, setPro],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
