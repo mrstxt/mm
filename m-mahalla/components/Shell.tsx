@@ -74,26 +74,30 @@ export function BottomNav() {
   const { t } = useI18n();
   const pathname = usePathname();
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-3xl" aria-label="Tabs">
-      <div className="frosted safe-bottom border-t-[0.5px] border-[#3c3c43]/13">
-        <ul className="grid grid-cols-5">
+    <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[600px] px-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))] sm:px-5" aria-label="Asosiy navigatsiya">
+      <div className="pointer-events-auto rounded-full border border-white/90 bg-[#e8f2f7]/90 p-1.5 shadow-[0_8px_30px_rgba(0,71,112,0.15),inset_0_1px_1px_rgba(255,255,255,0.9)] backdrop-blur-xl">
+        <ul className="grid grid-cols-5 items-center gap-0.5">
           {TABS.map((tab) => {
             const active = tab.match.some((p) =>
               p === "/" ? pathname === "/" : pathname.startsWith(p),
             );
+            const featured = tab.href === "/map";
             return (
-              <li key={tab.href}>
+              <li key={tab.href} className="min-w-0">
                 <Link
                   href={tab.href}
+                  aria-label={t(tab.key)}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-[58px] flex-col items-center justify-center gap-[1px] px-1 pb-1.5 pt-1.5 text-[11px] font-medium transition active:opacity-70 ${
-                    active ? "text-brand-600" : "text-[#8e8e93]"
+                  className={`flex min-h-[64px] flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[10px] font-semibold leading-tight transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071bc] active:scale-95 ${
+                    featured
+                      ? `mx-auto h-[64px] w-[64px] text-white shadow-[0_4px_12px_rgba(0,113,188,0.25)] ${active ? "bg-[#005f9f] ring-2 ring-white" : "bg-[#0071bc] hover:bg-[#005f9f]"}`
+                      : active
+                        ? "bg-white text-[#0071bc] shadow-sm"
+                        : "text-[#31596d] hover:bg-white/55 hover:text-[#0071bc]"
                   }`}
                 >
-                  <span className={`grid h-[30px] w-[46px] place-items-center rounded-full transition ${active ? "bg-[#deeee5]" : ""}`}>
-                    <Icon name={tab.icon} size={23} strokeWidth={active ? 2.2 : 1.8} />
-                  </span>
-                  {t(tab.key)}
+                  <Icon name={tab.icon} size={featured ? 26 : 23} strokeWidth={active ? 2.2 : 1.8} />
+                  <span>{t(tab.key)}</span>
                 </Link>
               </li>
             );
@@ -111,7 +115,7 @@ export function Shell({ children, showBottomNav = true }: { children: React.Reac
       <Header />
       <main
         className="min-w-0 flex-1 px-4 pt-5 sm:px-6"
-        style={{ paddingBottom: showBottomNav ? "calc(96px + env(safe-area-inset-bottom, 0px))" : "calc(24px + env(safe-area-inset-bottom, 0px))" }}
+        style={{ paddingBottom: showBottomNav ? "calc(112px + env(safe-area-inset-bottom, 0px))" : "calc(24px + env(safe-area-inset-bottom, 0px))" }}
       >
         {children}
       </main>
