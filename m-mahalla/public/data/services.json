@@ -1,0 +1,78 @@
+[
+  {
+    "id": "e1",
+    "name": "Jasur T.",
+    "role": "usta",
+    "category": "housing",
+    "mahalla_id": "yangi-shahar",
+    "distance_m": 350,
+    "rating": 4.9,
+    "completed_jobs": 128,
+    "response_min": 7,
+    "min_price_uzs": 50000,
+    "availability": {
+      "uz": "Bugun bo‘sh",
+      "ru": "Свободен сегодня"
+    },
+    "is_verified": false,
+    "is_pro": false,
+    "is_demo": true
+  },
+  {
+    "id": "e2",
+    "name": "Dilnoza K.",
+    "role": "hamshira",
+    "category": "health",
+    "mahalla_id": "yangi-shahar",
+    "distance_m": 410,
+    "rating": 4.8,
+    "completed_jobs": 90,
+    "response_min": 5,
+    "min_price_uzs": 60000,
+    "availability": {
+      "uz": "Bugun bo‘sh",
+      "ru": "Свободен сегодня"
+    },
+    "is_verified": false,
+    "is_pro": false,
+    "is_demo": true
+  },
+  {
+    "id": "e3",
+    "name": "Nigora S.",
+    "role": "tikuvchi",
+    "category": "family",
+    "mahalla_id": "yangi-shahar",
+    "distance_m": 750,
+    "rating": 4.7,
+    "completed_jobs": 45,
+    "response_min": 15,
+    "min_price_uzs": 40000,
+    "availability": {
+      "uz": "Bugun bo‘sh",
+      "ru": "Свободен сегодня"
+    },
+    "is_verified": false,
+    "is_pro": false,
+    "is_demo": true
+  },
+  {
+    "id": "e4",
+    "name": "Kamola A.",
+    "role": "repetitor",
+    "category": "employment",
+    "mahalla_id": "yangi-shahar",
+    "distance_m": 620,
+    "rating": 4.9,
+    "completed_jobs": 60,
+    "response_min": 12,
+    "min_price_uzs": 50000,
+    "availability": {
+      "uz": "Bugun bo‘sh",
+      "ru": "Свободен сегодня"
+    },
+    "is_verified": false,
+    "is_pro": false,
+    "is_demo": true
+  }
+]

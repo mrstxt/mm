@@ -336,18 +336,7 @@ export default function ChatThreadPage() {
                 {message.topics && message.topics.length > 0 && (
                   <div className="mt-2 space-y-2">
                     {message.topics.map((topic) => {
-                      if (topic === "legal_search") {
-                        return (
-                          <div key={topic} className="rounded-xl border border-brand-100 bg-white p-3">
-                            <p className="text-xs font-bold text-ink">{copy.lexTitle}</p>
-                            <p className="mt-1 text-[11px] leading-relaxed text-slate-500">{copy.lexDescription}</p>
-                            <a className="mt-2 inline-flex rounded-lg bg-brand-600 px-3 py-2 text-xs font-semibold text-white" href={buildLexSearchUrl(message.lexQuery ?? "", lang)} target="_blank" rel="noopener noreferrer">
-                              {copy.lexSearch} ↗
-                            </a>
-                            <p className="mt-1.5 text-[10px] text-slate-400">{copy.legalNote}</p>
-                          </div>
-                        );
-                      }
+                      if (topic === "legal_search") return null;
                       const serviceId = serviceIdForTopic(topic);
                       const service = serviceId ? SERVICES.find((item) => item.id === serviceId) : undefined;
                       if (!service) return null;
@@ -373,9 +362,9 @@ export default function ChatThreadPage() {
                             <Link className="rounded-lg bg-brand-600 px-3 py-2 text-xs font-semibold text-white" href={serviceHref(service)}>
                               {serviceActionLabel(service, copy)} ↗
                             </Link>
-                            <a className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-xs font-semibold text-brand-800" href={sourceUrl} target="_blank" rel="noopener noreferrer">
+                            {!lexSource && <a className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-xs font-semibold text-brand-800" href={sourceUrl} target="_blank" rel="noopener noreferrer">
                               {sourceLabel} ↗
-                            </a>
+                            </a>}
                           </div>
                         </div>
                       );

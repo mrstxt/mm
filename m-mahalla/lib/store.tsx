@@ -8,7 +8,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import { MAHALLAS, type Mahalla } from "./data";
+import type { Mahalla } from "./data";
 
 type RequestItem = {
   id: string;
@@ -58,7 +58,7 @@ function save(key: string, value: unknown) {
 }
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [mahalla, setMahallaState] = useState<Mahalla>(MAHALLAS[0]);
+  const [mahalla, setMahallaState] = useState<Mahalla>({ id: "", name: {uz:"Mahalla",ru:"Махалля"}, district: {uz:"",ru:""} });
   const [plan, setPlan] = useState<string[]>([]);
   const [requests, setRequests] = useState<RequestItem[]>([]);
   const [addresses, setAddresses] = useState<AddressItem[]>([]);
@@ -68,9 +68,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    const m = load<string>("mm.mahalla", MAHALLAS[0].id);
-    const found = MAHALLAS.find((x) => x.id === m);
-    if (found) setMahallaState(found);
+    fetch("/data/mahallas.json").then(r => { if (!r.ok) throw new Error("data"); return r.json(); }).then((items: Mahalla[]) => { const id = load<string>("mm.mahalla", ""); const found = items.find(x => x.id === id) || items[0]; if (found) setMahallaState(found); }).catch(() => {});
     setPlan(load<string[]>("mm.plan", []));
     setRequests(load<RequestItem[]>("mm.requests", []));
     setAddresses(load<AddressItem[]>("mm.addresses", [{ id: "a1", label: "Uy" }]));

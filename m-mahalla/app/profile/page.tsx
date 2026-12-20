@@ -541,7 +541,7 @@ export default function ProfilePage() {
             type="checkbox"
             checked={bigText}
             onChange={(e) => setBigText(e.target.checked)}
-            className="ios-switch"
+            className="ios-switch shrink-0"
             data-on={bigText}
             role="switch"
           />

@@ -6,7 +6,8 @@ import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useI18n, bi, type Lang } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
-import { MAHALLAS } from "@/lib/data";
+import type { Mahalla } from "@/lib/data";
+import { useData } from "@/lib/open-data";
 import { useTelegram } from "@/lib/telegram";
 import { LogoInline } from "./Logo";
 import { Onboarding } from "./Onboarding";
@@ -16,6 +17,7 @@ function MahallaPicker() {
   const { t, lang } = useI18n();
   const { mahalla, setMahalla } = useApp();
   const [open, setOpen] = useState(false);
+  const { data: mahallas } = useData<Mahalla[]>("/data/mahallas.json", []);
 
   /* Escape bilan yopish (HIG) */
   useEffect(() => {
@@ -47,7 +49,7 @@ function MahallaPicker() {
               {t("home.chooseMahalla")}
             </h2>
             <ul className="overflow-hidden rounded-xl bg-white">
-              {MAHALLAS.map((m, i) => (
+              {mahallas.map((m, i) => (
                 <li key={m.id}>
                   <button
                     className={`flex w-full items-center justify-between px-4 py-3.5 text-left text-[16px] transition active:bg-black/[.04] ${

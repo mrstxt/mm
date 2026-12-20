@@ -172,7 +172,7 @@ const dict = {
   "cat.family": ["Oila va bolalar", "Семья и дети"],
   "cat.health": ["Salomatlik", "Здоровье"],
   "cat.elderly": ["Qarilar va parvarish", "Пожилые и уход"],
-  "cat.disability": ["Nogironlik", "Ногранность"],
+  "cat.disability": ["Nogironlik", "Инвалидность"],
   "cat.housing": ["Uy-joy va xarajatlar", "Жильё и расходы"],
   "cat.employment": ["Bandlik", "Занятость"],
   "cat.mahalla": ["Mahalla hayoti", "Жизнь махалли"],
@@ -256,7 +256,7 @@ const dict = {
   ],
   "help.bothConfirm": ["Ikkala tomon tasdiqlaydi", "Обе стороны подтверждают"],
   "help.confirm": ["Tasdiqlayman", "Подтверждаю"],
-  "help.transfer": ["Koordinator orqali uzatiladi", "Пераётся через координатора"],
+  "help.transfer": ["Koordinator orqali uzatiladi", "Передаётся через координатора"],
   "help.minDetails": [
     "Faqat zarur ma'lumot uzatiladi",
     "Передаётся минимум нужных деталей",

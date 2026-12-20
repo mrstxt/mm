@@ -213,7 +213,7 @@ function HelpPageInner() {
                     <p className="text-[22px] font-bold text-[#0d73a8]">{request.viaMin}′</p>
                   </div>
                   <span className="ml-auto rounded-full bg-gold-400/25 px-2.5 py-1 text-xs font-extrabold text-gold-600">
-                    {t("help.extra")}
+                    +{(request.viaMin ?? 0) - (request.baseMin ?? 0)} {lang === "ru" ? "мин" : "daqiqa"}
                   </span>
                 </div>
                 <p className="mt-2 text-[12px] leading-snug text-[#3c3c43]/45">

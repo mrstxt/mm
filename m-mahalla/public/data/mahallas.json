@@ -1,0 +1,57 @@
+[
+  {
+    "id": "yangi-shahar",
+    "name": {
+      "uz": "Yangi shahar",
+      "ru": "Новый город"
+    },
+    "district": {
+      "uz": "Yashnobod tumani",
+      "ru": "Яшнабадский район"
+    }
+  },
+  {
+    "id": "bunyodkor",
+    "name": {
+      "uz": "Bunyodkor",
+      "ru": "Бунёдкор"
+    },
+    "district": {
+      "uz": "Yashnobod tumani",
+      "ru": "Яшнабадский район"
+    }
+  },
+  {
+    "id": "dostlik",
+    "name": {
+      "uz": "Do'stlik",
+      "ru": "Дустлик"
+    },
+    "district": {
+      "uz": "Yashnobod tumani",
+      "ru": "Яшнабадский район"
+    }
+  },
+  {
+    "id": "farhod",
+    "name": {
+      "uz": "Farhod",
+      "ru": "Фархад"
+    },
+    "district": {
+      "uz": "Yashnobod tumani",
+      "ru": "Яшнабадский район"
+    }
+  },
+  {
+    "id": "salar",
+    "name": {
+      "uz": "Salar",
+      "ru": "Салар"
+    },
+    "district": {
+      "uz": "Yashnobod tumani",
+      "ru": "Яшнабадский район"
+    }
+  }
+]
