@@ -268,18 +268,18 @@ export function ProfileSections() {
       <Link
         href="/cabinet"
         className="card mb-3 flex items-center gap-3.5 p-4 active:opacity-80"
-        style={{ background: "linear-gradient(135deg,#0f4c45,#0b3b35)", border: 0 }}
+        style={{ background: "#e9f5ee", border: "1px solid #d6e9dc" }}
       >
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 backdrop-blur">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white">
           <Mark size={28} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[16px] font-semibold tracking-[-0.01em] text-white">
+          <p className="text-[16px] font-semibold tracking-[-0.01em] text-[#173e35]">
             <span className="inline-flex items-center gap-2"><Icon name="landmark" size={17} /> {t("profile.cabinet")}</span>
           </p>
-          <p className="text-[13px] text-white/70">{t("profile.cabinetNote")}</p>
+          <p className="text-[13px] text-[#637d6f]">{t("profile.cabinetNote")}</p>
         </div>
-        <Chevron className="text-white" />
+        <Chevron className="text-[#5e8b73]" />
       </Link>
 
       <Group>
