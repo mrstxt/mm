@@ -48,11 +48,11 @@ export function Header() {
               className="grid h-12 w-12 place-items-center rounded-2xl border border-[#e1e5e3] bg-transparent text-[#244b3e] transition hover:bg-[#eef6f1] active:scale-95"><Icon name="menu" size={22}/></button>
             <Link href="/" className="mx-auto flex max-w-full items-center justify-center active:opacity-70" aria-label="Mening Mahallam"><LogoInline height={32}/></Link>
             <button type="button" onClick={() => setPanel("notifications")} aria-label={ru ? "Уведомления" : "Bildirishnomalar"} aria-haspopup="dialog" aria-expanded={panel === "notifications"}
-              className="relative grid h-12 w-12 place-items-center rounded-2xl border border-[#e1e5e3] bg-transparent text-[#244b3e] transition hover:bg-[#eef6f1] active:scale-95"><Icon name="bell" size={21}/>{unread > 0 && <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-[#0071bc]" aria-label={ru ? `Непрочитанных: ${unread}` : `O‘qilmagan: ${unread}`}/>}</button>
+              className="relative grid h-12 w-12 place-items-center rounded-2xl border border-[#e1e5e3] bg-transparent text-[#244b3e] transition hover:bg-[#eef6f1] active:scale-95"><Icon name="bell" size={21}/>{unread.count > 0 && <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-[#0071bc]" aria-label={ru ? `Непрочитанных: ${unread.count}` : `O‘qilmagan: ${unread.count}`}/>}</button>
           </div>
         </div>
       </header>
-      <HeaderPanels panel={panel} onClose={closePanel} unread={unread}/>
+      <HeaderPanels panel={panel} onClose={closePanel} unread={unread.count} groupUnread={unread.group} directUnread={unread.direct}/>
     </>
   );
 }
@@ -99,7 +99,7 @@ export function BottomNav() {
                         : "text-[#31596d] hover:bg-white/55 hover:text-[#0071bc]"
                   }`}
                 >
-                  <span className="relative"><Icon name={tab.icon} size={featured ? 26 : 23} strokeWidth={active ? 2.2 : 1.8} />{tab.href === "/chat" && unread > 0 && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#0071bc] ring-2 ring-white" />}</span>
+                  <span className="relative"><Icon name={tab.icon} size={featured ? 26 : 23} strokeWidth={active ? 2.2 : 1.8} />{tab.href === "/chat" && unread.count > 0 && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#0071bc] ring-2 ring-white" />}</span>
                   <span>{t(tab.key)}</span>
                 </Link>
               </li>
