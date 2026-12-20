@@ -44,11 +44,11 @@ export function HeaderPanels({ panel, onClose }: { panel: Panel; onClose: () => 
   if (!panel || typeof document === "undefined") return null;
 
   const entries = [
-    { icon: "receipt", label: ru ? "Заявки" : "Arizalar", href: "/profile/details#requests" },
+    { icon: "receipt", label: ru ? "Заявки" : "Arizalar", href: "/profile#requests" },
     { icon: "wallet", label: ru ? "Платежи" : "To‘lovlar", action: "payments" as const },
     { icon: "clock", label: ru ? "История платежей" : "To‘lovlar tarixi", action: "history" as const },
     { icon: "family", label: ru ? "Моя семья" : "Mening oilam", href: "/profile/family" },
-    { icon: "settings", label: ru ? "Настройки" : "Sozlamalar", href: "/profile/details#settings" },
+    { icon: "settings", label: ru ? "Настройки" : "Sozlamalar", href: "/profile#settings" },
   ];
   const infoText = info === "logout"
     ? (ru ? "В этом демо нет входа в аккаунт, поэтому выйти пока нельзя. Данные на устройстве не удаляются." : "Bu demoda hisobga kirish mavjud emas, shuning uchun chiqish hozircha ishlamaydi. Qurilmadagi ma’lumotlar o‘chirilmaydi.")
@@ -63,7 +63,7 @@ export function HeaderPanels({ panel, onClose }: { panel: Panel; onClose: () => 
         {panel === "menu" ? <>
           <div className="border-b border-[#e7eeeb] bg-white px-5 pb-5 pt-[max(20px,env(safe-area-inset-top))]">
             <div className="mb-6 flex items-center justify-between"><span className="flex items-center gap-2.5"><Mark size={28}/><span className="text-[15px] font-bold tracking-tight text-[#1d3b35]">Mening Mahallam</span></span><button data-panel-close onClick={onClose} className="grid h-10 w-10 place-items-center rounded-full bg-[#f2f5f3] text-[#486158]" aria-label={ru ? "Закрыть меню" : "Menyuni yopish"}><Icon name="close" size={20}/></button></div>
-            <Link href="/profile" onClick={onClose} className="flex items-center gap-3 rounded-2xl bg-[#edf5f1] p-3.5 transition hover:bg-[#e5f1eb]">
+            <Link href="/profile/details" onClick={onClose} className="flex items-center gap-3 rounded-2xl bg-[#edf5f1] p-3.5 transition hover:bg-[#e5f1eb]">
               <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-full border-[3px] border-[#b8d7c7] bg-[#176b59] text-lg font-bold text-white">{user?.photo_url ? <img src={user.photo_url} alt="" className="h-full w-full object-cover" /> : name.charAt(0).toUpperCase()}</span>
               <span className="min-w-0 flex-1"><strong className="block truncate text-[16px] text-[#163c33]">{name}</strong><span className="mt-0.5 block truncate text-[13px] text-[#71847b]">{profile.phone || (ru ? "Номер телефона не указан" : "Telefon raqami ko‘rsatilmagan")}</span></span><span className="text-xl text-[#83a095]" aria-hidden>›</span>
             </Link>
