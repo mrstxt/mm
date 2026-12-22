@@ -1,4 +1,5 @@
-import { neon } from "@neondatabase/serverless";
+import { getDb } from "@/lib/db/client";
+import { consumePairing } from "@/lib/db/notifications";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -17,12 +18,10 @@ export async function POST(req: NextRequest) {
   if (!match || msg?.chat?.type !== "private" || typeof chatId !== "number" || !Number.isSafeInteger(chatId) || chatId !== fromId) return NextResponse.json({ ok: true });
   if (!process.env.DATABASE_URL) return NextResponse.json({ error: "unavailable" }, { status: 503 });
   try {
-    const sql = neon(process.env.DATABASE_URL);
+    const sql = getDb();
     const tokenHash = createHash("sha256").update(match[1]).digest("hex");
     // Consume the token and bind in one statement. A token cannot be reused.
-    const linked = await sql`WITH consumed AS (DELETE FROM mm_telegram_pairings WHERE token_hash = ${tokenHash} AND expires_at > now() RETURNING user_id)
-      INSERT INTO mm_telegram_links (user_id, chat_id) SELECT user_id, ${String(chatId)} FROM consumed
-      ON CONFLICT (user_id) DO UPDATE SET chat_id = EXCLUDED.chat_id RETURNING user_id`;
+    const linked = await consumePairing(sql, tokenHash, String(chatId));
     if (linked.length && process.env.TELEGRAM_BOT_TOKEN) {
       try { await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: chatId, text: "Mening Mahallam bildirishnomalari ushbu Telegram hisobiga ulandi." }), signal: AbortSignal.timeout(5000) }); } catch { /* Pairing succeeded even if confirmation could not be delivered. */ }
     }

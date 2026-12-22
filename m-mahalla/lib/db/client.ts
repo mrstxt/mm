@@ -1,0 +1,8 @@
+import "server-only";
+import { neon } from "@neondatabase/serverless";
+
+export function getDb() {
+  if (!process.env.DATABASE_URL) throw new Error("Database is not configured");
+  return neon(process.env.DATABASE_URL);
+}
+export type Db = ReturnType<typeof getDb>;

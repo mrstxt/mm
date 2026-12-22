@@ -151,9 +151,7 @@ export default function ServiceDetailPage() {
                 </div>
 
                 <div className="mt-3 grid grid-cols-2 gap-2">
-                  <a href="tel:+998901234567" className="btn-primary">
-                    <Icon name="chat" size={16} /> {t("exec.call")}
-                  </a>
+                  <span className="btn-ghost text-center" aria-disabled="true">{lang === "ru" ? "Пример контакта — не подтверждён" : "Namuna kontakt — tasdiqlanmagan"}</span>
                   <Link href="/chat/coordinator" className="btn-ghost">
                     <Icon name="pencil" size={16} /> {t("exec.write")}
                   </Link>

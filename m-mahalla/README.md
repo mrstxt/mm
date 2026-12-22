@@ -5,14 +5,18 @@ Qo‘shni xizmatlari, eko/xayriya va pandus nuqtalari uchun ikki tilli pilot MVP
 ## Ishga tushirish
 
 ```bash
-npm install
+npm ci
+# .env.example dan .env.local yarating va migratsiyalarni bajaring
 npm run dev
 # production tekshiruvi
 npm run build
+npm run typecheck
 npm test
 ```
 
 Node.js 22.18+ tavsiya etiladi (testlar Node TypeScript strip-types funksiyasidan foydalanadi). Next.js 15, TypeScript, React, Tailwind CSS va Leaflet ishlatiladi. Vercel root directory: `m-mahalla`. Demo havolasi: https://m-mahallam.vercel.app/ (deployment holatini Vercel’da alohida tekshiring).
+
+`.env.example` dagi kerakli sozlamalarni `.env.local` ga nusxalang; maxfiy qiymatlarni Git’ga kiritmang. Neon sxemasini ilovani ishga tushirishdan oldin [`db/migrations/`](db/migrations/README.md) tartibida tayyorlang. `002` mavjud orphan yozuvlarni avtomatik o‘chirmaydi.
 
 ## Ochiq ma’lumotlar
 
@@ -21,11 +25,11 @@ Node.js 22.18+ tavsiya etiladi (testlar Node TypeScript strip-types funksiyasida
 - [`public/data/services.json`](public/data/services.json) — 4 ta namuna ijrochi.
 - [`public/data/requests.json`](public/data/requests.json) — 3 ta namuna so‘rov; vaqtlar shartli.
 
-Fayllar ilovada fetch orqali yuklanadi. Barcha nuqta va ijrochilar **demo/pilot**, tasdiqlanmagan; manzillar, panduslar, ish vaqtlari va reytinglar haqiqiy hayotda foydalanish uchun tekshirilmagan. GeoJSON manbasi `Pilot field demo` — rasmiy statistika yoki OSM obyektlari deb da’vo qilinmaydi. Xarita foni OpenStreetMap / CARTO hissadorlariniki.
+Fayllar ilovada fetch orqali yuklanadi. Barcha nuqta va ijrochilar **demo/pilot**, tasdiqlanmagan; manzillar, panduslar, ish vaqtlari va reytinglar haqiqiy hayotda foydalanish uchun tekshirilmagan. GeoJSON manbasi `Pilot field demo` — rasmiy statistika yoki OSM obyektlari deb da’vo qilinmaydi. Xarita foni OpenStreetMap hissadorlariniki.
 
 ## Imkoniyatlar va cheklovlar
 
-Xaritada kategoriya va pandus filtri, bosiladigan nuqtalar, ro‘yxat va GeoJSON yuklash mavjud. Xizmat sahifasida demo ijrochilar narx, masofa, reyting va javob vaqti bo‘yicha saralanadi. Ikki nuqta orasidagi to‘g‘ri chiziq masofasi Haversine formulasi bilan hisoblanadi; u yo‘llar bo‘ylab marshrut yoki pandus xavfsizligini bildirmaydi. Yordam jarayoni va arizalar prototip; real jo‘natish yoki idora bilan integratsiya yo‘q. Vaqt hisoblari demo, real marshrut navigatsiyasi va yo‘l sharoitlari tekshirilmaydi.
+Xaritada kategoriya va pandus filtri, bosiladigan nuqtalar, ro‘yxat va GeoJSON yuklash mavjud. Xizmat sahifasida demo ijrochilar masofa, reyting va javob vaqti bo‘yicha saralanadi. Ikki nuqta orasidagi to‘g‘ri chiziq masofasi Haversine formulasi bilan hisoblanadi; u yo‘llar bo‘ylab marshrut yoki pandus xavfsizligini bildirmaydi. Yordam jarayoni va arizalar prototip; real jo‘natish yoki idora bilan integratsiya yo‘q. Vaqt hisoblari demo, real marshrut navigatsiyasi va yo‘l sharoitlari tekshirilmaydi.
 
 ## Jamoa
 
@@ -41,13 +45,13 @@ Bot menyusidan ochish uchun:
 2. Telegram’da @BotFather → `/mybots` → kerakli bot → **Bot Settings → Menu Button → Configure menu button** orqali tugma nomini va aynan shu HTTPS manzilni belgilang. Shu tugma Mini App’ni ochadi. Istasangiz @BotFather’dagi Main Mini App sozlamalarida ham shu URL’ni belgilang.
 3. Bot chatidagi menyu tugmasi orqali Telegram mobil ilovasida, keyin shu HTTPS manzil orqali telefon brauzerida ochib tekshiring.
 
-Bot tokenini kodga, repozitoriyga yoki chatga yozmang. Oshkor bo‘lgan tokenni @BotFather orqali darhol bekor qilib, yangisini oling. Bu loyiha botga `/start` javobini yuboruvchi serverni sozlamaydi; menyu tugmasi uchun bunday server shart emas. Telegram Mini App foydalanuvchisini keyinchalik autentifikatsiya qilish kerak bo‘lsa, `initData` serverda Telegram talablariga muvofiq tekshirilishi lozim.
+Bot tokenini kodga, repozitoriyga yoki chatga yozmang. Oshkor bo‘lgan tokenni @BotFather orqali darhol bekor qilib, yangisini oling. Botning `/start` webhooki bildirishnomalar uchun akkauntni ulashga xizmat qiladi; menyu tugmasi uchun webhook shart emas. Telegram Mini App foydalanuvchisini keyinchalik autentifikatsiya qilish kerak bo‘lsa, `initData` serverda Telegram talablariga muvofiq tekshirilishi lozim.
 
 ## Mahalladoshlar chati — Neon pilot
 
-`/chat/community` shu brauzerdagi profil sessiyasidan foydalanadi. Ismni mahalladoshlarga ko‘rsatish uchun chatga kirishda alohida rozilik olinadi; telefon qidiruvda ko‘rinmaydi. Guruh hamda shaxsiy xabarlar Neon’ga server orqali yoziladi, qidiruv va yozishmalar tanlangan mahalla identifikatori bilan cheklanadi. So‘nggi 100 ta xabar ko‘rsatiladi, ochiq chat 5 soniyada yangilanadi. Guruh va shaxsiy xabarlar bildirishnomasi faqat ilova ochiq bo‘lganda belgi sifatida ko‘rinadi (taxminan 15 soniyada yangilanadi); **telefon push yoki Telegram bildirishnomasi yo‘q**.
+`/chat/community` shu brauzerdagi profil sessiyasidan foydalanadi. Ismni mahalladoshlarga ko‘rsatish uchun chatga kirishda alohida rozilik olinadi; telefon qidiruvda ko‘rinmaydi. Guruh hamda shaxsiy xabarlar Neon’ga server orqali yoziladi, qidiruv va yozishmalar tanlangan mahalla identifikatori bilan cheklanadi. So‘nggi 100 ta xabar ko‘rsatiladi, ochiq chat 5 soniyada yangilanadi. Ilova ochiq bo‘lganda o‘qilmagan xabar belgisi taxminan 15 soniyada yangilanadi. Sozlangan va foydalanuvchi ruxsat bergan holatda brauzer push va Telegram bildirishnomalari ham mavjud; yetkazilishi kafolatlanmaydi.
 
-Ko‘rildi holati suhbat ko‘rinib turganda oxirgi yuklangan xabarlar uchun qayd etiladi; bu inson xabarni haqiqatan o‘qiganini kafolatlamaydi. Faqat yuboruvchi o‘z xabarini ochganlar ismlarini ko‘radi. Rasm va audio yuborish hali ulanmagan.
+Ko‘rildi holati suhbat ko‘rinib turganda oxirgi yuklangan xabarlar uchun qayd etiladi; bu inson xabarni haqiqatan o‘qiganini kafolatlamaydi. Faqat yuboruvchi o‘z xabarini ochganlar ismlarini ko‘radi. Rasm va ovoz yuborish pilot ko‘rinishida mavjud.
 
 Telefon va mahallaga mansublik tasdiqlanmaydi, shu sabab har kim istalgan mahallani tanlay oladi. SMSsiz sessiya brauzer cookie’siga bog‘liq va tiklanmaydi; xabarlar uchdan-uchgacha shifrlanmagan. Bloklash, shikoyat, moderatsiya, hisob/ma’lumotlarni o‘chirish, doimiy rate limit va spam himoyasi hali yo‘q. Shaxsiy ma’lumotlar xavfsizligi va ikki qurilmada yuborish/ko‘rish haqiqiy bazada tekshirilmasdan ommaga chiqarmang.
 
@@ -55,9 +59,7 @@ Hududlar `public/data/locations.json` manba ma’lumotnomasidan olingan: 14 hudu
 
 ## SMSsiz profil ro‘yxati (pilot)
 
-`/profile/register` ma’lumotlarni serverdagi `/api/profile/register` orqali Neon PostgreSQL’ga yozadi. Vercel production muhitida faqat server uchun `DATABASE_URL` sozlanishi kerak (`NEXT_PUBLIC_` ishlatmang). Birinchi muvaffaqiyatli so‘rovda ilova `mm_pilot_registrations` jadvalini yaratadi; ma’lumotlar bazasi foydalanuvchisiga tegishli ruxsatlar kerak. Server cookie orqali takroriy saqlashda shu yozuvni yangilaydi; tokenning o‘zi bazada saqlanmaydi.
-
-Ko‘rildi holati suhbat ko‘rinib turganda oxirgi yuklangan xabarlar uchun qayd etiladi; bu inson xabarni haqiqatan o‘qiganini kafolatlamaydi. Faqat yuboruvchi o‘z xabarini ochganlar ismlarini ko‘radi. Rasm va audio yuborish hali ulanmagan.
+`/profile/register` ma’lumotlarni serverdagi `/api/profile/register` orqali Neon PostgreSQL’ga yozadi. Vercel production muhitida faqat server uchun `DATABASE_URL` sozlanishi kerak (`NEXT_PUBLIC_` ishlatmang). Profil va chat ishlashidan oldin [`db/migrations/README.md`](db/migrations/README.md) bo‘yicha migratsiyalarni bajaring; API runtime DDL ishlatmaydi. Server cookie orqali takroriy saqlashda shu yozuvni yangilaydi; tokenning o‘zi bazada saqlanmaydi.
 
 Telefon va mahallaga mansublik tasdiqlanmaydi; brauzer cookie’si o‘chirilsa yozuvga kirish tiklanmaydi. Cheklangan mahalla ro‘yxati demo; eski Supabase yozuvlari avtomatik ko‘chirilmaydi. Eski Supabase chat yozishmalari Neon’ga ko‘chirilmagan. Shaxsiy ma’lumotlar sababli umumiy ishga tushirishdan oldin CAPTCHA, doimiy server-side rate limiting, ma’lumotlarni o‘chirish/tiklash va mustaqil xavfsizlik tekshiruvi talab qilinadi. Hech qachon database ulanish satrini Git yoki mijoz kodiga kiritmang.
 
