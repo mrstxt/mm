@@ -93,6 +93,8 @@ export default function ServiceDetailPage() {
         </Link>
       </div>
 
+      <p className="mb-4 rounded-xl border border-[#eadfc7] bg-[#fffaf0] px-4 py-3 text-[13px] leading-relaxed text-[#705a35]">{lang === "ru" ? "Сохранение в план и тестовая заявка остаются на устройстве. Для официального обращения перейдите на официальный сайт." : "Reja va test ariza faqat qurilmada saqlanadi. Rasmiy murojaat uchun rasmiy saytga o‘ting."}</p>
+
       {/* Ijrochilar — solishtirish (spec 4.1) */}
       <section className="mb-4">
         <h2 className="mb-2 px-1 text-[20px] font-bold tracking-[-0.02em] text-[#1c1c1e]">

@@ -37,7 +37,7 @@ export default function RegisterPage() {
     <BackLink href="/profile" />
     <h1 className="text-[28px] font-bold text-[#183e34]">{ru ? "Регистрация" : "Ro‘yxatdan o‘tish"}</h1>
     <p className="mt-2 text-sm leading-6 text-[#63766c]">{ru ? "Выберите область, район и махаллю. Справочник не является официальным реестром." : "Viloyat, tuman va mahallani tanlang. Ma’lumotnoma rasmiy reyestr emas."}</p>
-    <form onSubmit={submit} className="mt-5 space-y-4 rounded-[22px] bg-white p-4 sm:p-6">
+    <form onSubmit={submit} className="card mt-5 space-y-4 p-4 sm:p-6">
       <label className="block text-sm font-semibold">{ru ? "Имя и фамилия" : "Ism va familiya"}<input className={input} value={name} onChange={e => setName(e.target.value)} autoComplete="name" minLength={2} maxLength={100} required /></label>
       <label className="block text-sm font-semibold">{ru ? "Номер телефона" : "Telefon raqami"}<input className={input} value={phone} onChange={e => setPhone(e.target.value)} type="tel" autoComplete="tel" placeholder="+998901234567" maxLength={25} required /></label>
       <label className="block text-sm font-semibold">{ru ? "Область / город" : "Viloyat / shahar"}<select className={input} value={region} onChange={e => { setRegion(e.target.value); setDistrict(""); setMahallaId(""); }} required><option value="">{ru ? "Выберите" : "Tanlang"}</option>{LOCATION_REGIONS.map(r => <option key={r.id} value={r.id}>{ru ? r.nameRu : r.name}</option>)}</select></label>

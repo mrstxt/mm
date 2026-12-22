@@ -73,33 +73,26 @@ const TABS: {
 ];
 
 export function BottomNav() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const pathname = usePathname();
   const unread = useCommunityUnread();
   return (
-    <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[600px] px-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))] sm:px-5" aria-label="Asosiy navigatsiya">
-      <div className="pointer-events-auto rounded-full border border-white/90 bg-[#e8f2f7]/90 p-1.5 shadow-[0_8px_30px_rgba(0,71,112,0.15),inset_0_1px_1px_rgba(255,255,255,0.9)] backdrop-blur-xl">
+    <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[600px] px-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))] sm:px-5" aria-label={lang === "ru" ? "Основная навигация" : "Asosiy navigatsiya"}>
+      <div className="pointer-events-auto rounded-[24px] border border-[#dcebe3] bg-white/95 p-1.5 shadow-[0_8px_30px_rgba(20,67,51,0.13)] backdrop-blur-xl">
         <ul className="grid grid-cols-5 items-center gap-0.5">
           {TABS.map((tab) => {
             const active = tab.match.some((p) =>
               p === "/" ? pathname === "/" : pathname.startsWith(p),
             );
-            const featured = tab.href === "/map";
             return (
               <li key={tab.href} className="min-w-0">
                 <Link
                   href={tab.href}
                   aria-label={t(tab.key)}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-[64px] flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[10px] font-semibold leading-tight transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071bc] active:scale-95 ${
-                    featured
-                      ? `mx-auto h-[64px] w-[64px] text-white shadow-[0_4px_12px_rgba(0,113,188,0.25)] ${active ? "bg-[#005f9f] ring-2 ring-white" : "bg-[#0071bc] hover:bg-[#005f9f]"}`
-                      : active
-                        ? "bg-white text-[#0071bc] shadow-sm"
-                        : "text-[#31596d] hover:bg-white/55 hover:text-[#0071bc]"
-                  }`}
+                  className={`flex min-h-[58px] flex-col items-center justify-center gap-1 rounded-[18px] px-1 text-[10px] font-semibold leading-tight transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176b59] active:scale-95 ${active ? "bg-[#e5f3eb] text-[#125e4b]" : "text-[#627a6e] hover:bg-[#f2f8f4] hover:text-[#176b59]"}`}
                 >
-                  <span className="relative"><Icon name={tab.icon} size={featured ? 26 : 23} strokeWidth={active ? 2.2 : 1.8} />{tab.href === "/chat" && unread.count > 0 && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#0071bc] ring-2 ring-white" />}</span>
+                  <span className="relative"><Icon name={tab.icon} size={22} strokeWidth={active ? 2.2 : 1.8} />{tab.href === "/chat" && unread.count > 0 && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#176b59] ring-2 ring-white" />}</span>
                   <span>{t(tab.key)}</span>
                 </Link>
               </li>

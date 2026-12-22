@@ -24,7 +24,7 @@ export default function ProfilePage() {
   const name = profile.fullName || [user?.first_name, user?.last_name].filter(Boolean).join(" ") || (ru ? "Гость" : "Mehmon");
   const rows = [
     {icon:"person", title:ru?"Личные данные":"Shaxsiy ma’lumotlar", sub:ru?"Контакты и личные данные":"Aloqa va shaxsiy ma’lumotlar", href:"/profile/details"},
-    {icon:"receipt", title:ru?"Мои заявления и отзывы":"Arizalarim va sharhlarim", sub:ru?"История и статус заявлений":"Arizalar tarixi va holati", href:"/profile/section/requests"},
+    {icon:"receipt", title:ru?"Мои заявления и отзывы":"Arizalarim va sharhlarim", sub:ru?"Демо-заявления на этом устройстве":"Shu qurilmadagi demo arizalar", href:"/profile/section/requests"},
     {icon:"list", title:ru?"Сохранённые услуги":"Saqlangan xizmatlar", sub:ru?"Ваш план услуг":"Xizmatlar rejangiz", href:"/profile/section/plan"},
     {icon:"settings", title:ru?"Настройки":"Sozlamalar", sub:ru?"Махалля, язык и доступность":"Mahalla, til va qulaylik", href:"/profile/section/settings"},
     {icon:"info", title:ru?"Поддержка":"Yordam", sub:ru?"Помощь и кабинет":"Yordam va kabinet", href:"/profile/section/support"},
@@ -37,7 +37,7 @@ export default function ProfilePage() {
       </Link>
       <Link href="/profile/section/settings" className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[#276b57] hover:bg-[#dcece3]" aria-label={ru?"Настройки":"Sozlamalar"}><Icon name="settings" size={25}/></Link>
     </div>
-    <Link href="/profile/register" className="mx-4 mt-4 flex min-h-12 items-center justify-center rounded-xl bg-[#0071bc] px-4 text-sm font-semibold text-white sm:mx-6">{ru ? "Регистрация" : "Ro‘yxatdan o‘tish"}</Link>
+    <Link href="/profile/register" className="mx-4 mt-4 flex min-h-12 items-center justify-center rounded-xl bg-[#176b59] px-4 text-sm font-semibold text-white hover:bg-[#125849] sm:mx-6">{ru ? "Регистрация" : "Ro‘yxatdan o‘tish"}</Link>
     <nav aria-label={ru?"Разделы профиля":"Profil bo‘limlari"} className="px-4 py-4 sm:px-6">{rows.map(row=>{
       const content = <><span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#eaf4ee] text-[#2c7960]"><Icon name={row.icon} size={23}/></span><span className="min-w-0 flex-1"><span className="block text-[16px] font-semibold">{row.title}</span><span className="mt-1 block text-[13px] text-[#6b8075]">{row.sub}</span></span><span aria-hidden className="text-2xl text-[#829a8d]">›</span></>;
       const cls="flex min-h-[82px] w-full items-center gap-4 border-b border-[#eaf0ec] py-4 text-left last:border-0 hover:bg-[#f5faf7]";
